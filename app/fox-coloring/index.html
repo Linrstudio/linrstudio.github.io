@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>九尾狐涂色小游戏</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#e8f7ff; --card:#ffffff; --ink:#3c3663; --ink-soft:#7c74ab;
+        --line:#ffc2d9; --accent:#ff5d8f; --accent2:#ffb703; --good:#2bb673;
+        --board-bg:#ffffff; --cell-line:#c3c9d2; --outline:#78818e; --shadow:0 6px 0 rgba(255,120,170,.25);
+        --blob1:#ffd0e4; --blob2:#a9e4ff; --blob3:#ffefa8;
+        --dot1:rgba(255,120,175,.22); --dot2:rgba(70,170,255,.20);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1c2a52; --card:#2b3a70; --ink:#ffffff; --ink-soft:#c6d2ff;
+          --line:#4d63ad; --accent:#ff7aa8; --accent2:#ffd93d; --good:#3ddc84;
+          --board-bg:#ffffff; --cell-line:#c3c9d2; --outline:#78818e; --shadow:0 6px 0 rgba(0,0,0,.35);
+          --blob1:#31448a; --blob2:#274b8f; --blob3:#3d3577;
+          --dot1:rgba(140,170,255,.28); --dot2:rgba(255,150,200,.20);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        background:
+          radial-gradient(circle at 10% 6%, var(--blob1) 0 130px, transparent 131px),
+          radial-gradient(circle at 90% 2%, var(--blob2) 0 110px, transparent 111px),
+          radial-gradient(circle at 86% 94%, var(--blob3) 0 120px, transparent 121px),
+          radial-gradient(var(--dot1) 2px, transparent 2.6px) 0 0/30px 30px,
+          radial-gradient(var(--dot2) 2px, transparent 2.6px) 15px 15px/30px 30px,
+          var(--bg);
+        color:var(--ink); min-height:100vh;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{ font-family:inherit; cursor:pointer; min-height:2.75rem; }
+      .hidden{ display:none !important; }
+
+      /* ---------- 首页 ---------- */
+      .home{ max-width:960px; margin:0 auto; padding:28px 18px 48px; }
+      .home h1{
+        font-size:clamp(2rem,7vw,3.2rem); font-weight:800; text-align:center; margin:6px 0 2px;
+        letter-spacing:.02em;
+      }
+      .home h1 .t1{ color:#ff5d8f; } .home h1 .t2{ color:#ff8c42; }
+      .home h1 .t3{ color:#2bb673; } .home h1 .t4{ color:#38b6ff; }
+      .home .sub{ text-align:center; color:var(--ink-soft); font-size:1.05rem; margin:0 0 8px; font-weight:700;}
+      .home .hint{ text-align:center; color:var(--ink-soft); font-size:.92rem; margin:0 0 26px; }
+      .animal-grid{
+        display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px;
+      }
+      .animal-card{
+        background:var(--card); border:3px solid var(--line); border-radius:24px;
+        padding:16px 10px 14px; text-align:center; box-shadow:var(--shadow);
+        display:flex; flex-direction:column; align-items:center; gap:8px;
+        transition:transform .15s ease;
+      }
+      button.animal-card{ width:100%; color:inherit; }
+      button.animal-card:active{ transform:scale(.96); }
+      @media (hover:hover){ button.animal-card:hover{ transform:translateY(-4px) rotate(-1deg); } }
+      .animal-card .pic{
+        width:104px; height:104px; border-radius:20px; display:grid; place-items:center;
+        background:var(--bg); overflow:hidden;
+      }
+      .animal-card .pic canvas{ width:100%; height:100%; image-rendering:pixelated; }
+      .animal-card .name{ font-size:1.25rem; font-weight:800; line-height:1.1; }
+      .animal-card .desc{ font-size:.8rem; color:var(--ink-soft); font-weight:700; line-height:1.3; }
+      .pill{
+        font-size:.78rem; font-weight:800; padding:4px 12px; border-radius:999px; line-height:1.5;
+      }
+      .pill.play{ background:var(--good); color:#fff; }
+      .pill.soon{ background:#ffe9a8; color:#8a5a00; }
+      @media (prefers-color-scheme: dark){ .pill.soon{ background:#5c4a12; color:#ffe9a8; } }
+      .animal-card.locked{ opacity:.94; }
+      .stars{ color:var(--accent2); font-size:.95rem; letter-spacing:.15em; }
+      .pill.bead{ background:var(--accent); color:#fff; }
+      .style-tag{
+        font-size:.72rem; font-weight:800; letter-spacing:.06em; padding:3px 10px; border-radius:999px;
+        background:var(--bg); border:2px solid var(--line); color:var(--ink-soft);
+      }
+      .style-tag{ background:#e3f4ff; border-color:#a8dcff; color:#1c6fb8; }
+      .style-tag.bead{ background:#ffe4ef; border-color:#ffb3d1; color:#c22e6b; }
+      @media (prefers-color-scheme: dark){
+        .style-tag{ background:#22335f; border-color:#4d63ad; color:#a9d8ff; }
+        .style-tag.bead{ background:#4a2440; border-color:#7a4468; color:#ffb3d1; }
+      }
+      .animal-card .pic.bead-pic{
+        background:
+          radial-gradient(circle, var(--line) 1.6px, transparent 1.7px) 0 0/14px 14px,
+          var(--bg);
+      }
+      .animal-card .pic.bead-pic canvas{ image-rendering:auto; }
+
+      /* ---------- 游戏页 ---------- */
+      body.in-game{ overflow:hidden; }
+      .game{ max-width:860px; margin:0 auto; padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px; height:100dvh; }
+      .topbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .topbar .title{ font-size:1.3rem; font-weight:800; margin-right:auto; }
+      .btn{
+        border:3px solid var(--line); background:var(--card); color:var(--ink);
+        border-radius:999px; padding:6px 16px; font-size:.95rem; font-weight:800;
+        box-shadow:0 3px 0 rgba(255,120,170,.30); display:inline-flex; align-items:center; gap:6px;
+      }
+      .btn:active{ transform:translateY(2px); box-shadow:none; }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .btn.primary.playing{ background:var(--accent2); border-color:var(--accent2); color:#5b3a00; }
+      .status{
+        background:var(--card); border:3px solid var(--line); border-radius:18px;
+        padding:8px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        font-weight:700; font-size:.98rem;
+      }
+      .status .dot{ width:22px; height:22px; border-radius:50%; border:2px solid rgba(0,0,0,.15); flex:none; }
+      .status .bar{ flex:1 1 120px; height:12px; background:var(--bg); border-radius:99px; overflow:hidden; border:2px solid var(--line); }
+      .status .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffd93d,#ff5d8f); border-radius:99px; transition:width .25s ease; }
+      .status .pct{ color:var(--ink-soft); font-size:.88rem; }
+
+      .board-wrap{
+        position:relative; background:var(--board-bg); border:4px solid #7fd4ff;
+        border-radius:22px; overflow:hidden; box-shadow:0 6px 0 rgba(76,201,240,.35);
+        flex:1 1 auto; min-height:0;
+        touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      .board{
+        position:absolute; left:50%; top:50%; transform-origin:center center;
+        display:grid; gap:0; --cs:10px;
+      }
+      .cell{
+        position:relative;
+        /* 格线也是矢量线：线宽随格子大小按比例变，平时保底 1px，放大后跟着变粗、不发糊 */
+        border-right:max(1px, calc(var(--cs)*0.08)) solid var(--cell-line);
+        border-bottom:max(1px, calc(var(--cs)*0.08)) solid var(--cell-line);
+        background:#fff; display:grid; place-items:center;
+      }
+      /* 数字是文字（矢量），字号永远是格子边长的 52%：格子多大数字就多大，始终完整装在格子里 */
+      .cell .num{ font-weight:700; color:#5f549e; pointer-events:none; line-height:1; font-size:calc(var(--cs)*0.52); white-space:nowrap; }
+      .cell.done .num{ display:none; }
+      /* 缩小到格子太小、数字看不清时，整张图的数字都隐藏，放大后自动恢复 */
+      .board.nums-off .num{ display:none; }
+      /* 拼豆版：每格是一颗圆豆子，带高光和底板孔点 */
+      .board-wrap.bead-mode{
+        background:
+          radial-gradient(circle, var(--line) 1.6px, transparent 1.7px) 0 0/18px 18px,
+          var(--board-bg);
+      }
+      .board.bead{ gap:1px; }
+      /* 豆子不能用粗边框：整图缩小时豆子只有几像素，2px 边框会把填充色整个盖住、看不见颜色。
+         改用 1px 内圈阴影描边，填充色铺满整颗豆子 */
+      .board.bead .cell{
+        border:none; border-radius:50%;
+        /* 豆子的圈边同样按格子比例的矢量线宽：保底 1px，放大后跟着变粗 */
+        box-shadow:inset 0 0 0 max(1px, calc(var(--cs)*0.09)) #969ea9, inset 2px 2px 3px rgba(255,255,255,.55), inset -1px -2px 2px rgba(0,0,0,.05);
+        overflow:hidden;
+      }
+      .board.bead .cell.done{
+        box-shadow:inset 0 0 0 max(1px, calc(var(--cs)*0.09)) rgba(0,0,0,.22), inset -3px -5px 6px rgba(0,0,0,.20), inset 3px 3px 5px rgba(255,255,255,.40);
+      }
+      .board.bead .cell.done::after{
+        content:""; position:absolute; width:30%; height:22%; border-radius:50%;
+        background:rgba(255,255,255,.70); top:16%; left:18%; pointer-events:none;
+      }
+      .cell.pop{ animation:pop .25s ease; }
+      @keyframes pop{ 0%{ transform:scale(.6);} 60%{ transform:scale(1.18);} 100%{ transform:scale(1);} }
+      .zoomtools{ position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:6px; z-index:5; }
+      .zoomtools button{
+        width:42px; height:42px; min-height:42px; border-radius:50%; border:3px solid var(--line);
+        background:var(--card); color:var(--ink); font-size:1.15rem; font-weight:800; line-height:1;
+        box-shadow:0 3px 0 rgba(255,120,170,.30); padding:0;
+      }
+      .board-wrap.auto-on .board{ pointer-events:none; }
+
+      /* ---------- 底部色盘 ---------- */
+      .palette{
+        background:var(--card); border:3px solid var(--line); border-radius:22px; box-shadow:var(--shadow);
+        padding:8px 10px 6px; flex:none;
+      }
+      .palette .tip{ text-align:center; font-weight:800; font-size:.88rem; margin:0 0 4px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .swatches{
+        display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:2px;
+        overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+        scrollbar-width:none; padding:4px 2px 2px;
+      }
+      .swatches::-webkit-scrollbar{ display:none; }
+      .swatch{
+        background:none; border:none; padding:2px; min-height:0; position:relative; flex:none;
+        display:flex; flex-direction:column; align-items:center; gap:1px; border-radius:16px;
+      }
+      .swatch svg{ display:block; }
+      .swatch .cname{ font-size:.68rem; font-weight:700; color:var(--ink-soft); line-height:1.2; }
+      .swatch.sel .ringbg{ stroke:var(--accent); }
+      .swatch.sel{ animation:bob 1s ease infinite; }
+      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+      .swatch .check{
+        position:absolute; top:0; right:2px; width:20px; height:20px; border-radius:50%;
+        background:var(--good); color:#fff; font-size:.75rem; font-weight:800;
+        display:none; place-items:center; border:2px solid #fff;
+      }
+      .swatch.finished .check{ display:grid; }
+      .swatch.finished{ opacity:.85; }
+
+      /* ---------- 顶部 toast 通知 ---------- */
+      .toast{
+        position:fixed; top:calc(env(safe-area-inset-top, 0px) + 14px); left:50%;
+        transform:translate(-50%, -16px); z-index:80; max-width:min(92vw, 460px);
+        background:var(--accent); color:#fff; font-weight:800; font-size:1rem; line-height:1.4;
+        text-align:center; padding:10px 20px; border-radius:999px; border:3px solid #fff;
+        box-shadow:0 6px 18px rgba(60,54,99,.30);
+        opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
+      }
+      .toast.show{ opacity:1; transform:translate(-50%, 0); }
+      .confetti{ position:fixed; top:-4vh; z-index:60; pointer-events:none; font-size:1.3rem; animation:fall linear forwards; }
+      @keyframes fall{ to{ transform:translateY(110vh) rotate(340deg); } }
+      @media (prefers-reduced-motion: reduce){
+        .swatch.sel{ animation:none; } .cell.pop{ animation:none; } .confetti{ display:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 首页：选动物 -->
+    <main class="home" id="homeView">
+      <h1><span class="t1">涂</span><span class="t2">色</span><span class="t3">乐</span><span class="t4">园</span></h1>
+      <p class="sub">山海经小动物 · 按数字涂色</p>
+      <p class="hint">九尾狐有两种玩法：方方的像素版和圆圆的拼豆版，选一种进去涂吧！其他小动物马上就来。</p>
+      <div class="animal-grid" id="animalGrid"></div>
+    </main>
+
+    <!-- 游戏页 -->
+    <main class="game hidden" id="gameView">
+      <div class="topbar">
+        <button class="btn" id="backBtn" type="button">← 返回</button>
+        <span class="title" id="gameTitle">九尾狐 · 像素版</span>
+        <button class="btn primary" id="autoBtn" type="button">▶ 自动涂色</button>
+        <button class="btn" id="resetBtn" type="button">↻ 重来</button>
+      </div>
+      <div class="status">
+        <span class="dot" id="curDot"></span>
+        <span id="curText">现在涂 1 号</span>
+        <span class="bar"><i id="overallBar"></i></span>
+        <span class="pct" id="overallPct">0%</span>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board"></div>
+        <div class="zoomtools">
+          <button type="button" id="zoomIn" aria-label="放大">＋</button>
+          <button type="button" id="zoomOut" aria-label="缩小">－</button>
+          <button type="button" id="zoomFit" aria-label="恢复大小">⌂</button>
+        </div>
+      </div>
+      <section class="palette">
+        <p class="tip" id="palTip">选好颜色，用手指拖着涂，一次能涂好几格 · 两根手指可以放大画布</p>
+        <div class="swatches" id="swatches"></div>
+      </section>
+    </main>
+
+    <!-- 完成 toast：顶部短暂提示后自动消失 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (function(){
+      "use strict";
+      /* ===== 九尾狐图案：直接取自用户确认的两张原图（像素版 / 拼豆版） =====
+      /* 处理：去地面、颜色压到 10 种、按颜色分区编号 1-10（. 为空，0 表示 10 号）；
+         原图左缘把几条尾巴裁断了（像素版绿尾 + 玫红尾、拼豆版蓝尾 + 紫尾等），
+         已向左扩列（42→51→57 列），按原尾巴的走向与条纹颜色把尾巴尖补完整，
+         并把补出的中部尾巴与左下大尾巴再向左上方延长一段，尖端收尖、不贴边 */
+      var FOX_DATA = {
+        pixel: { cols:57, rows:72, colors:[{ hex:"#161b26", name:"墨黑" }, { hex:"#274263", name:"深海蓝" }, { hex:"#1f6f7d", name:"深青色" }, { hex:"#2fa39a", name:"湖水青" }, { hex:"#5da463", name:"叶子绿" }, { hex:"#9c3a5f", name:"莓果红" }, { hex:"#e0653a", name:"橙子橙" }, { hex:"#f5b83d", name:"蜂蜜黄" }, { hex:"#f9dc62", name:"柠檬黄" }, { hex:"#9c5a48", name:"可可棕" }], grid:[
+        "....................1....................................",
+        "...................22....................................",
+        ".................222....2................................",
+        "..............2.22......2223532..........................",
+        ".............23.32......2352355322.......................",
+        "............232231.......22..25522.......................",
+        "............242242........1..223552......................",
+        ".....2......232232............23353......................",
+        ".....32.....2422432............235321....................",
+        ".....5232....3223332..........2235322....................",
+        "......3523...322233322.........233312....................",
+        ".......2253...2.2232221.......2223222...1................",
+        "........352......3322221.......223322...1................",
+        ".........235......2222222......225321..16................",
+        ".........3523......222222......233222..16................",
+        "..........2352.....1122211....2233222..66................",
+        "...........3523.....222221....1233222..161...............",
+        "............2352....2222211...233222...262...............",
+        "............35253...1222221...233222...2661..............",
+        ".............35352...22221...223222....2662..............",
+        ".............232352..222222.2232221....6662..............",
+        ".............522352.1222211.2333222...26661..............",
+        "................352..1222212352232...26666...............",
+        "................252..122222353332...126062...............",
+        "................252.222222354332...2660662...............",
+        ".............322353.12322253221...2666766................",
+        "............5232352.2222253332..216667761................",
+        "............525255.22322232222.666678872.................",
+        "............353353.2222232220666677870...................",
+        "............23535212322222207678877062....22.............",
+        "............552552222222220777777766......122............",
+        "............255552232222207877702...........21...........",
+        "............5325323222227788802............121...........",
+        "............252522322120789802.............221...........",
+        "............3525232222079870..............232............",
+        "............253523221278980...22.2221..222332............",
+        ".............32323221779802.3533353323323332.............",
+        ".............2323222678970.35553333355332222.............",
+        ".............322322267887235532222222333221......1.......",
+        ".............23232227787025332222222222222....1..1.......",
+        ".............12122217787655322...2.2.21.......00111......",
+        ".............22222217777253322................0001111....",
+        ".....626662623262322777005322..................0021111...",
+        "...6266662623226232207773532..................11111001111",
+        "..662626622220262222078705322.................11021112021",
+        "....6622662322666232277705221................1127700802..",
+        "......6666623266662320770532.................11127880....",
+        ".........6662300662232077032.................11168881....",
+        ".........76662276662232077332................11108880....",
+        "..........776667766662320773321111111........111178872...",
+        "...........2076207666662220021111111111.....1122108880...",
+        "............220220706666666221111111111111111022218880...",
+        "................122000000621111111111111111111210178871..",
+        "................112221111221111111111111111111102088871..",
+        "..................11111121.1111111111111111111111088871..",
+        "...................211.....211111110002111111211178880...",
+        "............................11111118887611111111278886...",
+        "............................11111120088722111111088801...",
+        "............................1111112111088821111288701....",
+        "............................1111111111.0881112178021.....",
+        "..........................11111111111...2111110021.......",
+        "..........................11111..1111.....11111111.......",
+        "..........................111...1111......111.111........",
+        "...........................11...111.......111..11........",
+        "...........................11....11.......11...111.......",
+        "............................1.....11......11....11.......",
+        "............................11....11......11....11.......",
+        "............................11.....111....11....11.......",
+        "............................1111....111...11.....11......",
+        ".............................111....111...11.....1111....",
+        "..........................................1111....111....",
+        "...........................................111..........."
+      ] },
+        bead: { cols:57, rows:71, colors:[{ hex:"#10151c", name:"墨黑" }, { hex:"#2a3f66", name:"深海蓝" }, { hex:"#7a5ba6", name:"葡萄紫" }, { hex:"#1b8a96", name:"孔雀蓝" }, { hex:"#2e9e57", name:"叶子绿" }, { hex:"#8a5a34", name:"可可棕" }, { hex:"#d97c1e", name:"橙子橙" }, { hex:"#f2b93c", name:"蜂蜜黄" }, { hex:"#f7d154", name:"柠檬黄" }, { hex:"#2a7cc4", name:"天空蓝" }], grid:[
+        "..................44....4................................",
+        "................444.....444444...........................",
+        "..............4.44......444444444........................",
+        "............444444......4444444444.......................",
+        "............444444.......44..522444......................",
+        "............444444...........442242......................",
+        "............444444............422422.....................",
+        ".............4444444...........422232....................",
+        "..............4444442..........422222.....4..............",
+        "......4.........4222222........422222...4404.............",
+        "......44........5422222.......2242222...4................",
+        "......2444.......2222222.......222222...4................",
+        ".......4244.......3222223......22222...44................",
+        "........4442.......3221222.....222223..04................",
+        "..........442.......322222....2222233..244...............",
+        "...........424.......32222....2202233..324...............",
+        "............24444....332233...222233....24...............",
+        "............42444....332222...22223....424...............",
+        ".............24224...33222...222233....4244..............",
+        ".............422244..332224.2222233....4244..............",
+        ".............200244.33322352222233....4444...............",
+        "..............2.244..3322232233333...54444...............",
+        "................224..32225223333....444444...............",
+        "................224.63222223333....565464................",
+        "...............0224.6322233333...85564655................",
+        ".............2222446622223333..887665665...9.............",
+        ".............22224.66222333338877666655....9.............",
+        "............44224466222233377877666654.....8.............",
+        "............4022406622233388766666255.....778............",
+        "............46224662223338872677775.......888............",
+        "............06440664223377667789............79...........",
+        "............364436222237777788.............777...........",
+        "............664466542338777778.............77............",
+        "............624462442387777............666778............",
+        "............652265522787788..6666666666666678............",
+        "............65226552377778876662222222223678.............",
+        "............6522652237777766222666666226676..............",
+        "............2566252238777322666666666666666..22..2.......",
+        "............65666522876772226666666666666....222.12......",
+        "............6466642287776226666...............662212.....",
+        "............656665228777326666................2761112....",
+        "...........36523652287772266..................32611211222",
+        "..........336523652277672266..................21211111112",
+        "......36333624236242686722666.................1272126677.",
+        "....336233665223665228766266.................21677786....",
+        "...3632333322223322226767266.................21167886....",
+        ".....33233322623322622676626.................21167886....",
+        ".......6336336663366222677626...2222........221168886....",
+        "..........3663266326662226622621111112.......261278876...",
+        "...........66636663266622222211111111112...22626267786...",
+        "............666666633666666611111111111111112262668877...",
+        "................66666666666611111111111111111116668877...",
+        "................666666226662111111111111111111126688877..",
+        "....................662.6..211111111111111111111278897...",
+        "............................11111116776211111111677787...",
+        "............................11111127887611111111677776...",
+        "............................2111111116876611111178766....",
+        "............................211111221277781111167766.....",
+        "...........................21111112122..66111117666......",
+        "..........................111112.2111....611112266.......",
+        "..........................1111..2211.....21112262........",
+        "..........................211..6112.......111.221........",
+        "...........................11...212.......11...11........",
+        "...........................11....21.......22...21........",
+        "............................12....12.666662233..122......",
+        "............................11....11......11....11.......",
+        "............................11.11111......11..1111.......",
+        "...........................111.11111......111...11.......",
+        "............................11.11111......111.1111.......",
+        "..........................1111.111.1.....11111111........",
+        "...........................111.11212.....1111111........."
+      ] }
+      };
+      var GRID, ROWS, COLS, COLORS, totals, TOTAL;
+      function setStyleData(style){
+        var d = FOX_DATA[style];
+        GRID = d.grid.map(function(row){
+          return row.split("").map(function(ch){
+            if(ch===".") return 0;
+            if(ch==="0") return 10;
+            return parseInt(ch,10);
+          });
+        });
+        ROWS = d.rows; COLS = d.cols;
+        COLORS = [null].concat(d.colors);
+        totals = [0,0,0,0,0,0,0,0,0,0,0]; TOTAL = 0;
+        GRID.forEach(function(row){ row.forEach(function(v){ if(v){ totals[v]++; TOTAL++; } }); });
+      }
+      function textOn(hex){
+        var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+        return (0.299*r+0.587*g+0.114*b)>150 ? "#6b5a52" : "#ffffff";
+      }
+      function hexA(hex, a){
+        var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+        return "rgba("+r+","+g+","+b+","+a+")";
+      }
+
+      setStyleData("pixel");
+
+      /* ===== 首页：九尾狐有像素版 + 拼豆版两种，任选一种 ===== */
+      var currentStyle = "pixel";
+      var FOX_STYLES = [
+        { style:"pixel", label:"像素版", tag:"方格子", desc:"方方的小格子，像像素画一样涂", pill:"玩像素版 →", pillClass:"play" },
+        { style:"bead", label:"拼豆版", tag:"圆豆子", desc:"圆圆的小豆子，一颗一颗拼出来", pill:"玩拼豆版 →", pillClass:"bead" }
+      ];
+      var ANIMALS = [
+        { name:"白泽", desc:"通晓万物的瑞兽，样子最温顺", playable:false },
+        { name:"毕方", desc:"只有一条腿的火鸟，尾巴带着火焰", playable:false },
+        { name:"饕餮", desc:"羊身虎齿的大胃王，气势最威风", playable:false },
+        { name:"帝江", desc:"像红色小布袋，六只脚四只翅膀", playable:false },
+        { name:"麒麟", desc:"带来好运的瑞兽，头上有只角", playable:false }
+      ];
+      var EGG_COLORS = ["#a9dcff","#ffe066","#8ce99a","#d0bfff","#ffc078","#ffa8c5"];
+      var grid = document.getElementById("animalGrid");
+      FOX_STYLES.forEach(function(fs){
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "animal-card";
+        card.setAttribute("aria-label", "九尾狐"+fs.label);
+        card.innerHTML =
+          '<span class="pic'+(fs.style==="bead"?" bead-pic":"")+'"><canvas id="foxPreview-'+fs.style+'" width="'+(fs.style==="bead"?FOX_DATA[fs.style].cols*6:FOX_DATA[fs.style].cols)+'" height="'+(fs.style==="bead"?FOX_DATA[fs.style].rows*6:FOX_DATA[fs.style].rows)+'"></canvas></span>' +
+          '<span class="name">九尾狐</span>' +
+          '<span class="style-tag'+(fs.style==="bead"?" bead":"")+'">'+fs.label+" · "+fs.tag+'</span>' +
+          '<span class="stars">★★☆ 进阶</span>' +
+          '<span class="desc">'+fs.desc+'</span>' +
+          '<span class="pill '+fs.pillClass+'">'+fs.pill+'</span>';
+        card.addEventListener("click", function(){ openGame(fs.style); });
+        grid.appendChild(card);
+      });
+      ANIMALS.forEach(function(a, idx){
+        var card;
+        {
+          card = document.createElement("div");
+          card.className = "animal-card locked";
+          card.innerHTML =
+            '<span class="pic"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">' +
+              '<ellipse cx="36" cy="40" rx="22" ry="26" fill="'+EGG_COLORS[idx%EGG_COLORS.length]+'" stroke="#f2a0c4" stroke-width="3"/>' +
+              '<circle cx="28" cy="32" r="4" fill="#ffffff" opacity=".85"/><circle cx="44" cy="46" r="5" fill="#ffffff" opacity=".85"/>' +
+              '<circle cx="42" cy="26" r="3" fill="#ffffff" opacity=".85"/>' +
+              '<text x="36" y="46" text-anchor="middle" font-size="20" font-weight="800" fill="#c24d84">?</text>' +
+            '</svg></span>' +
+            '<span class="name">'+a.name+'</span>' +
+            '<span class="desc">'+a.desc+'</span>' +
+            '<span class="pill soon">🔒 马上就来</span>';
+        }
+        grid.appendChild(card);
+      });
+      /* 首页九尾狐成品预览：按各自原图的数据画，像素版画方格，拼豆版画圆豆 */
+      (function(){
+        ["pixel","bead"].forEach(function(style){
+          var d = FOX_DATA[style];
+          var cv = document.getElementById("foxPreview-"+style);
+          if(!cv) return;
+          var ctx = cv.getContext("2d");
+          var S = style==="bead" ? 6 : 1;
+          if(style==="pixel"){ ctx.fillStyle = "#fffdf8"; ctx.fillRect(0,0,d.cols,d.rows); }
+          d.grid.forEach(function(rowStr,y){
+            rowStr.split("").forEach(function(ch,x){
+              if(ch===".") return;
+              var v = ch==="0" ? 10 : parseInt(ch,10);
+              var hex = d.colors[v-1].hex;
+              if(style==="bead"){
+                var cx = x*S+S/2, cy = y*S+S/2;
+                ctx.beginPath(); ctx.arc(cx,cy,S*0.46,0,Math.PI*2);
+                ctx.fillStyle = hex; ctx.fill();
+                ctx.beginPath(); ctx.arc(cx-S*0.14,cy-S*0.16,S*0.14,0,Math.PI*2);
+                ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fill();
+              } else {
+                ctx.fillStyle = hex; ctx.fillRect(x,y,1,1);
+              }
+            });
+          });
+        });
+      })();
+
+      /* ===== 游戏状态 ===== */
+      var homeView = document.getElementById("homeView");
+      var gameView = document.getElementById("gameView");
+      var boardWrap = document.getElementById("boardWrap");
+      var board = document.getElementById("board");
+      var swatchesEl = document.getElementById("swatches");
+      var curDot = document.getElementById("curDot");
+      var curText = document.getElementById("curText");
+      var overallBar = document.getElementById("overallBar");
+      var overallPct = document.getElementById("overallPct");
+      var autoBtn = document.getElementById("autoBtn");
+      var toastEl = document.getElementById("toast");
+      var gameTitle = document.getElementById("gameTitle");
+      var winMsg = "九尾狐的九条尾巴都亮起来了，你涂得真好看！";
+      var palTip = document.getElementById("palTip");
+
+      var filled, wrong, doneCount, selected, cellEls, numEls;
+      var baseCellPx = 0;
+      var autoTimer = null, autoQueue = [];
+
+      function currentTarget(){
+        for(var c=1;c<=10;c++) if(filled[c]<totals[c]) return c;
+        return 0;
+      }
+
+      function buildBoard(){
+        board.innerHTML = "";
+        board.classList.toggle("bead", currentStyle==="bead");
+        boardWrap.classList.toggle("bead-mode", currentStyle==="bead");
+        board.style.gridTemplateColumns = "repeat("+COLS+", var(--cs))";
+        board.style.gridAutoRows = "var(--cs)";
+        cellEls = []; numEls = [];
+        GRID.forEach(function(row,y){
+          row.forEach(function(v,x){
+            var d = document.createElement("div");
+            if(v){
+              d.className = "cell";
+              d.dataset.x = x; d.dataset.y = y;
+              var s = document.createElement("span");
+              s.className = "num"; s.textContent = v;
+              d.appendChild(s);
+              numEls.push(s);
+              if(currentStyle!=="bead"){
+                /* 图案轮廓灰色描边：挨着空格的那条边画一条内嵌灰线，整只狐狸的剪影在白底上也看得清。
+                   线宽不是写死的像素，而是格子边长的 16%（保底 2px）：和数字一样是矢量式线宽，
+                   放大时描边跟着格子一起变粗、始终清晰，不会相对变细或发糊。
+                   用 inset 阴影而不是加粗边框，不占格子尺寸、不会把数字挤没 */
+                var ow = "max(2px, calc(var(--cs)*0.16))";
+                var owN = "calc(-1 * " + ow + ")";
+                var sh = [];
+                if(!(y>0 && GRID[y-1][x])) sh.push("inset 0 "+ow+" 0 0 #78818e");
+                if(!(y<ROWS-1 && GRID[y+1][x])) sh.push("inset 0 "+owN+" 0 0 #78818e");
+                if(!(x>0 && GRID[y][x-1])) sh.push("inset "+ow+" 0 0 0 #78818e");
+                if(!(x<COLS-1 && GRID[y][x+1])) sh.push("inset "+owN+" 0 0 0 #78818e");
+                if(sh.length) d.style.boxShadow = sh.join(",");
+              }
+            } else {
+              d.style.visibility = "hidden";
+            }
+            board.appendChild(d);
+            if(v) cellEls.push(d);
+          });
+        });
+        layoutBoard();
+      }
+      function layoutBoard(){
+        var wrapW = boardWrap.clientWidth, wrapH = boardWrap.clientHeight;
+        if(!wrapW || !wrapH){
+          /* 画布框尺寸还没算出来时别静默放弃（会建出一块空白画板）：游戏页可见就下一帧重试 */
+          if(!gameView.classList.contains("hidden")) requestAnimationFrame(layoutBoard);
+          return;
+        }
+        var gap = currentStyle==="bead" ? 1 : 0;
+        /* 格子大小按画布框反推：整张图必须完整放进框里，不能有最小尺寸把图撑出框外被裁掉 */
+        var cell = Math.min(((wrapW-16)-gap*(COLS-1))/COLS, ((wrapH-16)-gap*(ROWS-1))/ROWS);
+        cell = Math.max(3, cell);
+        baseCellPx = cell;
+        applyTransform();
+      }
+
+      /* ===== 色盘（圆形 + 进度环） ===== */
+      var ringEls = {}, swatchEls = {};
+      function buildPalette(){
+        swatchesEl.innerHTML = "";
+        var R = 25, C = 2*Math.PI*R;
+        for(var c=1;c<=10;c++){
+          (function(c){
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "swatch";
+            b.setAttribute("aria-label", c+"号 "+COLORS[c].name);
+            b.innerHTML =
+              '<svg width="50" height="50" viewBox="0 0 58 58">' +
+                '<circle class="ringbg" cx="29" cy="29" r="'+R+'" fill="none" stroke="#dcefff" stroke-width="5"/>' +
+                '<circle class="ringfg" cx="29" cy="29" r="'+R+'" fill="none" stroke="'+COLORS[c].hex+'" stroke-width="5" ' +
+                  'stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'" transform="rotate(-90 29 29)"/>' +
+                '<circle cx="29" cy="29" r="17" fill="'+COLORS[c].hex+'" stroke="rgba(0,0,0,.14)" stroke-width="2"/>' +
+                '<text x="29" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="'+textOn(COLORS[c].hex)+'">'+c+'</text>' +
+              '</svg>' +
+              '<span class="check">✓</span>' +
+              '<span class="cname">'+COLORS[c].name+'</span>';
+            b.addEventListener("click", function(){ stopAuto(); selected = c; refreshPalette(); refreshStatus(); });
+            swatchesEl.appendChild(b);
+            ringEls[c] = b.querySelector(".ringfg");
+            swatchEls[c] = b;
+          })(c);
+        }
+      }
+      function refreshPalette(){
+        var C = 2*Math.PI*25;
+        for(var c=1;c<=10;c++){
+          var frac = totals[c] ? filled[c]/totals[c] : 1;
+          ringEls[c].style.strokeDashoffset = String(C*(1-frac));
+          swatchEls[c].classList.toggle("sel", c===selected);
+          swatchEls[c].classList.toggle("finished", filled[c]>=totals[c]);
+        }
+      }
+      function refreshStatus(){
+        var t = currentTarget();
+        if(t===0){
+          curDot.style.background = "#39b26b";
+          curText.textContent = "全部涂完啦！";
+        } else {
+          curDot.style.background = COLORS[selected].hex;
+          curText.textContent = (selected===t)
+            ? "现在涂 "+t+" 号 · "+COLORS[t].name+"（还剩 "+(totals[t]-filled[t])+" 格）"
+            : "你选了 "+selected+" 号 · "+COLORS[selected].name+"（先涂 "+t+" 号哦）";
+        }
+        var pct = TOTAL ? Math.round(doneCount/TOTAL*100) : 0;
+        overallBar.style.width = pct+"%";
+        overallPct.textContent = pct+"%";
+      }
+
+      /* ===== 涂色逻辑 ===== */
+      function cellAt(x,y){ return board.children[y*COLS+x]; }
+      function paint(x, y, color, silent){
+        var target = GRID[y][x];
+        if(!target) return false;
+        if(doneCount>=TOTAL) return false;
+        var key = y*COLS+x;
+        if(cellEls.indexOf(cellAt(x,y))===-1) return false;
+        var el = cellAt(x,y);
+        if(el.classList.contains("done")) return false; /* 已涂对的格子，任何颜色都不覆盖 */
+        if(color === target){
+          el.classList.add("done");
+          el.style.background = COLORS[target].hex;
+          filled[target]++; doneCount++;
+          if(!silent){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+          if(filled[target]>=totals[target] && selected===target){
+            var nt = currentTarget();
+            if(nt) selected = nt; /* 当前颜色涂满，自动跳到下一个数字 */
+          }
+          refreshPalette(); refreshStatus();
+          if(doneCount>=TOTAL){ onWin(); }
+          return true;
+        } else {
+          /* 没涂过的格子用错颜色：显示半透明色，直到涂对为止 */
+          wrong[key] = color;
+          el.style.background = hexA(COLORS[color].hex, 0.45);
+          return false;
+        }
+      }
+      /* ===== 画笔：手指画时笔头变大，一次涂到好几格 =====
+         笔刷大小按屏幕像素算（手指约 40px 宽），换算成格子半径；
+         放大画布后格子变大，半径自动变小，不会一下涂掉一大片。
+         鼠标保持单格精确涂。快速滑动时沿上一点到当前点补点，避免漏格。 */
+      var lastBrush = null;
+      function paintBrush(clientX, clientY, pointerType){
+        var rect = board.getBoundingClientRect();
+        if(!rect.width || !rect.height) return;
+        var cellPx = rect.width / COLS;
+        var cx = Math.floor((clientX - rect.left) / rect.width * COLS);
+        var cy = Math.floor((clientY - rect.top) / rect.height * ROWS);
+        var r = 0;
+        if(pointerType === "touch"){
+          r = Math.max(1, Math.min(3, Math.round(20 / cellPx)));
+        }
+        /* 一笔开始时把颜色定住：这一笔里当前色涂满、自动跳到下一色时，
+           同一笔剩下的格子不能跟着换色（会涂出一片半透明错色） */
+        var brushColor = selected;
+        for(var dy=-r; dy<=r; dy++){
+          for(var dx=-r; dx<=r; dx++){
+            if(dx*dx + dy*dy > r*r + (r>0 ? 1 : 0)) continue; /* 圆形笔头，角上不涂 */
+            var x = cx+dx, y = cy+dy;
+            if(x<0 || y<0 || x>=COLS || y>=ROWS) continue;
+            paint(x, y, brushColor, false);
+          }
+        }
+      }
+      function paintFromEvent(e){
+        if(lastBrush){
+          var rect = board.getBoundingClientRect();
+          var step = Math.max(4, rect.width / COLS / 2);
+          var dist = Math.hypot(e.clientX-lastBrush.x, e.clientY-lastBrush.y);
+          var n = Math.min(24, Math.floor(dist/step));
+          for(var i=1;i<=n;i++){
+            paintBrush(lastBrush.x + (e.clientX-lastBrush.x)*i/(n+1),
+                       lastBrush.y + (e.clientY-lastBrush.y)*i/(n+1), e.pointerType);
+          }
+        }
+        paintBrush(e.clientX, e.clientY, e.pointerType);
+        lastBrush = { x:e.clientX, y:e.clientY };
+      }
+
+      /* ===== 缩放 / 平移（双指捏合 + 滚轮 + 按钮） ===== */
+      var scale = 1, tx = 0, ty = 0;
+      /* ===== 缩放改成改格子的真实尺寸，不再用 transform scale =====
+         transform scale 是把整块棋盘当一张位图拉伸：格子线、描边和数字
+         都按低分辨率栅格放大，所以怎么调字号都发糊，字号一大又会被格子裁掉。
+         现在缩放直接改 --cs（每格的真实边长）：棋盘按真实像素重新布局，
+         数字是文字、按 calc(var(--cs)*0.52) 的真实字号重新绘制——
+         任意倍数下都是矢量清晰，且字号恒为格子的一半多一点，
+         数字永远完整地待在格子里，不会被裁。transform 只剩平移。 */
+      function applyTransform(){
+        if(!baseCellPx) return;
+        var gap = currentStyle==="bead" ? 1 : 0;
+        var cellPx = baseCellPx*scale;
+        /* 格子边长小于 12px 时数字挤成一团看不清，直接隐藏；放大到 12px 以上自动显示 */
+        board.classList.toggle("nums-off", cellPx < 12);
+        board.style.setProperty("--cs", cellPx+"px");
+        board.style.width = (cellPx*COLS+gap*(COLS-1))+"px";
+        board.style.height = (cellPx*ROWS+gap*(ROWS-1))+"px";
+        board.style.transform = "translate(calc(-50% + "+tx+"px), calc(-50% + "+ty+"px))";
+      }
+      function clampPan(){
+        var gap = currentStyle==="bead" ? 1 : 0;
+        var w = baseCellPx*scale*COLS+gap*(COLS-1), h = baseCellPx*scale*ROWS+gap*(ROWS-1);
+        var mx = Math.max(0,(w-boardWrap.clientWidth)/2+30), my = Math.max(0,(h-boardWrap.clientHeight)/2+30);
+        tx = Math.max(-mx, Math.min(mx, tx));
+        ty = Math.max(-my, Math.min(my, ty));
+      }
+      function setScale(s){ scale = Math.max(0.3, Math.min(4.5, s)); clampPan(); applyTransform(); }
+      document.getElementById("zoomIn").addEventListener("click", function(){ setScale(scale*1.3); });
+      document.getElementById("zoomOut").addEventListener("click", function(){ setScale(scale/1.3); });
+      document.getElementById("zoomFit").addEventListener("click", function(){ scale=1; tx=0; ty=0; applyTransform(); });
+      boardWrap.addEventListener("wheel", function(e){
+        e.preventDefault();
+        setScale(scale * (e.deltaY<0 ? 1.12 : 0.9));
+      }, { passive:false });
+
+      var pointers = new Map();
+      var painting = false, pinchStart = null;
+      boardWrap.addEventListener("pointerdown", function(e){
+        if(e.target.closest(".zoomtools")) return;
+        pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+        boardWrap.setPointerCapture(e.pointerId);
+        if(pointers.size===2){
+          painting = false;
+          var pts = Array.from(pointers.values());
+          pinchStart = { d: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), s: scale, tx: tx, ty: ty,
+                         mx:(pts[0].x+pts[1].x)/2, my:(pts[0].y+pts[1].y)/2 };
+        } else if(pointers.size===1){
+          if(!autoTimer){ painting = true; lastBrush = null; paintFromEvent(e); }
+        }
+      });
+      boardWrap.addEventListener("pointermove", function(e){
+        if(!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+        if(pointers.size===2 && pinchStart){
+          var pts = Array.from(pointers.values());
+          var d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+          var mx = (pts[0].x+pts[1].x)/2, my = (pts[0].y+pts[1].y)/2;
+          scale = Math.max(0.3, Math.min(4.5, pinchStart.s * (d/Math.max(20,pinchStart.d))));
+          tx = pinchStart.tx + (mx-pinchStart.mx);
+          ty = pinchStart.ty + (my-pinchStart.my);
+          clampPan(); applyTransform();
+        } else if(painting && pointers.size===1){
+          paintFromEvent(e);
+        }
+      });
+      function endPointer(e){
+        pointers.delete(e.pointerId);
+        if(pointers.size<2) pinchStart = null;
+        if(pointers.size===0){ painting = false; lastBrush = null; }
+      }
+      boardWrap.addEventListener("pointerup", endPointer);
+      boardWrap.addEventListener("pointercancel", endPointer);
+
+      /* ===== 自动涂色 ===== */
+      function buildAutoQueue(){
+        var q = [];
+        for(var c=1;c<=10;c++){
+          GRID.forEach(function(row,y){ row.forEach(function(v,x){
+            if(v===c){
+              var el = cellAt(x,y);
+              if(el && !el.classList.contains("done")) q.push({x:x,y:y,c:c});
+            }
+          });});
+        }
+        return q;
+      }
+      function startAuto(){
+        autoQueue = buildAutoQueue();
+        if(!autoQueue.length) return;
+        boardWrap.classList.add("auto-on");
+        autoBtn.textContent = currentStyle==="bead" ? "⏸ 停止拼豆" : "⏸ 停止自动";
+        autoBtn.classList.add("playing");
+        autoTimer = setInterval(function(){
+          for(var i=0;i<4;i++){
+            var item = autoQueue.shift();
+            if(!item){ stopAuto(); return; }
+            selected = item.c;
+            paint(item.x, item.y, item.c, false);
+          }
+          refreshPalette(); refreshStatus();
+        }, 40);
+      }
+      function stopAuto(){
+        if(!autoTimer) return;
+        clearInterval(autoTimer); autoTimer = null;
+        boardWrap.classList.remove("auto-on");
+        autoBtn.textContent = currentStyle==="bead" ? "▶ 自动拼豆" : "▶ 自动涂色";
+        autoBtn.classList.remove("playing");
+        var t = currentTarget(); if(t) selected = t;
+        refreshPalette(); refreshStatus();
+      }
+      autoBtn.addEventListener("click", function(){ autoTimer ? stopAuto() : startAuto(); });
+
+      /* ===== 完成：顶部 toast 通知，几秒后自动消失 ===== */
+      var toastTimer = null;
+      function showToast(msg){
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if(toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+      }
+      function onWin(){
+        stopAuto();
+        setTimeout(function(){
+          showToast("🎉 涂完啦！" + winMsg);
+          launchConfetti();
+        }, 350);
+      }
+      function launchConfetti(){
+        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var pieces = ["⭐","🎀","💛","🧡","💗","✨"];
+        for(var i=0;i<28;i++){
+          (function(i){
+            var s = document.createElement("span");
+            s.className = "confetti";
+            s.textContent = pieces[i%pieces.length];
+            s.style.left = (Math.random()*96)+"vw";
+            s.style.animationDuration = (1.6+Math.random()*1.6)+"s";
+            s.style.animationDelay = (Math.random()*0.5)+"s";
+            document.body.appendChild(s);
+            setTimeout(function(){ s.remove(); }, 4200);
+          })(i);
+        }
+      }
+
+      /* ===== 重置 / 导航 ===== */
+      function resetGame(){
+        stopAuto();
+        filled = [0,0,0,0,0,0,0,0,0,0,0];
+        wrong = {};
+        doneCount = 0;
+        selected = 1;
+        cellEls.forEach(function(el){
+          el.classList.remove("done");
+          el.style.background = "";
+        });
+        scale = 1; tx = 0; ty = 0; applyTransform();
+        toastEl.classList.remove("show");
+        refreshPalette(); refreshStatus();
+      }
+      function openGame(style){
+        currentStyle = (style==="bead") ? "bead" : "pixel";
+        var isBead = currentStyle==="bead";
+        gameTitle.textContent = isBead ? "九尾狐 · 拼豆版" : "九尾狐 · 像素版";
+        winMsg = isBead
+          ? "一颗颗拼豆都拼好啦，九尾狐的九条尾巴都亮起来了！"
+          : "九尾狐的九条尾巴都亮起来了，你涂得真好看！";
+        palTip.textContent = isBead
+          ? "选好颜色，用手指拖着拼，一次能拼好几颗豆子 · 两根手指可以放大画布"
+          : "选好颜色，用手指拖着涂，一次能涂好几格 · 两根手指可以放大画布";
+        autoBtn.textContent = isBead ? "▶ 自动拼豆" : "▶ 自动涂色";
+        setStyleData(currentStyle);
+        homeView.classList.add("hidden");
+        gameView.classList.remove("hidden");
+        document.body.classList.add("in-game");
+        buildBoard();
+        buildPalette();
+        resetGame();
+        requestAnimationFrame(layoutBoard);
+        window.scrollTo(0,0);
+      }
+      function goHome(){
+        stopAuto();
+        gameView.classList.add("hidden");
+        document.body.classList.remove("in-game");
+        toastEl.classList.remove("show");
+        homeView.classList.remove("hidden");
+        window.scrollTo(0,0);
+      }
+      document.getElementById("backBtn").addEventListener("click", goHome);
+      document.getElementById("resetBtn").addEventListener("click", resetGame);
+      window.addEventListener("resize", function(){ if(!gameView.classList.contains("hidden")) layoutBoard(); });
+
+      /* ===== 初始化 ===== */
+      filled = [0,0,0,0,0,0,0,0,0,0,0];
+      wrong = {}; doneCount = 0; selected = 1; cellEls = [];
+      buildBoard();
+      buildPalette();
+      refreshPalette(); refreshStatus();
+    })();
+    </script>
+  </body>
+</html>
