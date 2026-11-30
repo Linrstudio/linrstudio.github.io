@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录：Node 与前端工程面试题 | Agent 实战课</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;max-width:760px;margin:0 auto;padding:24px 16px 64px;color:#222;line-height:1.75;background:#fff}
+h1{font-size:26px;line-height:1.4} h2{font-size:21px;margin-top:40px;border-bottom:2px solid #eee;padding-bottom:8px} h3{font-size:17px;margin-top:24px}
+a{color:#0b62d6;text-decoration:none} a:hover{text-decoration:underline}
+pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:14px;overflow:auto;font-size:14px;line-height:1.6}
+code{background:#f2f2f2;border-radius:4px;padding:1px 5px} pre code{background:none;padding:0}
+.card{border:1px solid #e5e5e5;border-radius:12px;padding:16px;margin:14px 0}
+.warn{background:#fff7e6;border:1px solid #f5d68a;border-radius:10px;padding:14px 16px}
+.tag{display:inline-block;background:#eef4ff;color:#0b62d6;border-radius:999px;padding:2px 10px;font-size:13px}
+.q{border:1px solid #e5e5e5;border-radius:12px;padding:14px 16px;margin:12px 0}
+.q button{margin:4px 6px 4px 0;padding:7px 12px;border-radius:999px;border:1px solid #ccc;background:#fff;cursor:pointer}
+.q button.correct{background:#dcfce7;border-color:#22a35a} .q button.wrong{background:#fee2e2;border-color:#d33}
+.ans{display:none;margin-top:8px;color:#333} .ans.show{display:block}
+details{border:1px solid #e5e5e5;border-radius:10px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:bold}
+.nav{display:flex;justify-content:space-between;margin-top:40px}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:14px}
+
+</style>
+</head>
+<body>
+<p><a href="index.html">← 课程首页</a> &nbsp; <span class="tag">附录</span> <span class="tag">约 45 分钟</span></p>
+<h1>附录：Node 与前端工程面试题</h1>
+<p>前面 22 课讲的是 Agent 本身（推理、RAG、工具、记忆、Loop），这一页补的是另一半：<strong>Agent 全栈岗面试里一定会问的前端与 Node 基本功</strong>。这三块直接对应简历上的三句话——Node（Express/Koa）做 API 网关、BFF 与离线任务服务、内部业务 AI Agent 工具链的统一网关；前端移动端工程实践（React/Vue、SSR、性能优化、Vite/Webpack）；性能优化（SSR、资源瘦身、缓存、动画降级、渲染成功率）。Agent 岗的面试官问这些，不是考你会不会写前端，而是确认两件事：<strong>你能不能把 Agent 落地成一个稳定可用的产品</strong>，以及<strong>你的“全栈”是不是真的能独立交付</strong>。</p>
+<p>答法上记住一条：<strong>每个问题先给结论，再给机制，最后落一个你做过的真实场景</strong>。只背定义会被追问“你在哪里用过”；只讲项目会被追问“原理是什么”。结论 + 机制 + 场景，三段齐了才算答满。</p>
+
+<h2>一、核心解释</h2>
+<h3>1. Node 做网关：为什么是 Node？</h3>
+<p>网关的核心工作是<strong> I/O 密集型</strong>的：收请求、调多个下游服务、聚合结果、流式回推。Node 的单线程事件循环 + 非阻塞 I/O 正好对这个形状：并发连接数高、内存占用低、流式处理是原生强项；而且前后端同构，一套 TypeScript 从网关写到界面，类型不用翻译。短板也要说清楚：<strong>CPU 密集型任务不适合放 Node 里</strong>（大 JSON 解析、图片处理、复杂计算会堵事件循环），正确做法是 offload——丢给 Worker 线程、子进程，或者交给 Python/Java 服务。</p>
+<p>网关的职责分两层：<strong>横切能力</strong>（鉴权、限流、熔断、日志、灰度、路由）与业务无关，所有服务共用；<strong>BFF 层</strong>（按端聚合裁剪）贴业务，Web、移动端、小程序的数据需求不一样，BFF 负责把多个下游调用拼成端侧刚好要的形状。什么时候拆 BFF？多端数据差异大、聚合逻辑复杂时拆；否则通用网关 + 轻聚合就够了。反模式是每个端一个 BFF，最后变成 N 个小后端，维护成本爆炸。</p>
+<h3>2. 前端工程：面试官真正想听的不是 API 列表</h3>
+<p>React/Vue、SSR、构建优化这些，面试官问的从来不是“你会不会用”，而是<strong>“你知不知道它为什么这样设计，以及出问题时你怎么定位”</strong>。闭包要能讲出一个你踩过的坑（循环里的 var、useEffect 捕获旧 state）；原型链要能说清 new 做了哪四步；SSR 要能讲出水合（hydration）不一致的代价；Vite/Webpack 要能讲出开发态与生产态的根本差异（Vite 开发态用 ESM 原生 + 预构建，生产走 Rollup 打包；Webpack 开发态也要先打包，所以冷启动慢）。每个概念的答法都是：<strong>一句话定义 → 一个机制 → 一个坑</strong>。</p>
+<h3>3. 性能优化：先量后猜</h3>
+<p>性能问题的标准答法是<strong>分段定位</strong>：DNS/TCP/TLS → TTFB → 资源下载 → 解析执行 → 渲染上屏。先看指标（LCP、FCP、TTI、真实用户监控 RUM），再看 Performance 面板，最后才猜原因。优化手段分四类：<strong>少加载</strong>（代码分割、Tree-shaking、图片压缩与懒加载）、<strong>快加载</strong>（缓存策略、CDN、预加载）、<strong>少计算</strong>（避免重排、虚拟列表、Web Worker）、<strong>会降级</strong>（低端机减动画、组件级降级、白屏兜底）。在广告业务里，最后一类最重要：<strong>渲染成功率是底线，动画和特效是上限</strong>。</p>
+<div class="warn"><strong>容易踩的坑：</strong>性能优化最忌“凭感觉优化”。没上监控就动手，等于没量体温就吃药。面试被问“页面慢你怎么优化”，第一句必须是“先看指标定位到哪一段”，而不是直接报一堆手段。同样，SSR 也不是万能药：强交互的后台管理系统，SSR 的收益很低，代价（服务端渲染成本、水合问题）反而更高。</div>
+
+<h2>二、代码示例</h2>
+<h3>示例 1：Koa 网关透传大模型 SSE 流（核心就三行设置 + 流式转发）</h3>
+<pre><code>const Router = require('koa-router');
+const router = new Router();
+
+// 网关把上游 LLM 的 SSE 流透传给前端：边读边写，绝不缓冲整段
+router.get('/api/agent/stream', async (ctx) => {
+  ctx.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'X-Accel-Buffering': 'no', // 关键：Nginx 默认会缓冲响应，不关这句，流式会变成"攒一波再吐"
+  });
+  const upstream = await fetch('http://llm-service/v1/chat', {
+    method: 'POST',
+    body: JSON.stringify(ctx.request.body),
+  });
+  ctx.body = upstream.body; // 直接把上游的流交给 Koa，不经过内存缓冲
+  // 客户端断开就取消上游请求，否则上游继续烧 token
+  ctx.req.on('close', () => upstream.body.cancel());
+});</code></pre>
+<p>面试追问点：上游断了怎么办？——把错误转成一条 SSE error 事件再关流，不要直接掐断连接，前端分不清是“说完了”还是“出故障了”。背压怎么处理？——下游写满时暂停读上游，Koa/Node 的流自带这个机制，不要自己攒 buffer。</p>
+<h3>示例 2：柯里化 + 闭包（一行看懂参数复用）</h3>
+<pre><code>// 柯里化：把多参函数变成一连串单参函数，参数可以分批给
+const curry = (fn) => (...args) =>
+  args.length >= fn.length
+    ? fn(...args)
+    : (...rest) => curry(fn)(...args, ...rest);
+
+// 预置 level，后面只传 msg：日志、埋点、网关的请求上下文都这么写
+const log = curry((level, msg) => console.log(`[${level}] ${msg}`));
+const error = log('ERROR');
+error('网关超时'); // [ERROR] 网关超时
+
+// 闭包的坑：循环里 var 捕获的是同一个变量
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0); // 3 3 3，不是 0 1 2
+}
+// 解法：let（每次循环新绑定）或 IIFE 包一层</code></pre>
+<h3>示例 3：滚动节流 + 图片懒加载（性能优化最常考的两段代码）</h3>
+<pre><code>// 滚动回调节流到每帧一次，避免 scroll 里直接读布局导致 layout thrash
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { updateStickyHeader(); ticking = false; });
+});
+
+// 图片懒加载：进入视口才加载，首屏只下首屏的图
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) {
+      e.target.src = e.target.dataset.src; // 真实地址放 data-src
+      io.unobserve(e.target);
+    }
+  });
+});
+document.querySelectorAll('img[data-src]').forEach((img) => io.observe(img));</code></pre>
+
+<h2>三、小测验（点选项判分，答完点解析）</h2>
+<p id="score">得分：0 / 6</p>
+<div class="q" data-answer="1"><p><strong>1. Koa 洋葱模型里，多个中间件的执行顺序是？</strong></p><button data-i="0">按注册顺序依次执行完，互不干扰</button><button data-i="1">进入时按注册顺序，退出时按逆序，像洋葱一样一层层进、一层层出</button><button data-i="2">按执行时间长短排序，快的先跑</button><div class="ans">解析：选 B。await next() 之前是“进”，之后是“出”，后注册的中间件先退出。Express 是线性模型，没有“出”这一段。</div></div>
+<div class="q" data-answer="0"><p><strong>2. SSE 流式透传时，Nginx 默认会做什么，导致前端感觉“攒一波再吐”？</strong></p><button data-i="0">缓冲响应体，等攒够了再发，需要 X-Accel-Buffering: no 关掉</button><button data-i="1">压缩响应，流式数据被 gzip 打包</button><button data-i="2">限流，每秒只允许固定字节数通过</button><div class="ans">解析：选 A。这是网关 SSE 最常见的坑，现象是模型明明在逐字出，前端却半天没动静、然后突然蹦一段。</div></div>
+<div class="q" data-answer="1"><p><strong>3. 闭包导致内存泄漏的典型场景是？</strong></p><button data-i="0">函数里声明了局部变量</button><button data-i="1">事件监听或定时器持有不再使用的 DOM 或大对象，闭包让它一直活着</button><button data-i="2">用了箭头函数</button><div class="ans">解析：选 B。闭包本身不是泄漏，泄漏是“该释放的没释放”。解法：组件卸载时 removeEventListener / clearInterval，React 里用 useEffect 的清理函数。</div></div>
+<div class="q" data-answer="0"><p><strong>4. React 列表为什么需要 key？</strong></p><button data-i="0">让 diff 算法识别同一位置的元素身份，复用 DOM 而不是删了重建</button><button data-i="1">为了给列表排序</button><button data-i="2">只是性能优化的语法糖，没有也行</button><div class="ans">解析：选 A。没有稳定 key 时，列表增删会导致整段 DOM 重建，输入框的值、焦点、动画状态都会丢。不要用数组下标当 key，除非列表永不增删改。</div></div>
+<div class="q" data-answer="0"><p><strong>5. LCP（最大内容绘制）变差，最应该先查什么？</strong></p><button data-i="0">首屏最大内容元素的加载与渲染路径：它是不是被大 JS 阻塞、图片是不是没压缩、服务端直出慢不慢</button><button data-i="1">字体文件大小</button><button data-i="2">localStorage 里存了多少数据</button><div class="ans">解析：选 A。LCP 只关心“首屏最大的那块内容什么时候画出来”，先定位它卡在哪一段，再谈优化手段。</div></div>
+<div class="q" data-answer="1"><p><strong>6. 静态资源用 content hash 文件名做强缓存，HTML 应该怎么缓存？</strong></p><button data-i="0">也长缓存，和静态资源一样</button><button data-i="1">不缓存或短缓存，否则 HTML 里的新 hash 推不出去，用户一直拿到旧版</button><button data-i="2">只缓存首页，其他页面不缓存</button><div class="ans">解析：选 B。HTML 是入口，它的缓存策略决定了用户能不能拿到最新版的资源引用；静态资源靠 hash 换名，HTML 靠短缓存换代。</div></div>
+<p><button id="showAll">显示全部解析</button></p>
+
+<h2>四、可能的面试题与答案</h2>
+<h3>Node.js · 网关 / BFF / 离线任务</h3>
+<details><summary>Q1：为什么用 Node 做 API 网关，而不是前端直调各业务服务？</summary><p>四点：① 聚合——一次请求要调多个下游，网关拼好一次返回，前端少发请求；② 屏蔽——内网拓扑、服务地址、鉴权细节不暴露给前端；③ 横切——鉴权、限流、日志、灰度、熔断集中做一次，不用每个服务各写一份；④ 流式——大模型 SSE 输出要透传，Node 的流式处理是原生强项。补充短板：CPU 密集型任务（大 JSON 解析、图片处理）不要放 Node 里，会堵事件循环，正确做法是交给 Worker 线程或别的服务。</p></details>
+<details><summary>Q2：BFF 和通用网关的区别？什么时候拆 BFF？</summary><p>通用网关做与业务无关的横切能力（鉴权、限流、路由、监控）；BFF 按端聚合裁剪（Web、移动端、小程序各要不同的字段和形状）。拆的判断标准：多端数据需求差异大、聚合逻辑复杂时拆；否则通用网关 + 轻聚合就够了。反模式是每个端一个 BFF，最后变成 N 个小后端，维护成本爆炸。简历讲法：内部业务 AI Agent 工具链的统一网关就是这个位置——多个 Agent 工具对内一个入口，对外一套鉴权与流式协议。</p></details>
+<details><summary>Q3：Express 和 Koa 的中间件模型有什么本质区别？</summary><p>Express 是线性模型：req、res、next 一路往下走，错误靠 next(err) 传；Koa 是洋葱模型：async/await + ctx，await next() 之前是“进”，之后是“出”，中间件可以包住下游的执行，错误用 try/catch + app.on('error')。Koa 2 的写法在组合和错误处理上更干净，Express 的生态更大。面试时可以手画洋葱图：请求从外层进到内层、响应从内层出到外层，日志、鉴权、计时这种“包一层”的需求，洋葱模型写起来最自然。</p></details>
+<details><summary>Q4：大模型流式输出（SSE），网关透传要注意哪几件事？</summary><p>① 边读边写不缓冲整段，否则“流式”变“攒一波再吐”；② 关 Nginx 缓冲：X-Accel-Buffering: no；③ 心跳保活，防止长连接被中间件超时掐断；④ 客户端断开时取消上游请求，不然上游继续烧 token；⑤ 错误要转成 SSE error 事件再关流，不要直接掐断——前端分不清“说完了”还是“出故障了”；⑥ 背压：下游写满时暂停读上游，不要自己攒 buffer。简历讲法：AI Agent 工具链网关的 SSE 流式输出就是这套，面试追问就按这六条答。</p></details>
+<details><summary>Q5：离线任务服务怎么做才稳？</summary><p>四件套：① 队列解耦，生产者只管入队，消费者慢慢跑；② 任务状态机（待处理 / 进行中 / 成功 / 失败），进度可查、可重放；③ 幂等键防重跑——同一任务重复执行结果不变；④ 指数退避重试 + 死信队列，失败三次进死信人工看，不要无限重试把下游打挂。场景举例：用户之声每天新增大量客服反馈，清洗、脱敏、打标签、进向量库全是离线任务跑的，实时链路只负责接请求。</p></details>
+<h3>前端移动端工程实践</h3>
+<details><summary>Q6：闭包是什么？举一个你踩过的坑。</summary><p>定义一句话：函数 + 它创建时的词法环境，函数在哪定义就记住哪的作用域链。坑要讲具体的：① 循环里用 var，三个 setTimeout 全打印 3，因为捕获的是同一个 i；② React 里 useEffect 捕获了旧 state，定时器里读到的永远是第一次渲染的值（stale closure），解法是函数式更新 setState(prev => …) 或把值放 ref 里；③ 事件监听没清理，闭包持有已卸载组件的 DOM，大对象一直活着。答的时候先给定义，再给一个坑 + 解法，不要只背定义。</p></details>
+<details><summary>Q7：new 做了什么？原型链查找是怎么走的？</summary><p>new 四步：① 创建一个空对象；② 把它的原型指向构造函数的 prototype；③ 绑定 this 执行构造函数；④ 如果构造函数没返回对象，就返回这个新对象。原型链查找：实例自身 → 构造函数的 prototype → Object.prototype → null，找不到就是 undefined。ES6 的 class 是语法糖，本质还是原型。面试常追问：为什么修改 prototype 会影响已创建的实例？——因为实例的 __proto__ 指向的就是那个 prototype 对象，改的是同一份。instanceof 的原理就是沿着原型链找有没有构造函数的 prototype。</p></details>
+<details><summary>Q8：柯里化有什么用？别只背定义。</summary><p>柯里化是把多参函数变成一连串单参函数，参数可以分批给。用途三点：① 参数复用——预置一部分参数（比如日志的 level、请求的 baseURL），后面只传剩下的；② 延迟执行——先收一部分参数，等齐了再算；③ 函数组合——单参函数之间可以方便地 compose。跟偏函数应用的区别：偏函数是固定一部分参数、剩下的一次给完；柯里化是每次只给一个、链式给完。面试时直接写三行代码比背定义管用，示例 2 就是现成的。</p></details>
+<details><summary>Q9：React 和 Vue 渲染机制的核心差异是什么？</summary><p>React 是“重新渲染 + diff”：状态变了，组件重新执行渲染函数生成新树，再 diff 找最小改动，默认粒度是组件级，要靠 memo、useMemo、shouldComponentUpdate 剪枝。Vue 是“依赖追踪”：渲染时就记住了谁依赖谁，状态变了只更新依赖它的那几个地方，更新粒度更细。由此推两个面试点：① React 列表为什么需要 key——让 diff 识别同一位置的元素身份，复用 DOM；② 为什么 Vue 不用手动 memo——依赖追踪已经做了细粒度更新。不要说谁更好，说“适用场景和取舍”：React 的模型简单可预测，Vue 的运行时更省心。</p></details>
+<details><summary>Q10：SSR 的好处与代价？水合是什么？</summary><p>好处两点：首屏直出（TTFB 之后立刻有内容，不用等 JS 下载执行）、SEO 友好。代价三点：① 服务端要跑 JS，TTFB 变长、服务器成本变高；② 服务端不能碰 window、document、localStorage，代码要写两套分支；③ 水合（hydration）——服务端 HTML 到浏览器后，React/Vue 要再跑一遍把事件绑上去，如果服务端渲染结果和客户端首次渲染不一致，会报错或整段重渲染。判断标准：内容型、首屏敏感的页面值得上 SSR；强交互的后台管理系统，SSR 收益很低，别硬上。</p></details>
+<details><summary>Q11：移动端适配怎么做？</summary><p>四件套：① viewport（width=device-width，顺带消掉 300ms 点击延迟）；② 尺寸方案：rem 或 vw，按设计稿宽度换算，图片用 DPR 适配（2x/3x 图）；③ 1px 边框：物理像素下 1px 太粗，用 transform: scale(0.5) 或 border-image 画细线；④ 安全区：env(safe-area-inset-*) 避开刘海和底部横条。补充一点：移动端更要做降级——低端机减动画、图片降档、首屏只下首屏的资源，这和性能优化那节是同一套思路。</p></details>
+<h3>性能优化</h3>
+<details><summary>Q12：页面上屏慢，你怎么定位？</summary><p>先分段再动手：DNS/TCP/TLS → TTFB → 资源下载 → 解析执行 → 渲染上屏。先看指标（LCP、FCP、TTI、RUM 真实用户数据），再看 Performance 面板，最后才猜原因。常见根因就四类：首屏 JS 太大阻塞解析、图片没压缩、服务端直出慢、第三方脚本拖后腿。面试官最想听的是第一句“先看指标定位到哪一段”，而不是上来就报一堆优化手段。没有监控就动手，等于没量体温就吃药。</p></details>
+<details><summary>Q13：资源瘦身有哪些手段？按收益排个序。</summary><p>按收益排：① 代码分割——路由级动态 import，首屏只下首屏的代码；② Tree-shaking + 压缩，干掉没用到的导出和空白；③ 图片——WebP/AVIF、响应式尺寸、懒加载（首屏外的图进入视口再下）；④ 字体子集化，只留用到的字；⑤ 组件库按需引入，别整个 antd 打进首屏包。每一项都要能量化：优化前首屏 JS 多大、优化后多大、LCP 从多少降到多少——没有数字的优化等于没做。</p></details>
+<details><summary>Q14：缓存策略怎么定？</summary><p>三层：① 强缓存——静态资源 Cache-Control: max-age + content hash 文件名，文件名变了就是新资源；② 协商缓存——ETag / Last-Modified，强缓存过期后问服务器“变了没”，没变返回 304；③ HTML 不缓存或短缓存——HTML 是入口，它的缓存决定了用户能不能拿到新版资源引用，HTML 长缓存会导致新版永远推不出去。CDN 边缘缓存和 Service Worker 离线缓存是加分项，但 Service Worker 要注意版本更新策略：先发新版、再清旧缓存，别让用户卡在旧版里。</p></details>
+<details><summary>Q15：动画降级怎么做？为什么只用 transform 和 opacity？</summary><p>因为只有 transform 和 opacity 走合成层，不触发重排和重绘，其他属性（width、top、left）一动就整页重算。做法：① 动画只动这两个属性；② 滚动和 resize 回调用 requestAnimationFrame 节流到每帧一次（示例 3）；③ 低端机降帧或直接关动画；④ will-change 慎用，它占内存，开多了反而更卡。在广告业务里，动画降级不是偷工减料，是保障高渲染成功率的手段——先保证页面能出来，再谈动效好不好看。</p></details>
+<details><summary>Q16：渲染成功率怎么保障？</summary><p>四层兜底：① 错误边界（React Error Boundary），一个组件挂了不拖垮整页；② 资源加载失败重试或降级（图片挂了显示占位、接口挂了显示缓存数据）；③ 白屏兜底页 + 监控上报（白屏率、JS 错误率、接口失败率），出问题先知道、再定位；④ 灰度发布 + 快速回滚。结合设计系统讲：组件级降级——60+ 平台共用一套组件，某个平台的异常配置只影响自己的降级分支，不会把全站拖垮。面试官听到“分级降级 + 监控 + 回滚”这一套，就知道你是做过线上业务的人。</p></details>
+
+<h2>五、加分项：怎么把这三块讲成面试故事</h2>
+<div class="card">
+<p><strong>讲法公式：问题 → 方案 → 证据。</strong>不要按“我会 Express、我会 React”报菜名，按“我遇到什么问题、用什么方案、结果怎么量化”讲三段。</p>
+<p><strong>Node 网关的故事：</strong>内部业务 AI Agent 工具链有多个工具服务，前端直调会出现鉴权分散、流式协议不统一的问题 → 用 Node（Koa）搭统一网关，横切能力集中做，SSE 流式透传给前端，离线任务走队列 → 前端只对一个入口，工具接入成本从“每个工具各写一套”变成“按网关协议接进来”。面试追问 SSE 细节就按 Q4 的六条答。</p>
+<p><strong>前端工程的故事：</strong>腾讯广告设计系统服务 60+ 平台，组件要跨平台复用 → 沉淀组件封装规范、SSR 与按需加载、Vite/Webpack 构建优化；移动端适配与动画降级是保障高渲染成功率的手段。追问闭包、原型链、柯里化就按 Q6–Q8 的“定义 + 机制 + 坑”答。</p>
+<p><strong>性能优化的故事：</strong>先量后猜——LCP、FCP、TTI 分段定位，资源瘦身（代码分割、图片懒加载）、缓存策略（HTML 短缓存 + 静态资源 hash 长缓存）、动画降级（只动 transform/opacity）四类手段按收益排序。追问就按 Q12–Q16 答，每项尽量带一个你经手过的数字（优化前 / 优化后）。</p>
+<p><strong>一句话定位：</strong>Agent 全栈岗要的不是“前端也会、后端也会”，而是“Agent 落地成产品的那一公里你能独立走完”——网关、流式、离线任务、首屏、渲染成功率，都是那一公里里的东西。</p>
+</div>
+<div class="nav"><span><a href="day22.html">← Day 22</a></span><span><a href="index.html">课程首页 →</a></span></div>
+<script>
+let score = 0, answered = 0;
+document.querySelectorAll('.q').forEach(function(box){
+  const right = parseInt(box.dataset.answer, 10);
+  box.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (box.dataset.done) return;
+      box.dataset.done = '1'; answered++;
+      const i = parseInt(btn.dataset.i, 10);
+      if (i === right) { btn.classList.add('correct'); score++; }
+      else { btn.classList.add('wrong'); box.querySelectorAll('button')[right].classList.add('correct'); }
+      box.querySelector('.ans').classList.add('show');
+      document.getElementById('score').textContent = '得分：' + score + ' / 6（已答 ' + answered + ' 题）';
+    });
+  });
+});
+document.getElementById('showAll').addEventListener('click', function(){
+  document.querySelectorAll('.ans').forEach(function(a){ a.classList.add('show'); });
+});
+</script>
+
+</body>
+</html>
