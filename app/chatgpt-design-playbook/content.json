@@ -4,7 +4,7 @@
     "kicker": "ChatGPT 设计实操知识库",
     "lead": "把模糊的审美要求，变成清楚的任务、视觉约束和验收标准。覆盖海报、网页 UI、图标、小程序、H5、App、动效与图表。",
     "note": "这里整理的是可复用的设计工作方法，不是灵感词堆叠。规范和经验会分开标注；涉及平台版本或设备差异的建议，需要按目标环境复核。",
-    "updated": "2026-11-25",
+    "updated": "2026-12-02",
     "badges": [
       "8 个设计主题",
       "每节含可复制提示词",
@@ -263,9 +263,13 @@
         {
           "title": "先验证 MCP App 资源契约，再看宿主渲染",
           "body": "2026-11-22 增量：ChatGPT MCP App 的发布检查不应止于“某个宿主看起来能显示”。逐个核对 UI 工具的 _meta.ui.resourceUri 是否指向真实 ui:// 资源；resources/read 是否返回完整 HTML 文档且 MIME 精确为 text/html;profile=mcp-app；若同时兼容旧 Apps SDK 格式，分别注册并核对两类资源。再用 MCP Inspector 或等价客户端核对 ui/initialize→initialized→tool-result 生命周期，并在不渲染 UI 的调用路径检查文本 fallback。该资源层检查补充既有 data/render tool 分层；实际 server、跨宿主渲染、生命周期和 fallback 测试本次未运行，均为 PENDING。"
+        },
+        {
+          "title": "ChatGPT Space：把连接工具驱动的交互图表放进可持续更新页面，并区分快照与自动更新",
+          "body": "2026-12-02 整理；Space 功能公告日期为 2026-11-20。适合把项目进度、周指标或任务状态与图表放在同一页面。先要求 ChatGPT 列出页面目标、数据字典（字段/单位/时间范围/公式/缺失值）、逐字段来源与读取权限、最后更新时间；未知项标 [PENDING]，不编造数据。再设计明确服务于决策的交互图表，写清标题、单位、时间范围、默认分组/筛选和可核对的数据表；OpenAI 数据分析帮助页列出的网页交互图表为 bar/line/pie/scatter，可悬停看值并用 View as table 对照。若使用 Space 的 connected apps/tools 自动更新，要规定（若界面不支持配置则标 PENDING，并改用人工核验）触发条件、更新字段、保留历史、更新时间戳及断连/无权限/计算失败提示；官方没有承诺任意来源实时更新或统一刷新频率。分享前核对连接文件原有权限，并确认复制/摘要到页面的内容会对页面读者可见。新增点是“来源→口径→交互图表→更新/权限验收”，不重复 H5 的 ChatGPT Sites 私有预览→按任务迭代→版本→发布流程。真实 Space、连接器、刷新、权限和跨端测试未运行，均 PENDING。"
         }
       ],
-      "prompt": "你是网页产品设计师和前端设计系统顾问。请基于资料，为【产品 / 页面：[填写]】产出可交付的网页 UI 规格；不要编造未提供的业务事实，不确定处标成待确认。\n目标用户与任务：[填写]；真实内容样本（标题、正文、字段、长短文案、图片、空数据、错误文案）：[粘贴]；页面范围、入口和权限：[填写]；品牌与技术约束：[填写]。\n请依次输出：1）设计目标和验收标准；2）页面树与导航标签；3）使用真实内容的页面结构；4）视觉 tokens（语义色、字号 / 行高、间距、圆角、边框、阴影、容器、断点）；5）组件及变体；6）页面状态矩阵（加载、空、成功、焦点、禁用、错误、权限、离线按适用项覆盖）；7）按紧凑 / 中等 / 扩展可用窗口空间规划重排（不要只列设备名称），说明内容何时显示、隐藏、堆叠、分栏或改序；网页在 320 CSS px 检查普通正文是否横向溢出，确需二维浏览的表格 / 地图等只让局部容器滚动；检查最长中文文案与大字号是否截断；8）可执行 QA 清单。每条建议说明理由；把待确认项单独列出。另先建立 5–7 项 UI 验收 rubric（清晰度、任务完成、响应式、状态、无障碍、一致性、内容完整性），完成后逐项附实测证据；每轮只修最低的一项。\n【截图批注迭代】\n请再附一张最长文案 / 展开 / 错误状态截图；我已圈出修改区并标注必须保持不变的区域。沿用现有设计系统，只做最小调整；在 1440px、768px、390px 分别截默认态与最糟状态，列出差异和待验项。\n【机器可读 UI 规格契约】\n先输出 ui-spec.json，再实现：列页面信息层级、组件 anatomy / props / variants / states、token 引用、按内容变化的响应式规则、无障碍要求，以及逐项可观察验收。至少覆盖 320/768/1280px 和一个断点间宽度、长标题、焦点、加载/空/错误。最后只修失败项并重跑同一矩阵。把 W3C 社区组草案、WCAG 要求和项目建议分栏。\n【可访问组件状态矩阵】\n先列 default/near-limit/over-limit/submit-error/focus/screen-reader/no-JS 状态；每一行写触发条件、可见反馈、label/description/ARIA 关系、恢复动作与可观察断言。实现语义 HTML：实时计数用于反馈，提交超限时给具体错误且可修复；无 JavaScript 仍保留输入、提交与静态限制说明。最后分别用 TalkBack、VoiceOver、键盘和窄屏测试，并标记平台差异。\n\n【复杂组件：规格契约与确定性闸门】\n请按“规格—实现—验证”三阶段处理【组件】。阶段 1 只输出 brief.md、component-rules.md、architecture.md，列明 variants/states、键盘与焦点契约、真实长短文案、tokens、ARIA/语义和依赖版本；缺资料标 [PENDING]，规则冲突就暂停提问，不猜 token。经我确认后才进入阶段 2 写实现。阶段 3 为每个状态生成可运行 story/测试，覆盖键盘、焦点、错误恢复、读屏、320/768/1280 CSS px 与一个断点间宽度；给出 TypeScript、lint、format、axe/等价工具命令，并为每项标 PASS/FAIL/PENDING 及证据。故意制造 token 缺失时验证会暂停；同一错误重试一次仍失败就停止并报告复现步骤。此为社区实践，请按实际框架改写，不要声称工具已运行。\n\n【运行时 CSS 级联核验】\n打开 http://localhost:【端口】。在 320、768、1280 CSS px 和一个断点间宽度，检查【组件】的 default/focus/error/disabled/expanded 状态。使用 Chrome DevTools MCP 的 get_css_styles 读取 matched、inherited、inline、custom properties 与 overridden declarations；把实际 winning declaration、来源文件/行、token、media query/cascade layer/specificity 原因与 ui-spec.json 逐项对照。先只输出 PASS/FAIL/PENDING 和证据，不修改文件、不自动删除 !important。失败时给出最小修复建议；修复后仍须运行键盘、焦点、axe/等价工具和读屏复测。\n\n【现代网页代码库预检（由有 CLI 的 coding agent 执行）】先不要改代码。确认仓库和目标浏览器；运行 Modern Web Guidance install/update 与 `legacy-scan <path> --json` 后，逐条读取周边 HTML/CSS/JS/TS，按 keepWhen/dropWhen 核验，标出误匹配和需要保留的 fallback；输出文件/行号、指南 ID、Baseline 目标、兼容风险与回归测试计划。确认后再逐项 retrieve 指南、人工重构、重跑扫描和项目测试。不要用 --fix；不要声称 ChatGPT 已运行本地工具；不要把约 20% 高置信覆盖说成全量扫描。\n\n【ChatGPT MCP App：数据与渲染分层】\n为【聊天内工具】先列 data tools 的输入/输出 schema 与 structuredContent，再规划空、加载、错误、完成状态和 render tool。只有 render tool 绑定 _meta.ui.resourceUri；data tool 需能脱离 UI 使用，render tool 只呈现已确认数据，并在说明中写清前置工具。列出 UI→tools/call→server→UI 的验证步骤；本次未运行的 MCP server、Playground、键盘和焦点测试标 PENDING。\n\n【MCP App 资源契约发布闸门｜2026-11-22】\n逐个列出 UI 工具的 _meta.ui.resourceUri、对应 ui:// 资源及 resources/read 响应；核对资源真实存在、MIME 精确为 text/html;profile=mcp-app、内容是完整 HTML5 文档而非 body 片段。若兼容 OpenAI Apps SDK/旧 ChatGPT 格式，分别列出两类资源、MIME 和指针。计划用 MCP Inspector 或等价客户端核对 ui/initialize→initialized→tool-result 生命周期，并通过不渲染 Apps 的客户端检查文本 fallback。每项给 PASS/FAIL/PENDING、复现步骤和证据；没有真实 server 响应时必须标 PENDING。不要把 MCP Inspector、第三方 host 或 API 能力说成 ChatGPT 内置测试。",
+      "prompt": "你是网页产品设计师和前端设计系统顾问。请基于资料，为【产品 / 页面：[填写]】产出可交付的网页 UI 规格；不要编造未提供的业务事实，不确定处标成待确认。\n目标用户与任务：[填写]；真实内容样本（标题、正文、字段、长短文案、图片、空数据、错误文案）：[粘贴]；页面范围、入口和权限：[填写]；品牌与技术约束：[填写]。\n请依次输出：1）设计目标和验收标准；2）页面树与导航标签；3）使用真实内容的页面结构；4）视觉 tokens（语义色、字号 / 行高、间距、圆角、边框、阴影、容器、断点）；5）组件及变体；6）页面状态矩阵（加载、空、成功、焦点、禁用、错误、权限、离线按适用项覆盖）；7）按紧凑 / 中等 / 扩展可用窗口空间规划重排（不要只列设备名称），说明内容何时显示、隐藏、堆叠、分栏或改序；网页在 320 CSS px 检查普通正文是否横向溢出，确需二维浏览的表格 / 地图等只让局部容器滚动；检查最长中文文案与大字号是否截断；8）可执行 QA 清单。每条建议说明理由；把待确认项单独列出。另先建立 5–7 项 UI 验收 rubric（清晰度、任务完成、响应式、状态、无障碍、一致性、内容完整性），完成后逐项附实测证据；每轮只修最低的一项。\n【截图批注迭代】\n请再附一张最长文案 / 展开 / 错误状态截图；我已圈出修改区并标注必须保持不变的区域。沿用现有设计系统，只做最小调整；在 1440px、768px、390px 分别截默认态与最糟状态，列出差异和待验项。\n【机器可读 UI 规格契约】\n先输出 ui-spec.json，再实现：列页面信息层级、组件 anatomy / props / variants / states、token 引用、按内容变化的响应式规则、无障碍要求，以及逐项可观察验收。至少覆盖 320/768/1280px 和一个断点间宽度、长标题、焦点、加载/空/错误。最后只修失败项并重跑同一矩阵。把 W3C 社区组草案、WCAG 要求和项目建议分栏。\n【可访问组件状态矩阵】\n先列 default/near-limit/over-limit/submit-error/focus/screen-reader/no-JS 状态；每一行写触发条件、可见反馈、label/description/ARIA 关系、恢复动作与可观察断言。实现语义 HTML：实时计数用于反馈，提交超限时给具体错误且可修复；无 JavaScript 仍保留输入、提交与静态限制说明。最后分别用 TalkBack、VoiceOver、键盘和窄屏测试，并标记平台差异。\n\n【复杂组件：规格契约与确定性闸门】\n请按“规格—实现—验证”三阶段处理【组件】。阶段 1 只输出 brief.md、component-rules.md、architecture.md，列明 variants/states、键盘与焦点契约、真实长短文案、tokens、ARIA/语义和依赖版本；缺资料标 [PENDING]，规则冲突就暂停提问，不猜 token。经我确认后才进入阶段 2 写实现。阶段 3 为每个状态生成可运行 story/测试，覆盖键盘、焦点、错误恢复、读屏、320/768/1280 CSS px 与一个断点间宽度；给出 TypeScript、lint、format、axe/等价工具命令，并为每项标 PASS/FAIL/PENDING 及证据。故意制造 token 缺失时验证会暂停；同一错误重试一次仍失败就停止并报告复现步骤。此为社区实践，请按实际框架改写，不要声称工具已运行。\n\n【运行时 CSS 级联核验】\n打开 http://localhost:【端口】。在 320、768、1280 CSS px 和一个断点间宽度，检查【组件】的 default/focus/error/disabled/expanded 状态。使用 Chrome DevTools MCP 的 get_css_styles 读取 matched、inherited、inline、custom properties 与 overridden declarations；把实际 winning declaration、来源文件/行、token、media query/cascade layer/specificity 原因与 ui-spec.json 逐项对照。先只输出 PASS/FAIL/PENDING 和证据，不修改文件、不自动删除 !important。失败时给出最小修复建议；修复后仍须运行键盘、焦点、axe/等价工具和读屏复测。\n\n【现代网页代码库预检（由有 CLI 的 coding agent 执行）】先不要改代码。确认仓库和目标浏览器；运行 Modern Web Guidance install/update 与 `legacy-scan <path> --json` 后，逐条读取周边 HTML/CSS/JS/TS，按 keepWhen/dropWhen 核验，标出误匹配和需要保留的 fallback；输出文件/行号、指南 ID、Baseline 目标、兼容风险与回归测试计划。确认后再逐项 retrieve 指南、人工重构、重跑扫描和项目测试。不要用 --fix；不要声称 ChatGPT 已运行本地工具；不要把约 20% 高置信覆盖说成全量扫描。\n\n【ChatGPT MCP App：数据与渲染分层】\n为【聊天内工具】先列 data tools 的输入/输出 schema 与 structuredContent，再规划空、加载、错误、完成状态和 render tool。只有 render tool 绑定 _meta.ui.resourceUri；data tool 需能脱离 UI 使用，render tool 只呈现已确认数据，并在说明中写清前置工具。列出 UI→tools/call→server→UI 的验证步骤；本次未运行的 MCP server、Playground、键盘和焦点测试标 PENDING。\n\n【MCP App 资源契约发布闸门｜2026-11-22】\n逐个列出 UI 工具的 _meta.ui.resourceUri、对应 ui:// 资源及 resources/read 响应；核对资源真实存在、MIME 精确为 text/html;profile=mcp-app、内容是完整 HTML5 文档而非 body 片段。若兼容 OpenAI Apps SDK/旧 ChatGPT 格式，分别列出两类资源、MIME 和指针。计划用 MCP Inspector 或等价客户端核对 ui/initialize→initialized→tool-result 生命周期，并通过不渲染 Apps 的客户端检查文本 fallback。每项给 PASS/FAIL/PENDING、复现步骤和证据；没有真实 server 响应时必须标 PENDING。不要把 MCP Inspector、第三方 host 或 API 能力说成 ChatGPT 内置测试。\n\n【ChatGPT Space：数据驱动交互页面】\n在 ChatGPT Space 新建【页面名】，目标用户【用户】，决策任务【任务】。只使用已连接的【应用/文件】；先列字段、单位、时间范围、计算公式、缺失值、每字段来源/权限/最后更新时间，并把未知项标为 [PENDING]。确认后生成【柱状/折线/饼图/散点图】和文字摘要，同时保留可逐行核对的数据表；标出标题、单位、日期范围、分组、筛选和更新时间。若使用 connected apps/tools 自动更新，说明触发条件、更新字段、历史保留和失败提示；若界面没有可配置项就标 PENDING；不假设实时刷新或固定频率。分别列出空数据、来源过期、无权限、源变更、计算失败状态。分享前检查源文件原权限，以及复制到页面的内容对读者可见。未实际运行的连接、刷新、权限和手机测试均标 PENDING。",
       "checklist": [
         "核心任务、导航和返回是否清楚？每个链接或按钮的文案是否能预告点击后的内容？",
         "用最长标题、真实数字、空数据、错误文案和真实图片测试；字号、行高、对比度和截断规则是否可读？",
@@ -278,7 +282,8 @@
         "同一输入组件分别执行聚焦→输入临界值→超限→提交→修正；记录可见计数/错误、Tab 顺序、TalkBack/VoiceOver 播报和无 JavaScript 行为，确认没有重复播报且仍可恢复。",
         "复杂组件按“规格→实现→验证”分阶段：缺项标 [PENDING]、冲突暂停；每个 variant/state 有可运行用例，记录键盘/焦点/读屏、断点截图和检查命令结果；同一错误重复一次即停止。社区流程不是官方标准，React/Storybook 案例需按目标框架改写。",
         "在真实 Chrome 运行态核验设计 Token：记录组件状态、视口、matched/winning CSS、被覆盖声明和来源；320/768/1280px 与断点间宽度均无溢出或状态样式丢失。先输出证据与最小修复建议，不自动改级联规则；修复后继续键盘、读屏和无障碍回归。",
-        "记录 CLI/指南版本、目标浏览器 Baseline、扫描 JSON、每条命中上下文结论与 source diff；无未经审查的 --fix；重构后重扫、单测/E2E 通过；运行时另在真实浏览器检查键盘、IME、表单、Popover、深浅色、响应式与无障碍；约 20% 高置信扫描覆盖不等于完整审计；未实际执行均 PENDING。"
+        "记录 CLI/指南版本、目标浏览器 Baseline、扫描 JSON、每条命中上下文结论与 source diff；无未经审查的 --fix；重构后重扫、单测/E2E 通过；运行时另在真实浏览器检查键盘、IME、表单、Popover、深浅色、响应式与无障碍；约 20% 高置信扫描覆盖不等于完整审计；未实际执行均 PENDING。",
+        "若页面使用 Space connected apps/tools，逐项核对数据来源、字段口径、原文件权限、最后更新时间、自动更新触发条件、历史保留和失败提示；图表提供表格/文字核对路径。确认分享页面中复制的数据可见范围；未实测的刷新与权限标 PENDING。 若界面没有设置项，不要声称已配置，标为 PENDING。"
       ],
       "official_sources": [
         {
@@ -380,6 +385,36 @@
           "title": "MCP Apps：Overview",
           "url": "https://modelcontextprotocol.github.io/ext-apps/api/documents/Overview.html",
           "supports": "官方协议概览（页面未显示发布日期）：说明 UI 资源使用 ui:// URI，host 通过 resources/read 获取资源，以 _meta.ui.resourceUri 关联到工具，并描述 ui/initialize、ui/notifications/initialized、tool result 与 teardown 生命周期。"
+        },
+        {
+          "title": "OpenAI：ChatGPT release notes — ChatGPT Space is rolling out to Plus",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+          "supports": "OpenAI 官方发布说明明确标注 2026-11-20：Space 可创建交互页面和演示文稿，并可基于已连接的 apps/tools 自动更新；共享页面需相应 Space 权限，Free 用户不能打开，且没有公开链接。用于本条功能日期与自动更新边界。"
+        },
+        {
+          "title": "ChatGPT 官方 X：Plus users, welcome to Space",
+          "url": "https://x.com/ChatGPT/status/2123850912867471807",
+          "supports": "OpenAI 官方 ChatGPT 账号原帖（2026-11-20）展示协作页面、交互图表和 weekly metrics 示例。官方社交媒体示例，归入官方来源而非社区经验；作为操作场景参考，不代表任何账号已实际配置。"
+        },
+        {
+          "title": "OpenAI Help Center：Getting started with Space in ChatGPT",
+          "url": "https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt",
+          "supports": "官方帮助页说明页面可包含 charts、trackers 和 interactive tools；分享前检查名称、日期、计算和来源。上传文件遵循页面权限，连接服务文件仍遵循原权限，而复制/摘要到页面的内容可能对页面读者可见。访问核验日期：2026-12-02。"
+        },
+        {
+          "title": "OpenAI Help Center：Data analysis with ChatGPT",
+          "url": "https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt",
+          "supports": "官方帮助页说明网页交互图表支持 bar、line、pie、scatter，可悬停查看值并使用 Chart options → View as table 核对数据；强调明确字段/计算/分组/图表类型并检查代码、输出和假设。页面访问核验日期：2026-12-02；此能力说明不外推为所有 Space 图表均支持同一交互。"
+        },
+        {
+          "title": "OpenAI Help Center：ChatGPT Space: sharing, data, and controls",
+          "url": "https://help.openai.com/en/articles/20001544-chatgpt-space-sharing-data-and-controls",
+          "supports": "官方帮助页说明共享页面不会共享私人 Memory 或改变外部文件权限，写入共享页面的内容对读者可见。用于分享与数据可见性检查。访问核验日期：2026-12-02。"
+        },
+        {
+          "title": "OpenAI Help Center：Connected apps in ChatGPT",
+          "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
+          "supports": "官方帮助页说明连接应用可搜索/引用已授权外部服务信息；可用性受计划、地区、workspace、角色、模型和界面影响，应用只能访问用户或管理员已授权的数据。用于来源权限与适用范围边界。访问核验日期：2026-12-02。"
         }
       ],
       "community_sources": [
@@ -765,9 +800,13 @@
         {
           "title": "把 Baseline 浏览器支持策略写进 H5 交付提示",
           "body": "2026-11-24 研究增量（官方方法，未发现合格社媒实操）：先把目标浏览器集合和 Baseline 年份写成项目约束，再逐项审查新 CSS / HTML / Web API。每项注明支持状态、缺失时的具体破坏、回退类别和最小验收步骤；只在确有需要时从无代码渐进增强、CSS @supports、轻量零依赖 JavaScript、按需 polyfill 中选回退。输出支持/不支持浏览器两条验收路径，并把迭代限制为一次只改一个变量。该方法来自 Chrome 2026-11-12 官方文章；不代表 ChatGPT 内置 Baseline 查询或 Modern Web Guidance，也不替代真实浏览器测试。旧浏览器方案是否需要回退须以项目支持目标为准。"
+        },
+        {
+          "title": "用 ChatGPT Sites 做移动 H5：私有预览、按任务迭代，再发布",
+          "body": "2026-11-26 增量（官方功能说明 + 社区经验）：为活动页或轻量交互 H5 先明确目标用户、首屏任务、内容层级和约束；在 ChatGPT Work 用“website”或 @Sites 创建，先审阅私有预览，不急着 Deploy。按手机任务逐项迭代（例如首屏 CTA、长内容分组、导航/返回），每轮重看预览并要求保留已有功能；确认后先 Save a version，再 Deploy/Share，并选择最窄访问范围。可复制提示词：“@Sites 创建一个面向手机的活动报名 H5。目标用户：首次参加活动的人；首屏只突出活动名称、日期地点和‘立即报名’CTA；议程、嘉宾、交通、FAQ 用短分组呈现。先生成私有预览。逐项检查：手机窄屏不横向滚动即可看到活动信息与 CTA；从首屏到报名不超过 3 个明确步骤；长内容分组清楚且有导航/返回入口；保留已有表单校验。指出未验证项；先保存版本，不要部署。”此处是提示词与发布门槛，不是已完成的设备测试。功能可用性受计划、地区和工作区限制；Sites 不等于通用独立 HTML 导出。"
         }
       ],
-      "prompt": "你是移动 Web / H5 设计评审专家。项目页面：[填写]；用户和网络场景：[填写]；目标浏览器（iOS Safari、Android Chrome、微信 WebView 等）及版本：[填写]；页面线框 / 截图 / 代码：[粘贴]；品牌、性能和无障碍约束：[填写]。\n请输出：1）移动端默认布局与扩展规则；2）viewport、横向溢出、图片和横竖屏检查；至少在 320 CSS px 验证普通内容重排，确需二维浏览的内容限制在自身容器；3）刘海 / 底部手势区 / 地址栏安全区策略；4）触控目标、焦点顺序、输入方式与软键盘出现后的布局；若 Android 原生宿主嵌入 WebView，另记录宿主的 IME 可见性与 bottom inset（WindowInsetsCompat），不要把原生 API 当作纯 H5 通用接口；5）首屏、局部加载、慢请求和失败 / 重试状态；6）分别针对 iOS Safari、Android Chrome 和 [内嵌浏览器] 的适配风险、降级方案与实机测试步骤；7）8 条按优先级排序的 QA（前置条件、操作、预期结果、严重度）。把官方规范、项目偏好和待实测能力分开；不要猜测浏览器支持。\n【iOS 独立 PWA 键盘分支】\n若目标包含 iOS 独立 PWA，请单独在真机比较 innerHeight、documentElement.clientHeight、visualViewport.height / offsetTop；验证键盘打开时输入框与提交区是否可见、收起后是否留空。把 100dvh / interactive-widget 作为待测分支，不默认保证；避免未经验证的 scrollIntoView 或 fixed 键盘偏移。\n【环境变量与 fallback 矩阵】\n先列 safe-area-inset、keyboard-inset、preferred-text-scale 等可能的 CSS env() 输入及浏览器支持风险；每项都给不支持时的 fallback，不假设固定栏会自动避开键盘。输出可重排布局和测试矩阵：320 CSS px、200% 文本、横竖屏、键盘打开/关闭、触控、Tab/Shift+Tab；至少记录 iOS Safari、Android Chrome、Firefox/目标 WebView 的实测与降级。把 WCAG 3.0 Developing 草案和现行规范分开。\n【复杂手势的替代路径】\n列出页面中的 swipe/drag/double-tap/pinch/多指手势；每项保留原交互并给出无需速度、压力或多指的替代路径，优先单指 tap 或连续 tap。为两种路径分别写触控、键盘/辅助技术、取消/失败和可见反馈验收；说明 W3C WCAG 3.0 是 Working Draft/Developing，哪些还需目标设备实测。\n【IME 安全的自定义 Enter 提交】\n为这个 H5 聊天/搜索/快速重命名输入框实现 IME 安全提交：保留原生 form 提交和显式“发送”按钮；textarea 中 Enter 发送、Shift+Enter 换行；keydown 时先 preventDefault，再检查 event.isComposing；为 Safari 兼容同时检查 event.keyCode === 229，命中任一条件只结束本次处理、不提交；否则调用 form.requestSubmit()。给输入框加匹配 label。请输出 HTML/JS 和中文、日文、韩文 IME 的 Android Chrome、iOS Safari、桌面浏览器测试步骤，并标出 keyCode 已废弃及待实测项。\n\n【短信验证码 WebOTP 渐进增强】\n请将验证码页实现为语义化 form 和一个 type=text 输入框：inputmode=numeric、autocomplete=one-time-code、pattern=\\d{6}、maxlength=6、required，并保留显式“验证”按钮。短信最后一行使用 @example.com #123456。支持时用 AbortController 管理 OTPCredential；手动提交、重发、路由离开或卸载时 abort；自动取得验证码后调用 form.requestSubmit()，不要调用 form.submit() 绕过校验。提示和格式说明放在输入框上方。输出 HTTPS/跨源 iframe 权限说明，以及 Android Chrome、iOS Safari、桌面和目标 WebView 的降级矩阵与真机测试步骤；不得假设所有浏览器支持 WebOTP。\n\n【Scroll Snap 单动作滑动删除】\n请把【列表】改造成 H5 单动作滑动删除：每行采用“左占位｜内容｜右占位”横向 track，使用 CSS Scroll Snap 与 overscroll-behavior-x:none，不用 pointermove 手写 transform。用 IntersectionObserver 管理反馈/提交阈值，仅初始化视口附近行；动态新增行用 MutationObserver 接入。保留带行名的删除按钮，按钮、键盘 Enter、滑动共用同一 commit；提供 role=status 播报和撤销。加入 prefers-reduced-motion、forced-colors，并给出 Android Chrome、iOS Safari、目标 WebView 在 320 CSS px、横竖屏、键盘开关和过度滚动下的实机验收步骤；注明原指南发布日期未显示，不要声称所有浏览器行为相同。\n\n【H5 地址栏/键盘/safe-area 分层】请先分清浏览器地址栏、软键盘、safe-area、必须保持可见的 composer。不要用 100dvh 解决软键盘；safe-area 用 env(safe-area-inset-bottom)。只有确需悬浮在键盘上的 composer 才在 visualViewport resize/scroll 中计算 `Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop)` 写入 `--keyboard-inset`，bottom 使用该变量；文档主区优先自然滚动，避免全页双重偏移。若 visualViewport 不可用，降级自然滚动/显式提交。列出 iOS Safari、Android Chrome、目标微信 WebView 的实机步骤，未测试标 PENDING。\n\n【H5：IME-safe 回车提交与 Safari 回退】\n为【聊天/搜索/重命名】输入流程先写行为契约：中文/日文/韩文输入法合成中按 Enter、合成结束按 Enter、Shift+Enter、点击提交按钮、空值、重复提交和网络失败分别发生什么。使用语义 form、与 input/textarea 匹配的 label、button type=submit 和 form.requestSubmit()。若必须自定义 Enter：先 preventDefault，再检查 key=Enter、textarea 的 !shiftKey 与 !event.isComposing；对 Safari 目标环境补 keyCode===229，或若项目禁用废弃 API，则用 compositionend 的 event.timeStamp 建立 50ms 保护窗。保留显式按钮，不对已由 IME 正常处理的原生隐式提交重复加逻辑。输出代码与逐项测试矩阵；未在目标浏览器/WebView/设备运行的测试标 PENDING。\n\n【H5 语义导航按内容宽度适配】\n保持一棵语义化 <nav> 与普通链接：在容器实际宽度能容纳所有导航项时显示行内导航，否则用按钮折叠到可键盘操作的列表。用 ResizeObserver 观察容器并比较 scrollWidth/clientWidth；字体加载、翻译文案和旋转/resize 后重测。不要按手机/桌面角色猜宽度，也不要给普通导航链接加 menu/menuitem 语义。说明无 ResizeObserver/Popover 时的回退和测试矩阵；未在目标浏览器/WebView测试的项标 PENDING。\n\n【移动 H5 原生 dialog 覆盖层｜2026-11-22】\n先区分 modal、非 modal、菜单与 tooltip，不要把菜单做成 dialog。对阻断页面的 modal 使用语义化 <dialog> 与 showModal()（或注明 command=show-modal 的兼容性）；不要手写 role=dialog、aria-modal、焦点陷阱、inert 切换、Esc 监听或 html/body 锁滚动。提供 aria-labelledby 标题和有名称的操作按钮，对 dialog:modal 与 ::backdrop 设置 overscroll-behavior:contain。列出 Tab/Shift+Tab、读屏、Esc、Android 返回手势、背景不可操作、滚动隔离、短屏/软键盘及焦点返回测试；说明 closedby 不支持时的安全降级。iOS Safari、Android Chrome 和目标 WebView 未实测项标 PENDING。\n【H5：Baseline 浏览器支持与渐进增强交付闸门｜2026-11-24】\n先写明目标浏览器、最低支持版本及 Baseline 年份；逐项列出新 CSS / HTML / Web API 的支持状态、无支持时的具体破坏、回退类型（无代码增强、@supports、轻量零依赖 JS、按需 polyfill）和最小验收步骤。分别输出支持与不支持浏览器的手测路径，再提出一次只改一个变量的迭代。不要声称 ChatGPT 能自动读取最新 Baseline 或已运行兼容性测试；未核实来源、未运行的代码、浏览器、WebView 和设备均标 PENDING。",
+      "prompt": "你是移动 Web / H5 设计评审专家。项目页面：[填写]；用户和网络场景：[填写]；目标浏览器（iOS Safari、Android Chrome、微信 WebView 等）及版本：[填写]；页面线框 / 截图 / 代码：[粘贴]；品牌、性能和无障碍约束：[填写]。\n请输出：1）移动端默认布局与扩展规则；2）viewport、横向溢出、图片和横竖屏检查；至少在 320 CSS px 验证普通内容重排，确需二维浏览的内容限制在自身容器；3）刘海 / 底部手势区 / 地址栏安全区策略；4）触控目标、焦点顺序、输入方式与软键盘出现后的布局；若 Android 原生宿主嵌入 WebView，另记录宿主的 IME 可见性与 bottom inset（WindowInsetsCompat），不要把原生 API 当作纯 H5 通用接口；5）首屏、局部加载、慢请求和失败 / 重试状态；6）分别针对 iOS Safari、Android Chrome 和 [内嵌浏览器] 的适配风险、降级方案与实机测试步骤；7）8 条按优先级排序的 QA（前置条件、操作、预期结果、严重度）。把官方规范、项目偏好和待实测能力分开；不要猜测浏览器支持。\n【iOS 独立 PWA 键盘分支】\n若目标包含 iOS 独立 PWA，请单独在真机比较 innerHeight、documentElement.clientHeight、visualViewport.height / offsetTop；验证键盘打开时输入框与提交区是否可见、收起后是否留空。把 100dvh / interactive-widget 作为待测分支，不默认保证；避免未经验证的 scrollIntoView 或 fixed 键盘偏移。\n【环境变量与 fallback 矩阵】\n先列 safe-area-inset、keyboard-inset、preferred-text-scale 等可能的 CSS env() 输入及浏览器支持风险；每项都给不支持时的 fallback，不假设固定栏会自动避开键盘。输出可重排布局和测试矩阵：320 CSS px、200% 文本、横竖屏、键盘打开/关闭、触控、Tab/Shift+Tab；至少记录 iOS Safari、Android Chrome、Firefox/目标 WebView 的实测与降级。把 WCAG 3.0 Developing 草案和现行规范分开。\n【复杂手势的替代路径】\n列出页面中的 swipe/drag/double-tap/pinch/多指手势；每项保留原交互并给出无需速度、压力或多指的替代路径，优先单指 tap 或连续 tap。为两种路径分别写触控、键盘/辅助技术、取消/失败和可见反馈验收；说明 W3C WCAG 3.0 是 Working Draft/Developing，哪些还需目标设备实测。\n【IME 安全的自定义 Enter 提交】\n为这个 H5 聊天/搜索/快速重命名输入框实现 IME 安全提交：保留原生 form 提交和显式“发送”按钮；textarea 中 Enter 发送、Shift+Enter 换行；keydown 时先 preventDefault，再检查 event.isComposing；为 Safari 兼容同时检查 event.keyCode === 229，命中任一条件只结束本次处理、不提交；否则调用 form.requestSubmit()。给输入框加匹配 label。请输出 HTML/JS 和中文、日文、韩文 IME 的 Android Chrome、iOS Safari、桌面浏览器测试步骤，并标出 keyCode 已废弃及待实测项。\n\n【短信验证码 WebOTP 渐进增强】\n请将验证码页实现为语义化 form 和一个 type=text 输入框：inputmode=numeric、autocomplete=one-time-code、pattern=\\d{6}、maxlength=6、required，并保留显式“验证”按钮。短信最后一行使用 @example.com #123456。支持时用 AbortController 管理 OTPCredential；手动提交、重发、路由离开或卸载时 abort；自动取得验证码后调用 form.requestSubmit()，不要调用 form.submit() 绕过校验。提示和格式说明放在输入框上方。输出 HTTPS/跨源 iframe 权限说明，以及 Android Chrome、iOS Safari、桌面和目标 WebView 的降级矩阵与真机测试步骤；不得假设所有浏览器支持 WebOTP。\n\n【Scroll Snap 单动作滑动删除】\n请把【列表】改造成 H5 单动作滑动删除：每行采用“左占位｜内容｜右占位”横向 track，使用 CSS Scroll Snap 与 overscroll-behavior-x:none，不用 pointermove 手写 transform。用 IntersectionObserver 管理反馈/提交阈值，仅初始化视口附近行；动态新增行用 MutationObserver 接入。保留带行名的删除按钮，按钮、键盘 Enter、滑动共用同一 commit；提供 role=status 播报和撤销。加入 prefers-reduced-motion、forced-colors，并给出 Android Chrome、iOS Safari、目标 WebView 在 320 CSS px、横竖屏、键盘开关和过度滚动下的实机验收步骤；注明原指南发布日期未显示，不要声称所有浏览器行为相同。\n\n【H5 地址栏/键盘/safe-area 分层】请先分清浏览器地址栏、软键盘、safe-area、必须保持可见的 composer。不要用 100dvh 解决软键盘；safe-area 用 env(safe-area-inset-bottom)。只有确需悬浮在键盘上的 composer 才在 visualViewport resize/scroll 中计算 `Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop)` 写入 `--keyboard-inset`，bottom 使用该变量；文档主区优先自然滚动，避免全页双重偏移。若 visualViewport 不可用，降级自然滚动/显式提交。列出 iOS Safari、Android Chrome、目标微信 WebView 的实机步骤，未测试标 PENDING。\n\n【H5：IME-safe 回车提交与 Safari 回退】\n为【聊天/搜索/重命名】输入流程先写行为契约：中文/日文/韩文输入法合成中按 Enter、合成结束按 Enter、Shift+Enter、点击提交按钮、空值、重复提交和网络失败分别发生什么。使用语义 form、与 input/textarea 匹配的 label、button type=submit 和 form.requestSubmit()。若必须自定义 Enter：先 preventDefault，再检查 key=Enter、textarea 的 !shiftKey 与 !event.isComposing；对 Safari 目标环境补 keyCode===229，或若项目禁用废弃 API，则用 compositionend 的 event.timeStamp 建立 50ms 保护窗。保留显式按钮，不对已由 IME 正常处理的原生隐式提交重复加逻辑。输出代码与逐项测试矩阵；未在目标浏览器/WebView/设备运行的测试标 PENDING。\n\n【H5 语义导航按内容宽度适配】\n保持一棵语义化 <nav> 与普通链接：在容器实际宽度能容纳所有导航项时显示行内导航，否则用按钮折叠到可键盘操作的列表。用 ResizeObserver 观察容器并比较 scrollWidth/clientWidth；字体加载、翻译文案和旋转/resize 后重测。不要按手机/桌面角色猜宽度，也不要给普通导航链接加 menu/menuitem 语义。说明无 ResizeObserver/Popover 时的回退和测试矩阵；未在目标浏览器/WebView测试的项标 PENDING。\n\n【移动 H5 原生 dialog 覆盖层｜2026-11-22】\n先区分 modal、非 modal、菜单与 tooltip，不要把菜单做成 dialog。对阻断页面的 modal 使用语义化 <dialog> 与 showModal()（或注明 command=show-modal 的兼容性）；不要手写 role=dialog、aria-modal、焦点陷阱、inert 切换、Esc 监听或 html/body 锁滚动。提供 aria-labelledby 标题和有名称的操作按钮，对 dialog:modal 与 ::backdrop 设置 overscroll-behavior:contain。列出 Tab/Shift+Tab、读屏、Esc、Android 返回手势、背景不可操作、滚动隔离、短屏/软键盘及焦点返回测试；说明 closedby 不支持时的安全降级。iOS Safari、Android Chrome 和目标 WebView 未实测项标 PENDING。\n【H5：Baseline 浏览器支持与渐进增强交付闸门｜2026-11-24】\n先写明目标浏览器、最低支持版本及 Baseline 年份；逐项列出新 CSS / HTML / Web API 的支持状态、无支持时的具体破坏、回退类型（无代码增强、@supports、轻量零依赖 JS、按需 polyfill）和最小验收步骤。分别输出支持与不支持浏览器的手测路径，再提出一次只改一个变量的迭代。不要声称 ChatGPT 能自动读取最新 Baseline 或已运行兼容性测试；未核实来源、未运行的代码、浏览器、WebView 和设备均标 PENDING。\n\n【ChatGPT Sites：移动 H5 私有预览与发布闸门｜2026-11-26】\n@Sites 创建一个面向手机的活动报名 H5。目标用户：首次参加活动的人；首屏只突出活动名称、日期地点和“立即报名”CTA；议程、嘉宾、交通、FAQ 用短分组呈现。先生成私有预览，不要部署。按手机任务检查：窄屏不横向滚动即可看到活动信息和 CTA；从首屏到报名不超过 3 个明确步骤；长内容分组清楚且有导航/返回入口；保留已实现表单校验。每轮只改一项并重新看预览；指出所有未验证项。完成后先 Save a version；只有确认内容、交互和访问范围后再 Deploy/Share。Sites 是否可用取决于计划、地区和工作区；本提示未在真实账号/手机/浏览器运行，所有实测均为 PENDING。",
       "checklist": [
         "在窄 / 宽视口、横竖屏打开：至少在 320 CSS px 检查普通正文重排；viewport 是否正确，是否整页意外横向滚动，图片是否溢出？确需二维浏览的表格 / 图表是否只在自身容器内滚动？",
         "检查安全区、地址栏变化、底部手势区和固定操作条；关键文字 / 按钮是否被遮挡？",
@@ -889,6 +928,16 @@
           "title": "Chrome for Developers：Cross-browser by default: How Baseline fallbacks work in Modern Web Guidance",
           "url": "https://developer.chrome.com/blog/cross-browser-by-default",
           "supports": "Chrome 官方文章（2026-11-12）：建议先明确项目浏览器目标，以 Baseline 支持状态决定是否采用渐进增强，并按特性列支持边界、失败表现和回退策略。文中讨论无代码增强、CSS 特性检测、轻量 JavaScript 与按需 polyfill 等选择。它是 Web 工程指导，不证明 ChatGPT 已内置 Baseline 数据或执行兼容性测试。"
+        },
+        {
+          "title": "OpenAI：ChatGPT release notes — Introducing ChatGPT Sites in public beta",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+          "supports": "官方发布记录（2026-11-18）：ChatGPT Sites 可把想法生成 interactive website/lightweight app；可从 ChatGPT Work 或桌面端 Work/Codex 开始，加入内容、文件、数据、链接和约束，并在发布前审阅私有预览。计划与地区可能影响可用性。"
+        },
+        {
+          "title": "OpenAI Help：Creating and using ChatGPT Sites",
+          "url": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+          "supports": "官方操作说明：使用 website 或 @Sites，加入内容/文件/数据/链接/约束，预览并迭代，确认后 Deploy/Share；新站默认私有，可在 Share 选择访问者。页面在 2026-11-26 核查时显示相对更新时间“Updated: 18 days ago”，未独立核实绝对发布日期；按操作依据使用，不称为窗口内新发布。"
         }
       ],
       "community_sources": [
@@ -906,9 +955,14 @@
           "title": "DEV Community：dvh Is Not a Keyboard Fix: Picking the Right Viewport Tool on Mobile",
           "url": "https://dev.to/deanliu/dvh-is-not-a-keyboard-fix-picking-the-right-viewport-tool-on-mobile-446o",
           "supports": "社区工程实测（2026-11-13）：区分 browser chrome、软键盘、safe area、overlay；给出 visualViewport resize/scroll 与 innerHeight-height-offsetTop 算法、仅对底部 toolbar 设置 CSS inset 的代码和真机检查项。文章含作者项目披露/AI辅助声明；这是社区经验，不是统一跨浏览器标准。"
+        },
+        {
+          "title": "Flavio Copes：A deep dive into ChatGPT Sites",
+          "url": "https://flaviocopes.com/chatgpt-sites/",
+          "supports": "开发者社区实操文章（2026-11-17）：提供可复用 @Sites 流程，建议先看预览并在手机上检查首屏 RSVP CTA，再逐轮修改；发布前先 Save a version，再 deploy。属于作者经验，不是规范或我们独立完成的设备测试。"
         }
       ],
-      "caveat": "iOS Safari、Android Chrome、微信内嵌浏览器和其他 WebView 的视口、键盘与固定定位行为可能不同。Chrome 的 VirtualKeyboard API 不是所有浏览器通用能力；关键路径要在目标设备上实测。\n\n11/19 社区来源给出 visualViewport 实现示例；VirtualKeyboard API limited availability/experimental/secure context，不能外推到 Safari 或微信 WebView。视觉视口在键盘动画/缩放/PWA 中可能为近似值，需实机验证。\n11/21 更新：新增导航宽度测量方法尚未在 iOS Safari、Android Chrome 或目标 WebView 实测；PENDING。\n2026-11-22 更新：原生 dialog、返回手势、焦点回返、滚动隔离和 closedby 浏览器兼容均未运行验证，PENDING；Chrome 指南不等于本项目测试结果。\n2026-11-24 更新：Baseline 浏览器支持策略来自 Chrome 官方指导；未验证 ChatGPT 是否可读取 Baseline 数据，代码、浏览器兼容性、WebView 与设备回归均未运行，PENDING。"
+      "caveat": "iOS Safari、Android Chrome、微信内嵌浏览器和其他 WebView 的视口、键盘与固定定位行为可能不同。Chrome 的 VirtualKeyboard API 不是所有浏览器通用能力；关键路径要在目标设备上实测。\n\n11/19 社区来源给出 visualViewport 实现示例；VirtualKeyboard API limited availability/experimental/secure context，不能外推到 Safari 或微信 WebView。视觉视口在键盘动画/缩放/PWA 中可能为近似值，需实机验证。\n11/21 更新：新增导航宽度测量方法尚未在 iOS Safari、Android Chrome 或目标 WebView 实测；PENDING。\n2026-11-22 更新：原生 dialog、返回手势、焦点回返、滚动隔离和 closedby 浏览器兼容均未运行验证，PENDING；Chrome 指南不等于本项目测试结果。\n2026-11-24 更新：Baseline 浏览器支持策略来自 Chrome 官方指导；未验证 ChatGPT 是否可读取 Baseline 数据，代码、浏览器兼容性、WebView 与设备回归均未运行，PENDING。\n2026-11-26 更新：ChatGPT Sites 的计划/地区/工作区可用性需按账号确认；本次未运行模型、Sites 预览、生成代码、手机/浏览器/视觉/可访问性/性能/表单后端或发布权限测试，均为 PENDING。没有通过筛选的当日社媒帖；本条社区方法来自 2026-11-17 开发者社区文章，官方产品发布时间与操作说明分列。"
     },
     {
       "id": "app",
@@ -1627,6 +1681,14 @@
       {
         "date": "2026-11-25",
         "text": "11/25 新增：动效加入用 CSS `interpolate-size: allow-keywords` / `calc-size()` 在固定尺寸与内容 intrinsic size 间过渡，替代猜测 max-height 上限或 JS 测量；配套短/长内容、旧浏览器、键盘与 reduced-motion 验收（Chrome 官方 2026-11-11，社区单站复现 11/12）。海报、网页 UI、Icon、小程序、H5、App、图表均无符合明确日期、非推广、ChatGPT 归属与去重门槛的当日新增。模型、代码、浏览器、设备和发布测试未运行，PENDING。"
+      },
+      {
+        "date": "2026-11-26",
+        "text": "11/26 新增：H5 加入 ChatGPT Sites 的移动端私有预览→按首屏任务迭代→Save a version→再 Deploy/Share 流程与可复制提示（官方发布说明 11/18、官方操作指南日期未核实；开发者社区经验 11/17）。其他七类无满足日期、可复现、非推广、ChatGPT 归属和去重门槛的新项；没有合格社媒帖。真实模型、手机/浏览器、表单、无障碍、权限与发布验证均未运行，PENDING。"
+      },
+      {
+        "date": "2026-12-02",
+        "text": "12/02 整理：网页 UI 新增 ChatGPT Space 的数据驱动交互页面方法（Space 发布说明 2026-11-20；ChatGPT 官方 X 同日示例；Space 与数据分析帮助页）。把数据来源、字段口径、交互图表/表格核对、自动更新触发和分享权限写成验收契约；不重复 11/26 H5 ChatGPT Sites 的私有预览→迭代→版本→发布流程。该条同时适用于 H5/App/图表场景，但只在网页 UI 记录一次。平面/海报、Icon、小程序、动效无合格新增；其余相邻发现均因重复而不另列。未找到日期可核实、非推广且可复现的独立社区/社媒经验；真实 Space、连接器、刷新、权限和设备测试均 PENDING。"
       },
       {
         "date": "持续更新",
