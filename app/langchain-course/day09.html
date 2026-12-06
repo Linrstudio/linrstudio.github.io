@@ -10,9 +10,7 @@
   --teal:#009485; --teal-dark:#007a6e; --teal-soft:#e0f2ef; --amber:#b45309; --amber-bg:#fef3c7; --red:#b42318; --red-bg:#fef2f2;
   --code-bg:#0f1f1c; --code-ink:#d7ece8; --radius:14px;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#0c1210; --surface:#141c19; --surface2:#1a2421; --ink:#e8efec; --muted:#9db0a8; --line:#27352f; --teal:#2dd4bf; --teal-dark:#2dd4bf; --teal-soft:#12312c; --amber-bg:#2a2110; --red-bg:#2b1414; --code-bg:#0a1513; --code-ink:#cfe8e2; }
-}
+html{color-scheme:light}
 *{box-sizing:border-box} html{scroll-behavior:smooth;overflow-x:clip}
 body{overflow-x:clip;margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.75;font-size:16px}
 a{color:var(--teal-dark)}
@@ -141,10 +139,14 @@ body[data-codemode="scroll"] .codeblock pre{white-space:pre;overflow-wrap:normal
   .wrap{padding:0 12px 48px}
 }
 
-/* 课程页保留：窄栏阅读 + 测验组件（FastAPI 样式里没有这些） */
+/* 课程页保留：窄栏阅读 + 测验组件 + 提示框（FastAPI 样式里没有这些） */
+html{color-scheme:light}
 body{max-width:760px;margin-left:auto;margin-right:auto;padding:24px 16px 64px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
 .note{background:var(--surface2);border-radius:10px;padding:14px 16px}
+.warn{background:var(--amber-bg);border:1px solid #f0d48a;border-radius:10px;padding:14px 16px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
 .q{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;margin:12px 0}
 .q button{margin:4px 6px 4px 0;padding:7px 12px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;font-family:inherit}
 .q button.correct{background:#dcfce7;border-color:#22a35a;color:#14532d}
