@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>学习首页</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --surface:#ffffff; --surface2:#f0ede6;
+    --ink:#1c2320; --ink2:#5a6660; --ink3:#8a958e;
+    --line:#e2ddd2; --line2:#d4cec0;
+    --green:#17614a; --green-bg:#e6f2ec;
+    --amber:#9a5b12; --amber-bg:#fdf0d9;
+    --slate:#3f5a6b; --slate-bg:#e8eff3;
+    --rust:#a63d2a; --rust-bg:#fbeae6;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(28,35,32,.05),0 4px 16px rgba(28,35,32,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141816; --surface:#1d2320; --surface2:#252c28;
+      --ink:#eef1ee; --ink2:#a9b5ad; --ink3:#7d8a81;
+      --line:#2e3631; --line2:#3a443e;
+      --green:#5ec49a; --green-bg:#1e332a;
+      --amber:#e0a44a; --amber-bg:#382c16;
+      --slate:#8fb4c7; --slate-bg:#22333d;
+      --rust:#e88a76; --rust-bg:#3a241f;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55}
+  a{color:inherit}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+  /* Header */
+  .head{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:20px}
+  .head h1{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:34px;line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:.01em}
+  .head p{margin:0;color:var(--ink2);font-size:15px;max-width:640px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .stat{font-size:13px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .stat b{color:var(--ink);font-weight:700}
+  /* Toolbar */
+  .toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:6px}
+  .search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:0 14px;min-height:48px}
+  .search svg{flex:none;color:var(--ink3)}
+  .search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:16px;min-height:46px;width:100%}
+  .search input::placeholder{color:var(--ink3)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{appearance:none;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:999px;padding:9px 16px;font-size:14px;min-height:40px;cursor:pointer;font-family:inherit}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+  /* Sections */
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+  .sec-head h2{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:21px;margin:0;font-weight:700}
+  .sec-head span{font-size:13px;color:var(--ink3)}
+  .sec-desc{margin:0 0 14px;color:var(--ink2);font-size:13.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.head h1{font-size:28px}.wrap{padding:20px 14px 44px}}
+  /* Card */
+  .card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;text-decoration:none;box-shadow:var(--shadow);min-height:132px}
+  .card:active{transform:scale(.99)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .icon{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center}
+  .icon svg{width:22px;height:22px}
+  .g-course .icon{background:var(--green-bg);color:var(--green)}
+  .g-interview .icon{background:var(--amber-bg);color:var(--amber)}
+  .g-old .icon{background:var(--slate-bg);color:var(--slate)}
+  .arrow{color:var(--ink3);flex:none;margin-top:2px}
+  .card h3{font-size:16.5px;line-height:1.35;margin:0;font-weight:700}
+  .card .desc{font-size:13.5px;color:var(--ink2);margin:0;flex:1}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+  .tag.hot{background:var(--rust-bg);color:var(--rust);border-color:transparent;font-weight:600}
+  .note{font-size:12.5px;color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:7px 9px;line-height:1.45}
+  @media (prefers-color-scheme: dark){.note{color:var(--amber)}}
+  .url{font-size:11.5px;color:var(--ink3);word-break:break-all}
+  .hidden{display:none !important}
+  .empty{border:1px dashed var(--line2);border-radius:var(--radius);padding:28px 16px;text-align:center;color:var(--ink2);font-size:14px;margin-top:16px}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--ink3);font-size:12.5px;line-height:1.6}
+  @media (prefers-reduced-motion: no-preference){.card{transition:border-color .15s ease}.card:hover{border-color:var(--line2)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>学习首页</h1>
+    <p>qingyinhui 上全部教程与面试题的入口。一共 13 个栏目，点任意卡片直接进去学，不用再翻聊天记录找链接。</p>
+    <div class="stats">
+      <span class="stat"><b>13</b> 个栏目</span>
+      <span class="stat"><b>5</b> 门实战课</span>
+      <span class="stat"><b>5</b> 组面试复习</span>
+      <span class="stat"><b>3</b> 门旧课</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜课程名或关键词，如 LangGraph、uni-app、面试…" autocomplete="off" />
+    </label>
+    <div class="chips" role="group" aria-label="按类型筛选">
+      <button class="chip" data-f="all" aria-pressed="true">全部 13</button>
+      <button class="chip" data-f="course" aria-pressed="false">实战教程</button>
+      <button class="chip" data-f="interview" aria-pressed="false">面试复习</button>
+      <button class="chip" data-f="old" aria-pressed="false">旧课</button>
+    </div>
+  </div>
+
+  <!-- 实战教程 -->
+  <section data-group="course">
+    <div class="sec-head"><h2>实战教程</h2><span>Agent 求职主线 · 按顺序学</span></div>
+    <p class="sec-desc">从后端补起，到 LangChain / LangGraph，再到完整的 Agent 实战与闯关练习。</p>
+    <div class="grid">
+      <a class="card g-course" data-cat="course" data-keywords="fastapi python 后端 api 教程 面试题" href="https://app.qingyinhui.com/app/fastapi/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><span class="arrow">↗</span></div>
+        <h3>FastAPI 教程</h3>
+        <p class="desc">Python 速通 + 从入门到生产级 Agent 后端，补齐前端转全栈最缺的后端一环。</p>
+        <div class="meta"><span class="tag">入门 → 生产</span><span class="tag">附 25 道面试题</span></div>
+        <span class="url">app.qingyinhui.com/app/fastapi/</span>
+      </a>
+
+      <a class="card g-course" data-cat="course" data-keywords="langchain agent llm rag 30天" href="https://app.qingyinhui.com/app/langchain-course/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7 8l3.5 7.5M17 8l-3.5 7.5"/></svg></span><span class="arrow">↗</span></div>
+        <h3>LangChain 30 天实战课</h3>
+        <p class="desc">从小白到 AI Agent 开发：模型、提示词、RAG、工具调用，一天一课动手写。</p>
+        <div class="meta"><span class="tag">37 课</span><span class="tag">30 天计划</span></div>
+        <span class="url">app.qingyinhui.com/app/langchain-course/</span>
+      </a>
+
+      <a class="card g-course" data-cat="course" data-keywords="langgraph 图 多agent 状态 协作" href="https://app.qingyinhui.com/app/langgraph-course/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M6.5 10v7a1 1 0 0 0 1 1H14"/></svg></span><span class="arrow">↗</span></div>
+        <h3>LangGraph 14 天实战课</h3>
+        <p class="desc">从一张图到多 Agent 协作：State、节点、边、检查点与人机协同。</p>
+        <div class="meta"><span class="tag">14 课</span><span class="tag">14 天计划</span></div>
+        <span class="url">app.qingyinhui.com/app/langgraph-course/</span>
+      </a>
+
+      <a class="card g-course" data-cat="course" data-keywords="agent 实战 rag loop engineering 综合" href="https://app.qingyinhui.com/app/agent-course/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span><span class="arrow">↗</span></div>
+        <h3>Agent 实战课</h3>
+        <p class="desc">从 RAG 到 Loop Engineering 的综合实战课，把前面学的拼成完整项目能力。</p>
+        <div class="meta"><span class="tag">22 课</span><span class="tag">综合进阶</span></div>
+        <span class="url">app.qingyinhui.com/app/agent-course/</span>
+      </a>
+
+      <a class="card g-course" data-cat="course" data-keywords="duo 闯关 duolingo 游戏化 langchain langgraph 练习" href="https://app.qingyinhui.com/app/duo/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span><span class="arrow">↗</span></div>
+        <h3>Agent 闯关大厅</h3>
+        <p class="desc">Duolingo 式闯关版：边玩边练，适合碎片时间刷关巩固。</p>
+        <div class="meta"><span class="tag">LangChain 第 5 周</span><span class="tag">LangGraph 7 课</span></div>
+        <span class="url">app.qingyinhui.com/app/duo/</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 面试复习 -->
+  <section data-group="interview">
+    <div class="sec-head"><h2>面试复习</h2><span>面试前集中刷这一组</span></div>
+    <p class="sec-desc">两份综合复习合集 + React 手感恢复 + ThinkPHP，再加上小程序 / uni-app 专项题库。</p>
+    <div class="grid">
+      <a class="card g-interview" data-cat="interview" data-keywords="ai agent 前端 面试 复习 题库" href="https://app.qingyinhui.com/app/ai-agent-interview/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="arrow">↗</span></div>
+        <h3>AI Agent 前端面试复习</h3>
+        <p class="desc">面向前端转 Agent 岗的面试题复习：Agent 概念、RAG、前端结合点怎么答。</p>
+        <div class="meta"><span class="tag">面试题库</span><span class="tag">Agent 方向</span></div>
+        <span class="url">app.qingyinhui.com/app/ai-agent-interview/</span>
+      </a>
+
+      <a class="card g-interview" data-cat="interview" data-keywords="前端 工程 ai 面试 复习 docker rag python" href="https://app.qingyinhui.com/app/interview-review-before-2026-11-05/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="arrow">↗</span></div>
+        <h3>前端工程与 AI 面试复习</h3>
+        <p class="desc">面向前端开发者的工程与 AI 面试题：Docker、RAG、Python 等高频题，支持搜索筛选。</p>
+        <div class="meta"><span class="tag">面试题库</span><span class="tag">工程 + AI</span></div>
+        <span class="url">app.qingyinhui.com/app/interview-review-before-2026-11-05/</span>
+      </a>
+
+      <a class="card g-interview" data-cat="interview" data-keywords="react 架构 手感 恢复 面试题 速测 hooks" href="https://app.qingyinhui.com/app/react-refresh/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></span><span class="arrow">↗</span></div>
+        <h3>React 与架构手感恢复 7 天</h3>
+        <p class="desc">14 关动手练习找回手写 React 的手感，附面试题速测查漏补缺。</p>
+        <div class="meta"><span class="tag">14 关</span><span class="tag">200 道面试题速测</span></div>
+        <span class="url">app.qingyinhui.com/app/react-refresh/</span>
+      </a>
+
+      <a class="card g-interview" data-cat="interview" data-keywords="thinkphp php 面试 后端 12天" href="https://app.qingyinhui.com/app/thinkphp/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></span><span class="arrow">↗</span></div>
+        <h3>ThinkPHP 面试实战课</h3>
+        <p class="desc">12 天从入门到面试：PHP / ThinkPHP 高频考点与实战题一起过。</p>
+        <div class="meta"><span class="tag">12 天</span><span class="tag">PHP 方向</span></div>
+        <span class="url">app.qingyinhui.com/app/thinkphp/</span>
+      </a>
+
+      <a class="card g-interview" data-cat="interview" data-keywords="小程序 uni-app uniapp 微信小程序 面试题 vue 工作台 筛选" href="https://app.qingyinhui.com/app/vue-mastery/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></svg></span><span class="arrow">↗</span></div>
+        <h3>小程序 / uni-app 面试题</h3>
+        <p class="desc">uni-app 与小程序方向的面试题，刷题前先在题库里切到对应筛选。</p>
+        <div class="note">内容在 Vue 工作台内，题库选 uni-app 筛选</div>
+        <div class="meta"><span class="tag hot">新增</span><span class="tag">面试题库</span><span class="tag">uni-app</span></div>
+        <span class="url">app.qingyinhui.com/app/vue-mastery/</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 旧课 -->
+  <section data-group="old">
+    <div class="sec-head"><h2>旧课 · 学习工作台</h2><span>早期课程，内容仍然可用</span></div>
+    <p class="sec-desc">Monorepo、Three.js 和 Vue 三门早期课，需要查某个专题时直接进。</p>
+    <div class="grid">
+      <a class="card g-old" data-cat="old" data-keywords="monorepo 工程化 pnpm workspace 包管理" href="https://app.qingyinhui.com/app/monorepo-learning/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span class="arrow">↗</span></div>
+        <h3>Monorepo 可视化工程课</h3>
+        <p class="desc">Monorepo Field Guide：工作区、包依赖与工程化实践的可视化讲解。</p>
+        <div class="meta"><span class="tag">工程化</span><span class="tag">旧课</span></div>
+        <span class="url">app.qingyinhui.com/app/monorepo-learning/</span>
+      </a>
+
+      <a class="card g-old" data-cat="old" data-keywords="three.js three 3d webgl 图形 可视化" href="https://app.qingyinhui.com/app/threejs-learning/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg></span><span class="arrow">↗</span></div>
+        <h3>Three.js 实战学习路径</h3>
+        <p class="desc">Three Lab：场景、相机、材质到交互的实战学习路径，带实验区。</p>
+        <div class="meta"><span class="tag">3D / WebGL</span><span class="tag">旧课</span></div>
+        <span class="url">app.qingyinhui.com/app/threejs-learning/</span>
+      </a>
+
+      <a class="card g-old" data-cat="old" data-keywords="vue vue3 学习 工作台 响应式 uni-app react 对照" href="https://app.qingyinhui.com/app/vue-mastery/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l9 16L21 4h-5.5L12 10.5 8.5 4H3z"/></svg></span><span class="arrow">↗</span></div>
+        <h3>Vue 学习工作台</h3>
+        <p class="desc">从 React 到 Vue 与 uni-app：响应式、组件、路由到题库练习都在这一个工作台里。</p>
+        <div class="meta"><span class="tag">Vue 3 + uni-app</span><span class="tag">含题库</span></div>
+        <span class="url">app.qingyinhui.com/app/vue-mastery/</span>
+      </a>
+    </div>
+  </section>
+
+  <div id="empty" class="empty hidden">没找到匹配的栏目，换个关键词试试，比如「面试」「LangGraph」「uni-app」。</div>
+
+  <footer>
+    链接均指向 app.qingyinhui.com 上的正式页面，新窗口打开。uni-app 面试题与 Vue 工作台共用同一入口，进站后在题库里选 uni-app 筛选即可。
+  </footer>
+</div>
+
+<script>
+(function(){
+  var q = document.getElementById('q');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-group]'));
+  var empty = document.getElementById('empty');
+  var filter = 'all';
+  function apply(){
+    var kw = (q.value || '').trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function(c){
+      var text = (c.textContent + ' ' + (c.getAttribute('data-keywords')||'')).toLowerCase();
+      var okCat = filter === 'all' || c.getAttribute('data-cat') === filter;
+      var okKw = !kw || text.indexOf(kw) !== -1;
+      var show = okCat && okKw;
+      c.classList.toggle('hidden', !show);
+      if(show) visible++;
+    });
+    sections.forEach(function(s){
+      var any = Array.prototype.some.call(s.querySelectorAll('.card'), function(c){ return !c.classList.contains('hidden'); });
+      s.classList.toggle('hidden', !any);
+    });
+    empty.classList.toggle('hidden', visible !== 0);
+  }
+  q.addEventListener('input', apply);
+  chips.forEach(function(ch){
+    ch.addEventListener('click', function(){
+      filter = ch.getAttribute('data-f');
+      chips.forEach(function(x){ x.setAttribute('aria-pressed', x === ch ? 'true' : 'false'); });
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>
