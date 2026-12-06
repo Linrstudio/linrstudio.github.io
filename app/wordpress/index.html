@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress 专题 · 从会用到能改能讲</title>
+<style>
+:root{--teal:#009485;--bg:#f6f7f5;--surface:#fff;--surface2:#eef3f1;--ink:#17201d;--muted:#5b6b66;--line:#dde5e1;--teal-dark:#007a6e;--teal-soft:#e0f2ef;--amber:#b45309;--amber-bg:#fef3c7;--red:#b42318;--red-bg:#fef2f2;--code-bg:#0f1f1c;--code-ink:#d7ece8}
+html{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:clip;max-width:760px;margin-left:auto;margin-right:auto;padding:24px 16px 64px}
+a{color:var(--teal-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px;letter-spacing:-.01em}
+h1 em{color:var(--teal);font-style:normal}
+h2{font-size:22px;margin:34px 0 8px}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.4}
+p{margin:10px 0}
+ul,ol{padding-left:20px;margin:8px 0}
+li{margin:5px 0}
+.lead{color:var(--muted);font-size:16px;margin:0 0 6px}
+.meta{font-size:13px;color:var(--muted)}
+.meta b{color:var(--teal-dark)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.note{background:var(--surface2);border-radius:10px;padding:14px 16px}
+.warn{background:var(--amber-bg);border:1px solid #f0d48a;border-radius:10px;padding:14px 16px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
+.codeblock{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:12px;margin:12px 0;overflow:hidden;min-width:0;max-width:100%}
+.codeblock pre{margin:0;padding:16px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;overflow-x:auto;max-width:100%}
+.codeblock pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;min-width:110px}
+th{background:var(--surface2);font-weight:700}
+.nav{display:flex;justify-content:space-between;margin-top:40px}
+@media(max-width:640px){table{display:block;overflow-x:visible}table tbody{display:block}table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--surface2)}table tr:first-child{display:none}th,td{display:block;border:none;min-width:0;padding:4px 0}td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:1px}}
+</style>
+</head>
+<body>
+<p class="meta"><a href="../learn/">← 学习首页</a> · PHP CMS 专题 · 预计 2–3 天过完</p>
+<h1>WordPress 专题 <em>· 从会用到能改能讲</em></h1>
+<p class="lead">WordPress 支撑着全球约 43% 的网站，是最常见的建站选择。会“装个主题发文章”不叫熟悉，<b>能写主题、能写插件、能讲清钩子和模板层级</b>才叫熟悉。这页的目标就是这个。</p>
+<p class="meta">适合谁：接过建站需求、或面试会被问到 WordPress 的人 · 前置：PHP 基础 + HTML/CSS · 版本：WordPress 6.8（2025 年）</p>
+
+<h2>一、一句话定位</h2>
+<p>WordPress 诞生于 2003 年，是 PHP + MySQL 的开源内容管理系统（CMS）。它的核心就三件套：<b>文章/页面</b>（内容）、<b>主题</b>（长什么样）、<b>插件</b>（能干什么），三者之间靠<b>钩子（Hook）</b>连接。</p>
+<table>
+<tr><th>维度</th><th>WordPress</th><th>Laravel / ThinkPHP</th></tr>
+<tr><td data-label="维度">本质</td><td data-label="WordPress">CMS：开箱即用的内容系统</td><td data-label="Laravel / ThinkPHP">框架：从零搭应用的脚手架</td></tr>
+<tr><td data-label="维度">适合做</td><td data-label="WordPress">博客、企业站、资讯站、电商（WooCommerce）</td><td data-label="Laravel / ThinkPHP">定制业务系统、API、复杂后台</td></tr>
+<tr><td data-label="维度">扩展方式</td><td data-label="WordPress">主题 + 插件 + 钩子</td><td data-label="Laravel / ThinkPHP">Composer 包 + 服务提供者</td></tr>
+<tr><td data-label="维度">上手成本</td><td data-label="WordPress">极低：装好就能发文章</td><td data-label="Laravel / ThinkPHP">要写代码才能跑起来</td></tr>
+</table>
+<div class="note"><b>一句话记住：</b>能用现成 CMS 解决的别造轮子；WordPress 的价值在生态（6 万+ 插件、1 万+ 主题）和“改起来快”，劣势是重度定制会绕弯。</div>
+
+<h2>二、十分钟上手</h2>
+<p>本地练手最快的是宝塔面板一键部署，或用 Local、DevKinsta 这类本地工具；想理解原理就手动装一次：</p>
+<ol>
+<li>建空数据库（MySQL/MariaDB），记好库名、用户名、密码；</li>
+<li>下载 wordpress.org 的安装包解压到网站根目录；</li>
+<li>访问站点，按向导填数据库信息、设管理员账号；</li>
+<li>进后台 <code>外观 → 主题</code> 换个主题，<code>文章 → 写文章</code> 发第一篇。</li>
+</ol>
+<p><b>后台一眼看懂：</b><code>文章</code>（博客内容）、<code>页面</code>（关于我们、联系方式这类固定页）、<code>外观</code>（主题、菜单、小工具）、<code>插件</code>（扩展功能）、<code>设置</code>（常规、固定链接、阅读）。</p>
+
+<h2>三、主题开发：模板层级</h2>
+<p>主题决定“长什么样”。核心是<b>模板层级（Template Hierarchy）</b>：WordPress 按请求类型从最具体到最通用依次找模板文件，找到就用。</p>
+<div class="codeblock"><pre><code>访问一篇文章时，查找顺序：
+single-{post-type}-{slug}.php
+  → single-{post-type}.php
+  → single.php
+  → singular.php
+  → index.php        ← 兜底，必须有
+
+访问分类目录时：
+category-{slug}.php → category-{id}.php → category.php
+  → archive.php → index.php
+
+首页：front-page.php → home.php → index.php</code></pre></div>
+<div class="codeblock"><pre><code>&lt;?php
+// single.php 里最经典的一段：The Loop（主循环）
+if (have_posts()) :
+    while (have_posts()) : the_post();
+        the_title();       // 标题
+        the_content();     // 正文
+        the_author();      // 作者
+    endwhile;
+endif;
+
+// functions.php：主题的“入口文件”，挂钩子、注册菜单/小工具都放这
+add_theme_support('post-thumbnails');
+register_nav_menu('primary', '主导航');</code></pre></div>
+<div class="warn"><b>新手常犯的错：</b>直接改别人主题的文件，主题一升级全丢。正确做法是建<b>子主题（Child Theme）</b>：只放你要覆盖的模板和一个 <code>style.css</code>，父主题随便升。</div>
+
+<h2>四、插件开发：钩子是全部</h2>
+<p>WordPress 的扩展哲学就是钩子：核心代码里埋了上千个钩子点，你的插件“挂”上去就能改行为、加功能，不动核心一行业。</p>
+<div class="codeblock"><pre><code>&lt;?php
+/*
+Plugin Name: 我的第一个插件
+Description: 在文章末尾加一行署名
+Version: 1.0
+*/
+
+// Action 钩子：在某个时刻“做点事”
+add_action('init', function () {
+    // 注册自定义类型、注册短代码，都适合挂在 init
+});
+
+// Filter 钩子：把内容“加工一下再返回”
+add_filter('the_content', function ($content) {
+    if (is_single()) {
+        $content .= '&lt;p&gt;— 本文来自我的博客 —&lt;/p&gt;';
+    }
+    return $content;   // Filter 必须返回值！
+});
+
+// 短代码：在文章里写 [hello] 就输出内容
+add_shortcode('hello', function () {
+    return '&lt;p&gt;你好，世界！&lt;/p&gt;';
+});</code></pre></div>
+<div class="note"><b>Action vs Filter，一句话区分：</b>Action 是“到点干活，不用返回值”（<code>do_action</code>）；Filter 是“把值传进来、改完还回去”（<code>apply_filters</code>），忘了 return 就会把内容弄丢。</div>
+
+<h2>五、自定义文章类型 + 自定义字段</h2>
+<p>文章（post）和页面（page）不够用时，就注册自己的类型：产品、案例、课程、房产……配上自定义字段，就是一个小型 CMS。</p>
+<div class="codeblock"><pre><code>// 注册“图书”类型
+add_action('init', function () {
+    register_post_type('book', [
+        'label'       =&gt; '图书',
+        'public'      =&gt; true,
+        'has_archive' =&gt; true,
+        'supports'    =&gt; ['title', 'editor', 'thumbnail'],
+        'menu_icon'   =&gt; 'dashicons-book',
+    ]);
+});
+
+// 读写自定义字段（价格）
+update_post_meta($post_id, 'price', 59);
+$price = get_post_meta(get_the_ID(), 'price', true);
+
+// 查图书：WP_Query 是正路，别用 query_posts()
+$q = new WP_Query([
+    'post_type'      =&gt; 'book',
+    'posts_per_page' =&gt; 5,
+    'meta_key'       =&gt; 'price',
+    'orderby'        =&gt; 'meta_value_num',
+]);</code></pre></div>
+<p>字段多了手写 meta box 很繁琐，业内常用 <b>ACF（Advanced Custom Fields）</b>插件：可视化建字段组，模板里 <code>the_field('price')</code> 一行取值。</p>
+
+<h2>六、Gutenberg 与 REST API</h2>
+<ul>
+<li><b>Gutenberg（区块编辑器）</b>：WP 5.0 起的默认编辑器，内容由“区块”组成（段落、图片、画廊、自定义区块）。会写自定义区块（<code>registerBlockType</code>，React）是现在主题/插件开发的加分项。</li>
+<li><b>REST API</b>：<code>/wp-json/wp/v2/posts</code> 直接拿 JSON，前后端分离、小程序、App 都靠它。公开内容可直接读，写操作要鉴权（应用密码或 JWT 插件）。</li>
+</ul>
+<div class="codeblock"><pre><code># 读文章列表（公开接口，不用鉴权）
+GET /wp-json/wp/v2/posts?per_page=5&amp;_fields=id,title,link
+
+# 注册自己的接口
+add_action('rest_api_init', function () {
+    register_rest_route('myapi/v1', '/hello', [
+        'methods'  =&gt; 'GET',
+        'callback' =&gt; fn() =&gt; ['msg' =&gt; 'hello'],
+        'permission_callback' =&gt; '__return_true',
+    ]);
+});</code></pre></div>
+
+<h2>七、性能：从 3 秒到 1 秒内的常规操作</h2>
+<ol>
+<li><b>缓存插件先行</b>：WP Rocket / W3 Total Cache / LiteSpeed Cache，页面缓存一开，TTFB 直接降一个量级。</li>
+<li><b>对象缓存</b>：Redis/Memcached 做持久对象缓存，<code>WP_Query</code> 和 options 查询不再每次打数据库。</li>
+<li><b>图片</b>：WebP 格式 + 懒加载 + 压缩，图片往往是页面体积的大头。</li>
+<li><b>数据库</b>：定期清理 revisions（文章修订版）、spam 评论、过期 transients；<code>wp_options</code> 里 <code>autoload=yes</code> 的大字段是常见慢因。</li>
+<li><b>CDN</b>：静态资源走 CDN，源站只扛动态请求。</li>
+</ol>
+
+<h2>八、安全：被黑的站 90% 死在这几条</h2>
+<ul>
+<li><b>及时更新</b>：核心、主题、插件都保持更新，已知漏洞是最大入口；不用的插件直接删，不是停用。</li>
+<li><b>账号与登录</b>：管理员别叫 <code>admin</code>、强密码、限制登录尝试、开双因素认证。</li>
+<li><b>权限</b>：文件 644、目录 755，<code>wp-config.php</code> 设为 600；别给上传目录执行权限。</li>
+<li><b>备份</b>：自动备份（UpdraftPlus 之类）+ 异地存一份，出事能回滚比什么都强。</li>
+<li><b>少装来路不明的插件</b>：每个插件都是一次信任授权，优先选 wordpress.org 上有人维护的。</li>
+</ul>
+
+<h2>九、WooCommerce 一瞥</h2>
+<p>WordPress + WooCommerce 是全球最常见的开店组合：商品、购物车、订单、优惠券、支付网关（支付宝/微信支付有第三方插件）全套都有。做电商站先看它能不能满足需求，满足就别自己写商城。进阶点在：自定义商品类型、订单钩子（<code>woocommerce_order_status_completed</code>）、性能（商品一多，查询和缓存就要上心）。</p>
+
+<h2>十、面试高频问答（10 道）</h2>
+<details><summary>W1：怎么证明你熟悉 WordPress？</summary><p>别只说“用过”，直接讲钩子：add_action 挂动作（如 init 里注册类型、wp_enqueue_scripts 里加载资源）、add_filter 改内容（如 the_content 追加署名、excerpt_length 改摘要长度）；再讲模板层级（single.php → singular.php → index.php 的查找顺序）和自定义文章类型 + 自定义字段（register_post_type + meta / ACF）；最后补一个你实际做过的站：什么主题、改了什么、性能或安全上动了哪些手。</p></details>
+<details><summary>W2：自定义文章类型和自定义字段怎么做？</summary><p>register_post_type 注册类型（public、has_archive、supports、rewrite）；字段用 add_meta_box + update_post_meta/get_post_meta 手写，或 ACF 可视化建字段组。模板层对应 single-{type}.php、archive-{type}.php。查询用 WP_Query，meta_query 按字段筛选、orderby 用 meta_value_num 按数字排序。</p></details>
+<details><summary>W3：WordPress 的模板层级是怎么找模板的？</summary><p>按请求类型从具体到通用依次查找：单篇文章 single-{slug}.php → single-{type}.php → single.php → singular.php → index.php；分类 category-{slug}.php → category.php → archive.php → index.php。index.php 是最终兜底，每个主题必须有。子主题只覆盖需要改的那几份，其他继承父主题。</p></details>
+<details><summary>W4：WordPress 的性能和安全你做过什么？</summary><p>性能：页面缓存插件、Redis 对象缓存、图片 WebP + 懒加载、清理 revisions 和 autoload 大字段、CDN。安全：及时更新核心/主题/插件、不用的插件删除、强密码 + 双因素 + 限制登录、文件权限 644/755、自动备份异地存。说的时候带一个数字：比如缓存后 TTFB 从多少降到多少。</p></details>
+<details><summary>W5：Action 和 Filter 有什么区别？</summary><p>Action（do_action）是“到点执行一段代码”，无返回值，适合注册类型、发邮件、加载资源；Filter（apply_filters）是“把值传进来加工后还回去”，必须 return，适合改标题、改内容、改查询参数。钩子都有优先级（默认 10，数字越小越先跑）和参数个数，add_action/add_filter 的后两个参数就是干这个的。</p></details>
+<details><summary>W6：WP_Query 和 query_posts 有什么区别？为什么别用后者？</summary><p>WP_Query 是正路：新建查询对象，不影响主循环，用完 wp_reset_postdata() 恢复。query_posts 会直接改掉全局主查询（$wp_query），分页、条件标签（is_single 这些）全乱套，还多发一次查询。现在的标准写法是 WP_Query，或 pre_get_posts 钩子改主查询。</p></details>
+<details><summary>W7：子主题怎么做？为什么要用？</summary><p>子主题 = 一个 style.css（头部注明 Template: 父主题名）+ functions.php（引入父主题样式）+ 需要覆盖的模板文件。好处是父主题升级不丢你的修改。只改样式就只放 style.css，要改模板就复制父主题对应文件到子主题再改。</p></details>
+<details><summary>W8：transients 是什么？什么时候用？</summary><p>Transients 是带过期时间的临时缓存（set_transient / get_transient），适合缓存昂贵的计算结果，比如第三方 API 返回、复杂统计。底层默认存 wp_options 表，装了对象缓存（Redis）会自动走内存。注意：它不保证一定存在，get 到 false 就要重新算。</p></details>
+<details><summary>W9：REST API 写操作怎么做鉴权？</summary><p>读公开内容不用鉴权；写操作要鉴权，常见三种：应用密码（Application Passwords，后台用户里生成，Basic Auth 传）、JWT 插件、Cookie + nonce（只适合后台同源）。对外给小程序/App 用，优先应用密码或 JWT，别把管理员 cookie 暴露出去。</p></details>
+<details><summary>W10：一个 WordPress 站突然变慢，你怎么排查？</summary><p>按顺序：① 看是不是流量突增或被刷（访问日志、限流）；② 关插件二分法定位（停一半、看一半）；③ 查慢查询（Query Monitor 插件看 SQL 耗时和重复查询）；④ 看对象缓存是否生效、autoload 大字段；⑤ 服务器层面（CPU/内存、PHP-FPM 进程数）。先定位再动手，别一上来就加配置。</p></details>
+
+<h2>十一、练手项目（由小到大）</h2>
+<ol>
+<li><b>个人博客 + 子主题</b>：装个轻量主题，建子主题改样式、加一个自定义页面模板。半天，摸清主题结构。</li>
+<li><b>作品集站</b>：自定义文章类型“作品”+ 字段（客户、年份、链接）+ 分类归档页，模板层级全走一遍。</li>
+<li><b>小插件</b>：一个带设置页的插件（比如“文章末尾署名 + 阅读数统计”），钩子、options API、短代码都练到。</li>
+</ol>
+<div class="note"><b>怎么证明你熟悉：</b>讲你做过的站：什么类型、主题是现成的还是自己写的、插件是装的还是自己开发的、性能和安全上具体做了什么。能说出钩子名和模板文件名，面试官就信了。</div>
+<div class="nav"><a href="../learn/">← 回学习首页</a><a href="../laravel/">Laravel 专题 →</a></div>
+</body>
+</html>

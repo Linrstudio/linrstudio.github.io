@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel 专题 · 从会用到能讲清</title>
+<style>
+:root{--teal:#009485;--bg:#f6f7f5;--surface:#fff;--surface2:#eef3f1;--ink:#17201d;--muted:#5b6b66;--line:#dde5e1;--teal-dark:#007a6e;--teal-soft:#e0f2ef;--amber:#b45309;--amber-bg:#fef3c7;--red:#b42318;--red-bg:#fef2f2;--code-bg:#0f1f1c;--code-ink:#d7ece8}
+html{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:clip;max-width:760px;margin-left:auto;margin-right:auto;padding:24px 16px 64px}
+a{color:var(--teal-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px;letter-spacing:-.01em}
+h1 em{color:var(--teal);font-style:normal}
+h2{font-size:22px;margin:34px 0 8px}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.4}
+p{margin:10px 0}
+ul,ol{padding-left:20px;margin:8px 0}
+li{margin:5px 0}
+.lead{color:var(--muted);font-size:16px;margin:0 0 6px}
+.meta{font-size:13px;color:var(--muted)}
+.meta b{color:var(--teal-dark)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.note{background:var(--surface2);border-radius:10px;padding:14px 16px}
+.warn{background:var(--amber-bg);border:1px solid #f0d48a;border-radius:10px;padding:14px 16px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
+.codeblock{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:12px;margin:12px 0;overflow:hidden;min-width:0;max-width:100%}
+.codeblock pre{margin:0;padding:16px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;overflow-x:auto;max-width:100%}
+.codeblock pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;min-width:110px}
+th{background:var(--surface2);font-weight:700}
+.nav{display:flex;justify-content:space-between;margin-top:40px}
+@media(max-width:640px){table{display:block;overflow-x:visible}table tbody{display:block}table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--surface2)}table tr:first-child{display:none}th,td{display:block;border:none;min-width:0;padding:4px 0}td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:1px}}
+</style>
+</head>
+<body>
+<p class="meta"><a href="../learn/">← 学习首页</a> · PHP 框架专题 · 预计 2–3 天过完</p>
+<h1>Laravel 专题 <em>· 从会用到能讲清</em></h1>
+<p class="lead">Laravel 是 PHP 生态的标杆框架：优雅的语法 + 全套官方组件（ORM、队列、认证、测试），一个框架就能独立交付一个完整后端。目标不是背文档，而是：<b>能搭 API、能写后台、面试能讲清原理</b>。</p>
+<p class="meta">适合谁：会 ThinkPHP 或任何 MVC 框架，想补一张“PHP 现代框架”的牌 · 前置：PHP 基础 + Composer 会用 · 版本：Laravel 12（2025 年 2 月发布，需 PHP 8.2+）</p>
+
+<h2>一、一句话定位</h2>
+<p>Laravel 由 Taylor Otwell 于 2011 年创建，是目前 PHP 领域最主流的全栈框架。它的口号是“为 Web 工匠而生”：约定优于配置，大量重复工作（路由、验证、认证、队列、邮件、缓存）都有现成且好用的解法。</p>
+<table>
+<tr><th>维度</th><th>Laravel</th><th>ThinkPHP</th></tr>
+<tr><td data-label="维度">定位</td><td data-label="Laravel">全栈框架，生态最完整</td><td data-label="ThinkPHP">国产轻量框架，上手快</td></tr>
+<tr><td data-label="维度">ORM</td><td data-label="Laravel">Eloquent（ActiveRecord 风格）</td><td data-label="ThinkPHP">ThinkORM（类似查询构造器）</td></tr>
+<tr><td data-label="维度">模板</td><td data-label="Laravel">Blade（编译成 PHP，接近原生）</td><td data-label="ThinkPHP">ThinkTemplate（标签式）</td></tr>
+<tr><td data-label="维度">脚手架</td><td data-label="Laravel">Artisan（生成代码、迁移、队列全包）</td><td data-label="ThinkPHP">think 命令（功能较少）</td></tr>
+<tr><td data-label="维度">生态</td><td data-label="Laravel">官方组件全家桶：Sanctum、Horizon、Octane、Pest</td><td data-label="ThinkPHP">社区组件为主</td></tr>
+</table>
+<div class="note"><b>一句话记住：</b>ThinkPHP 是“够用、快”，Laravel 是“全、优雅”。会 ThinkPHP 的人学 Laravel，概念几乎一一对应，真正的增量是服务容器、Eloquent 关联和官方生态。</div>
+
+<h2>二、十分钟上手</h2>
+<div class="codeblock"><pre><code># 1. 创建项目（需要先装好 PHP 8.2+ 和 Composer）
+composer create-project laravel/laravel blog
+cd blog
+
+# 2. 启动
+php artisan serve
+# 打开 http://127.0.0.1:8000，看到欢迎页就成了</code></pre></div>
+<p><b>目录一眼看懂：</b></p>
+<ul>
+<li><code>routes/</code> —— 路由定义（web.php、api.php）</li>
+<li><code>app/Models/</code> —— Eloquent 模型；<code>app/Http/Controllers/</code> —— 控制器</li>
+<li><code>database/migrations/</code> —— 迁移文件，表结构用代码管</li>
+<li><code>resources/views/</code> —— Blade 模板；<code>config/</code> —— 全部配置</li>
+</ul>
+<div class="codeblock"><pre><code>// routes/web.php —— 第一条路由
+Route::get('/hello', function () {
+    return 'Hello, Laravel';
+});
+
+// 交给控制器
+Route::get('/posts', [PostController::class, 'index']);
+
+// 资源路由：一行生成增删改查 7 条路由
+Route::resource('posts', PostController::class);</code></pre></div>
+
+<h2>三、路由与控制器</h2>
+<p>路由是入口，控制器是动作。记住三条规矩：路由只做分发、不写业务；业务放 Service 或模型里；返回统一用资源类或 JSON。</p>
+<div class="codeblock"><pre><code>// 控制器：app/Http/Controllers/PostController.php
+class PostController extends Controller
+{
+    public function index()
+    {
+        // 分页 + 预加载，避免 N+1（见面试题）
+        $posts = Post::with('user')->latest()->paginate(10);
+        return view('posts.index', compact('posts'));
+    }
+
+    public function store(Request $request)
+    {
+        // 验证：规则写在 Request 里，失败自动返回 422
+        $data = $request->validate([
+            'title' => 'required|string|max:100',
+            'body'  => 'required|string',
+        ]);
+        $post = $request->user()->posts()->create($data);
+        return response()->json($post, 201);
+    }
+}</code></pre></div>
+<div class="note"><b>中间件：</b>在路由和控制器之间插一层，典型用法是 <code>auth</code>（登录）、<code>throttle</code>（限流）、<code>verified</code>（邮箱验证）。<code>Route::middleware('auth')->group(...)</code> 一组路由共用。</div>
+
+<h2>四、Eloquent 与迁移：Laravel 的心脏</h2>
+<p>迁移管表结构，模型管数据。先写迁移，再写模型，最后用模型查数据——这条链路是 Laravel 开发的日常。</p>
+<div class="codeblock"><pre><code>// database/migrations/xxxx_create_posts_table.php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->text('body');
+    $table->foreignId('user_id')->constrained(); // 外键 + 约束
+    $table->timestamps();
+});
+
+// 模型：app/Models/Post.php
+class Post extends Model
+{
+    protected $fillable = ['title', 'body']; // 批量赋值白名单
+
+    public function user()     { return $this->belongsTo(User::class); }
+    public function comments() { return $this->hasMany(Comment::class); }
+}
+
+// 查询：链式写法，读起来像句子
+$posts = Post::with('user')              // 预加载作者
+    -&gt;where('published', true)
+    -&gt;latest()
+    -&gt;paginate(10);</code></pre></div>
+<div class="warn"><b>面试高频坑：N+1 查询。</b>循环里每次 <code>$post-&gt;user-&gt;name</code> 都会多发一条 SQL，100 条文章就是 101 条查询。解法永远是 <code>with('user')</code> 预加载，一次查完。</div>
+
+<h2>五、Blade 模板</h2>
+<p>Blade 编译成原生 PHP，几乎零学习成本：<code>{{ }}</code> 输出（自动转义防 XSS）、<code>@if</code> / <code>@foreach</code> 写逻辑、<code>@extends</code> + <code>@section</code> 做布局继承。</p>
+<div class="codeblock"><pre><code>{{-- resources/views/posts/index.blade.php --}}
+@extends('layouts.app')
+
+@section('content')
+  @foreach ($posts as $post)
+    &lt;h2&gt;{{ $post-&gt;title }}&lt;/h2&gt;
+    &lt;p&gt;{{ $post-&gt;user-&gt;name }} · {{ $post-&gt;created_at-&gt;diffForHumans() }}&lt;/p&gt;
+  @endforeach
+  {{ $posts-&gt;links() }}  {{-- 分页链接一行搞定 --}}
+@endsection</code></pre></div>
+
+<h2>六、服务容器与门面：Laravel 最核心的概念</h2>
+<p>这是 Laravel 和 ThinkPHP 拉开差距的地方，也是面试必问。理解两句话就够了：</p>
+<ul>
+<li><b>服务容器</b>是一个“按需造对象”的中央工厂：你在构造函数里类型提示要什么，它就自动造什么，还能替换实现（绑定接口到不同类）。</li>
+<li><b>门面（Facade）</b>是静态调用的语法糖：<code>Cache::get('k')</code> 看着像静态方法，实际走容器拿到实例再调方法，测试时可以 mock。</li>
+</ul>
+<div class="codeblock"><pre><code>// 绑定：接口 -&gt; 实现，随时可换
+app()-&gt;bind(PaymentGateway::class, StripeGateway::class);
+
+// 控制器里类型提示，容器自动注入
+public function __construct(private PaymentGateway $gateway) {}
+
+// 门面背后：Cache::get() ≈ app('cache')-&gt;get()
+Cache::remember('hot-posts', 3600, fn() =&gt; Post::popular()-&gt;get());</code></pre></div>
+<div class="note"><b>一句话答面试：</b>“容器管对象的创建和依赖注入，门面是访问容器里服务的静态代理；依赖倒置让代码可测试、可替换。”</div>
+
+<h2>七、认证与授权</h2>
+<ul>
+<li><b>Sanctum</b>：给 SPA / 移动端 API 发 token，轻量首选；<b>Passport</b>：完整 OAuth2，适合开放平台。</li>
+<li><b>Gate / Policy</b>：授权的两种写法——Gate 管“一件事能不能做”，Policy 管“一个模型能不能被这样操作”（比如只有作者能改自己的文章）。</li>
+</ul>
+<div class="codeblock"><pre><code>// Policy：只有作者能更新
+public function update(User $user, Post $post)
+{
+    return $user-&gt;id === $post-&gt;user_id;
+}
+// 控制器里一行校验
+$this-&gt;authorize('update', $post);</code></pre></div>
+
+<h2>八、队列、任务调度与缓存</h2>
+<ul>
+<li><b>队列（Queue）</b>：发邮件、生成缩略图、调第三方接口这种慢活，丢进队列异步做，用户不用等。配 Redis 驱动 + <code>php artisan queue:work</code> 常驻消费，失败任务自动重试、进失败表。</li>
+<li><b>任务调度（Schedule）</b>：<code>app/Console/Kernel.php</code> 里写 <code>$schedule-&gt;command('report:daily')-&gt;dailyAt('08:00')</code>，一条 cron 搞定所有定时任务。</li>
+<li><b>缓存（Cache）</b>：<code>Cache::remember()</code> 查不到就执行回调并缓存；热门接口先查缓存，数据库压力直接下来。</li>
+</ul>
+
+<h2>九、测试与部署清单</h2>
+<p><b>测试：</b>Laravel 自带 PHPUnit，社区主流用 Pest（语法更顺）。至少做到：核心接口有 Feature Test、关键模型逻辑有 Unit Test，跑通 <code>php artisan test</code> 再上线。</p>
+<p><b>上线前检查：</b><code>APP_DEBUG=false</code>、<code>APP_KEY</code> 已生成、<code>php artisan config:cache</code> + <code>route:cache</code>、队列进程用 Supervisor 常驻、定时任务的 cron 只配一条、storage 目录可写、日志轮转开好。</p>
+
+<h2>十、面试高频问答（10 道）</h2>
+<details><summary>L1：Eloquent 和 ThinkPHP 的 ORM 有什么不一样？</summary><p>Eloquent 是 ActiveRecord 风格：模型本身就是一条记录，<code>$post-&gt;save()</code>、<code>$post-&gt;comments</code> 直接在模型上操作，关联写成方法，读起来像自然语言。ThinkPHP 的 ORM 更像查询构造器：<code>Db::name('post')-&gt;where(...)-&gt;select()</code>，模型偏薄。Eloquent 的关联预加载（<code>with</code>）和访问器/修改器是一大优势；代价是“魔法”多，调试时要知道它背后发了什么 SQL（开 <code>DB::listen</code> 或 Telescope 看）。</p></details>
+<details><summary>L2：Laravel 的服务容器是干嘛的？</summary><p>容器负责对象的创建和依赖管理：你告诉它“接口对应哪个实现”，它在需要时自动实例化并递归注入依赖。好处是解耦和可测试——换实现只改一行绑定，测试时可以 mock 依赖。结合服务提供者（ServiceProvider），启动时注册绑定，是 Laravel 扩展性的根基。</p></details>
+<details><summary>L3：Laravel 一次请求经历了什么？</summary><p><code>public/index.php</code> → 加载 autoload 和应用实例 → 内核（HTTP Kernel）→ 经过全局中间件 → 路由匹配 → 路由中间件 → 控制器（容器解析依赖）→ 返回响应 → 中间件后处理。记住“中间件洋葱模型”：请求一层层进、响应一层层出，<code>auth</code>、限流、CORS 都发生在这条链上。</p></details>
+<details><summary>L4：Blade 和 ThinkPHP 的模板有什么不一样？</summary><p>Blade 编译成原生 PHP 缓存起来，性能接近手写 PHP，语法是 <code>{{ }}</code> + <code>@指令</code>，布局靠继承（<code>@extends/@section</code>）。ThinkPHP 模板是标签式（<code>{volist}</code>、<code>{if}</code>），解析后也是 PHP，但写法更像模板语言。Blade 的组件（<code>&lt;x-card&gt;</code>）和插槽是现代组件化思路，和前端组件心智一致。</p></details>
+<details><summary>L5：N+1 查询问题怎么发现、怎么解决？</summary><p>发现：开查询日志或 Telescope，看一次列表页发了几十上百条相似 SQL。解决：<code>with()</code> 预加载关联；嵌套关联用 <code>with('comments.user')</code>；只要是“循环里访问关联属性”的地方，先问自己有没有预加载。</p></details>
+<details><summary>L6：中间件的执行顺序是怎样的？</summary><p>全局中间件 → 路由组中间件 → 路由中间件，按注册顺序进、按反序出（洋葱模型）。<code>$middlewarePriority</code> 可以强制某些中间件的相对顺序，比如 session 必须在 auth 之前。控制器构造方法里 <code>$this-&gt;middleware('auth')</code> 的是控制器中间件，在路由中间件之后执行。</p></details>
+<details><summary>L7：队列任务失败了怎么办？</summary><p>任务类里设 <code>$tries</code>（重试次数）和 <code>$backoff</code>（退避间隔）；超过次数进 <code>failed_jobs</code> 表，用 <code>php artisan queue:retry</code> 重试或 <code>queue:failed</code> 查看。关键任务要做幂等：重复执行结果一致，否则重试会造脏数据。生产上队列进程交给 Supervisor 常驻，挂了自动拉起。</p></details>
+<details><summary>L8：怎么给 API 做限流和版本管理？</summary><p>限流：路由中间件 <code>throttle:60,1</code>（每分钟 60 次），超了返回 429；也可按用户 ID 自定义限流键。版本：URL 前缀 <code>/api/v1/...</code> 是最简单可靠的做法，大版本升级新开 <code>v2</code> 路由组，老版本保留一段时间再下线。</p></details>
+<details><summary>L9：Facade 是静态方法吗？能 mock 吗？</summary><p>不是真正的静态方法，是门面类通过 <code>__callStatic</code> 把调用转发给容器里的实例。能 mock：<code>Cache::shouldReceive('get')-&gt;once()-&gt;andReturn(...)</code>，测试里常用这一招隔离外部依赖。</p></details>
+<details><summary>L10：Laravel 性能优化你会从哪几方面下手？</summary><p>按投入产出排：① 缓存（路由/配置缓存、查询缓存、页面缓存）；② 数据库（索引、预加载、分页、避免 SELECT *）；③ 队列削峰（慢活异步）；④ OPcache + Octane（常驻内存，适合高并发 API）；⑤ CDN 扛静态资源。先压测找瓶颈再动手，别凭感觉优化。</p></details>
+
+<h2>十一、练手项目（由小到大）</h2>
+<ol>
+<li><b>个人博客 API + 后台</b>：文章增删改查、分类标签、登录鉴权（Sanctum）、分页。一天能跑通，覆盖路由/模型/验证/认证。</li>
+<li><b>待办 + 提醒</b>：队列发邮件提醒、任务调度每天汇总、缓存热门列表。重点练队列和调度。</li>
+<li><b>小商城后端</b>：商品、购物车、订单、支付回调（幂等）、库存扣减（事务 + 乐观锁）。能讲清这个，面试基本够用了。</li>
+</ol>
+<div class="note"><b>怎么证明你熟悉：</b>别只说“用过 Laravel”，讲一个你搭过的项目：什么场景、用了哪些组件、遇到什么坑（N+1、队列失败、支付幂等）、怎么解决的。面试官要的是这个。</div>
+<div class="nav"><a href="../learn/">← 回学习首页</a><a href="../thinkphp/day01.html">ThinkPHP Day 1 →</a></div>
+</body>
+</html>
