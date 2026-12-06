@@ -146,6 +146,16 @@ class Index
 <details><summary>Q3：ThinkPHP 8 对 PHP 版本有什么要求？</summary><p>基于 PHP 8.0+ 重构，推荐 8.1/8.2；依赖 think-orm 3.0+。面试时只说 8.x 线，不要编某个小版本是“最新版”。</p></details>
 <details><summary>Q4：怎么安装和启动一个 ThinkPHP 项目？</summary><p>composer create-project topthink/think tp 创建项目，cd tp 后 php think run 启动内置服务器，访问 http://localhost:8000；更新框架用 composer update topthink/framework。唯一 Web 入口是 public/index.php。</p></details>
 <details><summary>Q5：ThinkPHP 和 Laravel 怎么选？</summary><p>两者都是 MVC + 路由 + 中间件 + ORM + 容器，概念可迁移。Laravel 是全功能框架、全球生态大，Eloquent/Blade/Artisan/队列都内置；ThinkPHP 轻量、上手快、中文文档社区强，国内中小项目、后台系统、CMS 常见。选型看团队熟悉度与项目规模，不要踩一捧一。</p></details>
+<h3>加餐：Laravel 面试题（4 道）</h3>
+<details><summary>L1：Eloquent 和 ThinkPHP 的 ORM 有什么不一样？</summary><p>都是 Active Record 风格：一个模型对应一张表。Eloquent 的关联用方法定义，hasMany / belongsTo / belongsToMany，配合 with() 预加载防 N+1；访问器与修改器（新版 Attribute::make，老版 getXxxAttribute）、软删除 SoftDeletes、查询作用域 scopeXxx 都是 Eloquent 的常用件。TP 的 ORM 思路一样，关联也是 hasOne / hasMany 方法 + with 预加载，差别主要在写法和查询构造器的链式 API，概念直接迁移。</p></details>
+<details><summary>L2：Laravel 的服务容器是干嘛的？</summary><p>IoC 容器，管依赖注入：bind() / singleton() 把接口绑到实现，控制器、任务类在构造函数里声明依赖，容器自动解析注入；门面 Facade（如 Cache、DB）是容器的静态代理。对应 TP 的容器 app() + 门面，Day 10 会细讲 TP 这边。</p></details>
+<details><summary>L3：Laravel 一次请求经历了什么？</summary><p>public/index.php → bootstrap 建应用 → HTTP Kernel → 全局中间件 → 路由匹配 → 路由中间件 → 控制器 → 响应返回。中间件是洋葱模型，进出各跑一次。和 TP Day 2 的生命周期一一对应，换个框架只是换了类名。</p></details>
+<details><summary>L4：Blade 和 ThinkPHP 的模板有什么不一样？</summary><p>Blade 会编译成原生 PHP 缓存到 storage/framework/views；{{ }} 自动转义防 XSS，{!! !!} 才原样输出；@if / @foreach / @extends / @section 是指令写法。TP 模板用 { } 标签 + {include} / {extend}，思路一样：都是编译缓存 + 转义 + 继承，换个语法而已。</p></details>
+<h3>加餐：WordPress 面试题（4 道，证明熟悉）</h3>
+<details><summary>W1：怎么证明你熟悉 WordPress？</summary><p>别只说“用过”，直接讲钩子：add_action 挂动作（如 init 里注册类型、wp_enqueue_scripts 里加载 CSS/JS）、add_filter 改数据（如 the_content 后面追加相关推荐）。能说出“我做过自定义主题/插件，功能都挂钩子实现，不改核心文件”，面试官就知道你是真动手过的。</p></details>
+<details><summary>W2：自定义文章类型和自定义字段怎么做？</summary><p>register_post_type() 注册类型（如“产品”“案例”），register_taxonomy() 配分类；字段用 add_meta_box() 自己加，或用 ACF 这类插件；模板按 single-{类型}.php 走模板层级。能讲出“类型 + 字段 + 模板”这一套，就是做过定制站的证据。</p></details>
+<details><summary>W3：WordPress 的模板层级是怎么找模板的？</summary><p>单篇文章先找 single-{类型}-{别名}.php，再找 single-{类型}.php，再找 single.php、singular.php，最后 index.php 兜底；页面是 page-{别名}.php → page-{id}.php → page.php → singular.php → index.php。面试时随手画得出这条链，就说明你真改过主题。</p></details>
+<details><summary>W4：WordPress 的性能和安全你做过什么？</summary><p>性能：页面缓存 + 对象缓存（Transients API 存临时数据）、图片压缩、CDN、定期清理修订版和无用数据；安全：及时更新核心/主题/插件、强密码 + 限制登录尝试、不用盗版主题插件、定期备份。答的时候每点都带一句自己做过的事，比背概念有说服力。</p></details>
 
 <h2>六、加分项</h2>
 <div class="card">
