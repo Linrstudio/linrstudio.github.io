@@ -14,3 +14,6 @@
 .projCardMedia{border-radius:34px;box-shadow:inset 0 3px 10px #463a2238,inset 0 0 0 1px #ffffff80}
 .projCardMedia img{border-radius:inherit}
 @media (max-width:640px){.pjMedia{border-radius:36px}.fanCard{border-radius:30px}.fanCard:after{border-radius:26px}.fanShot{border-radius:24px}.projCard{border-radius:36px}.projCardMedia{border-radius:28px}}
+/* xgz v12: inflated balloon treatment for Experience logo tiles (rounder, puffier, glossy) */
+.expLogoTile{border-radius:50%;border:0;background:radial-gradient(circle at 32% 26%,#fffefb 0%,#fdf8ea 45%,#f0e7cf 78%,#e4d6b4 100%);box-shadow:0 12px 22px -8px rgba(40,34,22,.38),inset 0 2px 2px rgba(255,255,255,.95),inset 0 -8px 14px rgba(40,34,22,.14),inset 3px 0 6px rgba(255,255,255,.45)}
+.expLogoTile img{width:80%;height:80%}
