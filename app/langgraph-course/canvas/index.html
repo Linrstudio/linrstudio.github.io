@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LangGraph 画布原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef1ec; --ink:#18201b; --ink2:#4c5a50; --ink3:#7c8a7f;
+  --line:#d8ded6; --line2:#c3ccc1;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2ef;
+  --amber:#b45309; --amber-soft:#fdf0dc;
+  --rust:#b3402a; --rust-soft:#fbe7e1;
+  --rose:#9d2c4e; --rose-soft:#f9e3ea;
+  --slate:#3f5b74; --slate-soft:#e2eaf1;
+  --code-bg:#141a17; --code-ink:#dbe7dd; --code-dim:#8fa295;
+  --ok:#15803d; --warn:#b45309; --err:#b3261e;
+  --shadow:0 1px 2px rgba(20,30,22,.06),0 8px 24px rgba(20,30,22,.07);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10140f; --surface:#1a1f1a; --surface2:#222822; --ink:#e6ede6; --ink2:#a9b8ab; --ink3:#77867a;
+    --line:#2e362e; --line2:#3d483d;
+    --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#123b36;
+    --amber-soft:#3d2c10; --rust-soft:#402017; --rose-soft:#3a1c28; --slate-soft:#22303d;
+    --code-bg:#0b0f0c; --code-ink:#dbe7dd;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;font-size:15px;line-height:1.55}
+button,[role="button"],select,input,textarea{font:inherit}
+button{min-height:38px;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--accent)}
+.wrap{max-width:1560px;margin:0 auto;padding:14px 14px 48px}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.topbar .left{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink2)}
+.pill strong{color:var(--ink);font-weight:600}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.scope{font-size:12.5px;color:var(--ink2)}
+.btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{opacity:.9;color:var(--accent-ink)}
+.btn.small{min-height:32px;padding:4px 10px;font-size:12.5px}
+.btn.danger:hover{border-color:var(--err);color:var(--err)}
+select,input[type="text"],textarea{background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;min-height:38px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar label{font-size:13px;color:var(--ink2)}
+
+/* ---------- layout ---------- */
+.studio{display:grid;grid-template-columns:248px minmax(0,1fr) 460px;gap:12px;align-items:start}
+@media (max-width:1180px){.studio{grid-template-columns:220px minmax(0,1fr)}.codecol{grid-column:1/-1}}
+@media (max-width:760px){.studio{grid-template-columns:1fr}.codecol{grid-column:auto}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h2{font-size:13px;letter-spacing:.04em;margin:0;padding:12px 14px 8px;color:var(--ink2);font-weight:600}
+.card .body{padding:0 14px 14px}
+
+/* palette */
+.palette{display:flex;flex-direction:column;gap:8px}
+@media (max-width:760px){.palette{flex-direction:row;flex-wrap:wrap}}
+.pal-item{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:9px 11px;width:100%;color:var(--ink)}
+.pal-item:hover{border-color:var(--accent)}
+.pal-item .sw{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}
+.pal-item b{display:block;font-size:13.5px;font-weight:600}
+.pal-item span{font-size:12px;color:var(--ink2);line-height:1.4;display:block}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* state editor */
+.state-row{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:5px 6px;margin-bottom:10px;align-items:center}
+.state-row input,.state-row select{min-height:34px;padding:4px 8px;font-size:12.5px;min-width:0;width:100%}
+.state-row select{grid-column:1/-1}
+.state-row .del{border:none;background:none;color:var(--ink3);font-size:16px;min-height:34px;padding:0}
+.state-row .del:hover{color:var(--err)}
+.reducer-note{font-size:11.5px;color:var(--ink3)}
+
+/* canvas */
+.canvas-card{overflow:hidden}
+.canvas-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.canvas-head .ttl{font-weight:600;font-size:14px}
+.canvas-head .sub{font-size:12px;color:var(--ink2)}
+#canvasWrap{position:relative;height:556px;overflow:auto;background:
+  radial-gradient(circle,var(--line) 1px,transparent 1px);background-size:22px 22px;background-color:var(--surface)}
+@media (max-width:760px){#canvasWrap{height:476px}}
+#canvasInner{position:relative;width:880px;height:540px;transform-origin:0 0}
+@media (max-width:760px){#canvasInner{height:460px}}
+#edgeSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#edgeSvg path.edge{fill:none;stroke:var(--ink3);stroke-width:2;pointer-events:stroke;cursor:pointer}
+#edgeSvg path.edge.cond{stroke:var(--rust);stroke-dasharray:6 4}
+#edgeSvg path.edge.sel{stroke:var(--accent);stroke-width:3}
+#edgeSvg path.temp{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:4 4}
+#edgeSvg text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--ink2)}
+.node{position:absolute;width:172px;background:var(--surface);border:1.5px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);user-select:none;touch-action:none}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+.node .nhead{display:flex;align-items:center;gap:7px;padding:8px 10px 4px;cursor:grab}
+.node .nhead:active{cursor:grabbing}
+.node .sw{width:9px;height:9px;border-radius:3px;flex:none}
+.node .ntype{font-size:10.5px;letter-spacing:.05em;color:var(--ink3);font-weight:600}
+.node .nlabel{padding:0 10px 2px;font-weight:600;font-size:14px;line-height:1.3;word-break:break-all}
+.node .nkey{padding:0 10px 8px;font-size:11px;color:var(--ink3)}
+.node .port{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--surface);border:2.5px solid var(--ink3);cursor:crosshair;z-index:3}
+.node .port.in{left:-10px}
+.node .port.out{right:-10px}
+.node .port:hover,.node .port.hot{border-color:var(--accent);background:var(--accent-soft)}
+.node.term{width:104px;text-align:center;border-radius:999px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.node.term .nlabel{padding:9px 6px;font-size:13px}
+.node.term .nkey{display:none}
+.node.term .port{border-color:var(--ink3)}
+.canvas-foot{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2)}
+
+/* inspector */
+.insp-empty{color:var(--ink3);font-size:13px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;font-size:13px}
+.field textarea{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5;min-height:74px;resize:vertical}
+.kv{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;border-radius:5px;padding:2px 7px;font-weight:600}
+
+/* code panel */
+.codecol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.code-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.code-head .ttl{font-weight:600;font-size:14px}
+.code-head .ttl .mono{font-weight:500;color:var(--ink2);font-size:12px}
+.tabs{display:flex;gap:4px}
+.tab{border:1px solid var(--line);background:var(--surface2);border-radius:7px;padding:4px 12px;font-size:12.5px;min-height:32px;color:var(--ink2)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+pre.code{background:var(--code-bg);color:var(--code-ink);margin:0;padding:14px 16px;overflow:auto;max-height:560px;font-family:"IBM Plex Mono",monospace;font-size:12.3px;line-height:1.62;border-radius:0 0 var(--radius) var(--radius)}
+pre.code .kw{color:#7dd3c8} pre.code .str{color:#e8c07d} pre.code .cm{color:var(--code-dim);font-style:italic} pre.code .fn{color:#9fc6e8} pre.code .num{color:#e39aa0}
+pre.json{max-height:340px}
+.check-list{list-style:none;margin:0;padding:0;font-size:13px}
+.check-list li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.check-list li:last-child{border-bottom:none}
+.check-list .ic{flex:none;width:18px;text-align:center}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+
+/* lower sections */
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:900px){.sections{grid-template-columns:1fr}}
+.sections .card h2{font-size:14px;color:var(--ink);letter-spacing:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:12px}
+td .mono{font-size:12px}
+.runlog{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:12px 14px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.runlog .g{color:#7dd3c8}
+.small{font-size:12.5px;color:var(--ink2)}
+ul.tight{margin:6px 0;padding-left:18px;font-size:13.5px}
+ul.tight li{margin:3px 0}
+.lic{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:560px){.lic{grid-template-columns:1fr}}
+.lic div{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface2)}
+.lic b{font-size:13.5px}
+.lic p{margin:4px 0 0;font-size:12px;color:var(--ink2)}
+footer{margin-top:18px;font-size:12px;color:var(--ink3);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== top bar ===== -->
+  <div class="topbar">
+    <div class="left">
+      <span class="pill"><span class="dot"></span><strong>可交互原型</strong> · 拖拽建图 → 生成代码</span>
+      <span class="scope">范围：只生成 <b>LangGraph Python</b> 源码。不做 Dify / n8n 式通用编排，不带自家运行时。</span>
+    </div>
+    <div class="toolbar">
+      <label for="exampleSel">课程例子</label>
+      <select id="exampleSel">
+        <option value="ex1">例 1 · 线性问答（检索 → 生成）</option>
+        <option value="ex2">例 2 · 条件路由（客服分流）</option>
+        <option value="ex3">例 3 · 人工审批（interrupt）</option>
+        <option value="blank">空白图</option>
+      </select>
+      <button class="btn" id="btnLayout" type="button">自动布局</button>
+      <button class="btn" id="btnValidate" type="button">校验图</button>
+      <button class="btn" id="btnCopy" type="button">复制 Python</button>
+      <button class="btn primary" id="btnDownload" type="button">下载 graph.py</button>
+    </div>
+  </div>
+
+  <!-- ===== studio ===== -->
+  <div class="studio">
+
+    <!-- left column -->
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <section class="card">
+        <h2>节点面板 · 点击添加</h2>
+        <div class="body">
+          <div class="palette" id="palette"></div>
+          <p class="hint" style="margin:10px 0 0">连线：从节点的右侧圆点拖到另一个节点的左侧圆点。点选节点或连线后，在下方编辑。START / END 是固定端点，不可删除。</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>STATE 定义 · TypedDict</h2>
+        <div class="body">
+          <div id="stateRows"></div>
+          <button class="btn small" id="btnAddField" type="button">＋ 添加字段</button>
+          <p class="reducer-note" style="margin:8px 0 0">reducer 决定多节点写同一字段时如何合并：<span class="mono">add_messages</span> 追加消息、<span class="mono">operator.add</span> 列表拼接、无 reducer 则后写覆盖。并行分支写同一字段且无 reducer，运行时会报 <span class="mono">INVALID_CONCURRENT_GRAPH_UPDATE</span>。</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>属性检查器</h2>
+        <div class="body" id="inspector"><p class="insp-empty">点选画布上的一个节点或一条连线，这里编辑它的属性。</p></div>
+      </section>
+    </div>
+
+    <!-- center canvas -->
+    <section class="card canvas-card">
+      <div class="canvas-head">
+        <div><span class="ttl" id="graphTitle">例 1 · 线性问答</span> <span class="sub" id="graphStats"></span></div>
+        <div class="toolbar">
+          <button class="btn small" id="btnZoomOut" type="button" aria-label="缩小">－</button>
+          <span class="mono" id="zoomLabel" style="font-size:12px;color:var(--ink2)">100%</span>
+          <button class="btn small" id="btnZoomIn" type="button" aria-label="放大">＋</button>
+          <button class="btn small danger" id="btnClearEdges" type="button">清空连线</button>
+        </div>
+      </div>
+      <div id="canvasWrap">
+        <div id="canvasInner">
+          <svg id="edgeSvg" aria-hidden="true"><defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"></path></marker>
+          </defs></svg>
+          <div id="nodeLayer"></div>
+        </div>
+      </div>
+      <div class="canvas-foot">
+        <span>拖动节点标题栏移动位置</span><span>滚轮 / 按钮缩放</span><span>单击连线可改类型或删除</span><span id="liveCheck"></span>
+      </div>
+    </section>
+
+    <!-- right code column -->
+    <div class="codecol">
+      <section class="card" style="overflow:hidden">
+        <div class="code-head">
+          <span class="ttl">生成代码 <span class="mono" id="codeMeta"></span></span>
+          <div class="tabs">
+            <button class="tab on" data-tab="py" type="button">Python</button>
+            <button class="tab" data-tab="ir" type="button">图 IR (JSON)</button>
+            <button class="tab" data-tab="check" type="button">结构校验</button>
+          </div>
+        </div>
+        <pre class="code" id="codeView"><code id="codeText"></code></pre>
+        <pre class="code json" id="irView" style="display:none"><code id="irText"></code></pre>
+        <div id="checkView" style="display:none;padding:12px 14px"><ul class="check-list" id="checkList"></ul></div>
+      </section>
+
+      <section class="card">
+        <h2>运行方式</h2>
+        <div class="body">
+          <div class="runlog">pip install langgraph langchain-core
+python graph.py</div>
+          <p class="small" style="margin:8px 0 0">生成的 LLM 节点带确定性回退：没有配置模型 API Key 时用模板生成回答，<b>图结构本身可直接运行</b>；配好 <span class="mono">OPENAI_API_KEY</span> 后把节点函数里的回退分支换成 <span class="mono">ChatOpenAI</span> 调用即可，签名与接线不变。含人工审批节点时自动接 <span class="mono">MemorySaver</span> checkpointer——这只是测试用内存版，生产环境应换 <span class="mono">PostgresSaver</span>（见代码尾部注释）。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== verification + research ===== -->
+  <div class="sections">
+    <section class="card">
+      <h2>验证记录 · 构建时实测（不含浏览器内模拟）</h2>
+      <div class="body">
+        <p class="small" style="margin-top:0">环境：Python 3.12.3 + 独立 venv，<span class="mono">langgraph 1.2.23</span>（2026-11-19 实测）。三个例子的生成代码均由本页同一套生成规则产出，逐个真实执行，结果如下——失败处不掩饰：目前三例均通过，但覆盖仅限于图结构与路由逻辑，未做生产负载测试。</p>
+        <div class="runlog"><span class="g">$ python graph.py   # 例 1 线性问答（本页生成器原样输出）</span>
+基于资料「参考资料：关于「什么是 StateGraph？」的课程笔记要点。」回答：什么是 StateGraph？
+
+<span class="g">$ python graph.py   # 例 2 条件路由</span>
+账单支持：发票可在控制台「账单中心」下载，退款 3-5 个工作日到账。
+
+<span class="g">$ python graph.py   # 例 3 人工审批 interrupt</span>
+paused: True
+已发布：草稿：本周课程更新说明（待审批）</div>
+        <ul class="tight">
+          <li><b>例 2 的另一条分支也验过：</b>在同一 venv 里以 <span class="mono">question="服务报错 500 怎么办？"</span> 另行 invoke，返回「技术支持：请先重启服务，并附上报错日志，我们继续排查。」——条件边的两个目标都走通了。</li>
+          <li><b>例 3 的关键点已验证：</b>第一次 <span class="mono">invoke</span> 在 <span class="mono">interrupt()</span> 处暂停并返回 <span class="mono">__interrupt__</span>，用 <span class="mono">Command(resume=True)</span> + 同一 <span class="mono">thread_id</span> 恢复后走完发布分支。</li>
+          <li><b>未验证的部分（如实标注）：</b>Postgres checkpointer 的持久恢复、大 State 下的性能、TS 代码生成——本原型按 Python 优先范围<b>不生成 TS</b>，这三项不在已验证范围内。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>为什么只做这一件事 · 竞品调研结论（2026-11-09）</h2>
+      <div class="body">
+        <p class="small" style="margin-top:0">按「有画布 + 输出可脱离工具独立运行的 LangGraph 源码」的严格标准筛查，能证实的只有 5 家，全部是小项目，无一成熟、无一收费 SaaS：</p>
+        <table>
+          <tr><th>产品</th><th>生成质量</th><th>缺口</th></tr>
+          <tr><td>Graphical Agents<br><span class="mono">27★ · AGPL-3.0</span></td><td>可运行 Python 项目，全场最高</td><td>无 checkpoint / 部署，仅 Python</td></tr>
+          <tr><td>LangConfig<br><span class="mono">87★ · MIT</span></td><td>宣称 production-ready，无独立评测</td><td>仅 Python，HITL 仍标注实验性</td></tr>
+          <tr><td>官方 langgraph-builder<br><span class="mono">238★</span></td><td>唯一双语言，但只是 stub</td><td><b>2026-02-24 已归档</b>，不支持并行、子图未实现</td></tr>
+          <tr><td>AgentSmith / TestMu</td><td>前者版本停在 langgraph 0.5.4；后者自承 skeleton</td><td>覆盖度无法证实 / 结构对、实现空</td></tr>
+        </table>
+        <p class="small">官方 LangSmith Studio 是只读为主的调试 IDE：图来自代码，不能拖拽建图、不生成代码。所以本原型的差异化收敛为一句：<b>画布 → 可拥有的、可直接运行的 Python 源码</b>，生成时默认带上竞品普遍缺失的 checkpointer 接线与 interrupt/resume 示例。需求规模未经证实（全场 0 家收费 SaaS），这是已知风险，不粉饰。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>生成器处理不了什么 · 诚实边界</h2>
+      <div class="body">
+        <ul class="tight" style="margin-top:0">
+          <li><b>任意节点逻辑：</b>表单覆盖不了复杂业务代码。用「代码节点」直接写函数体——它就是逃生舱，写什么生成什么，但也意味着这部分画布不再是唯一事实来源，手改生成代码后画布会失真（官方 Builder 的教训）。</li>
+          <li><b>动态路由 <span class="mono">Command(goto=…)</span> / <span class="mono">Send</span> 扇出：</b>运行时才决定分支，画布画不出。本原型只允许条件边在已连线的目标内路由，并在校验里提示不要把静态边与 <span class="mono">Command</span> 混用（官方文档明确警告两者会并行执行）。</li>
+          <li><b>State 演进：</b>改字段名会让已暂停在 checkpoint 里的 thread 无法恢复。生成代码带 schema 注释，但迁移策略需要你自己定，原型不假装解决。</li>
+          <li><b>子图：</b>本版未做嵌套子图节点；父子 State 映射是接口契约，不是一个框能糊弄过去的，列入后续范围。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>开源发布 · 待你确认后才动手</h2>
+      <div class="body">
+        <p class="small" style="margin-top:0">本页只是原型，<b>尚未建仓库、未选许可证</b>。发布前需要你拍板两件事：仓库归属（个人 / 组织）与许可证。三选一的实际差别：</p>
+        <div class="lic">
+          <div><b>MIT</b><p>最宽松，商用随便用。LangConfig、AgentSmith 用的都是它，利于传播。</p></div>
+          <div><b>Apache-2.0</b><p>同样宽松，多了专利授权条款，企业用户更安心，文件略多。</p></div>
+          <div><b>AGPL-3.0</b><p>Graphical Agents 的选择：别人拿去做 SaaS 必须开源其修改。对商业化是硬约束，慎选。</p></div>
+        </div>
+        <p class="small">建议：原型阶段用 MIT 先验证有没有人用（star / issue），再谈商业化——调研结论同样建议先做开源工具验证需求，不要先建 SaaS。</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>数据来源：竞品与可行性结论出自 2026-11-09 的 LangGraph 画布代码生成专项调研（官方文档、GitHub 仓库页、PyPI 逐个查证）；运行结果为 2026-11-19 在 Python 3.12.3 + langgraph 1.2.23 venv 中的真实执行输出。本页所有状态仅存在于当前浏览器会话内，刷新即回到所选例子。</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= model ================= */
+var NODE_TYPES = {
+  llm:    {name:"LLM 节点",   color:"#0f766e", soft:"var(--accent-soft)", desc:"调用大模型生成 / 改写", defLabel:"生成回答", defKey:"llm_call", defOut:"answer"},
+  tool:   {name:"工具节点",   color:"#b45309", soft:"var(--amber-soft)",  desc:"检索、API、函数调用", defLabel:"工具调用", defKey:"tool_call", defOut:"context"},
+  code:   {name:"代码节点",   color:"#3f5b74", soft:"var(--slate-soft)",  desc:"任意 Python 函数体（逃生舱）", defLabel:"数据处理", defKey:"process", defOut:"answer"},
+  router: {name:"条件路由",   color:"#b3402a", soft:"var(--rust-soft)",   desc:"按 State 字段分流到已连线目标", defLabel:"条件分流", defKey:"classify", defOut:"category"},
+  human:  {name:"人工审批",   color:"#9d2c4e", soft:"var(--rose-soft)",   desc:"interrupt() 暂停，等 resume", defLabel:"人工审批", defKey:"human_review", defOut:"approved"}
+};
+var uid = 0;
+function nid(p){ return p + (++uid) + "_" + Math.random().toString(36).slice(2,7); }
+
+var EXAMPLES = {
+  ex1: {
+    title:"例 1 · 线性问答（检索 → 生成）",
+    stateFields:[
+      {name:"messages", type:"list", reducer:"add_messages"},
+      {name:"question", type:"str", reducer:""},
+      {name:"context", type:"str", reducer:""},
+      {name:"answer", type:"str", reducer:""}
+    ],
+    nodes:[
+      {id:"START", type:"term", label:"START", key:"START", x:12, y:150},
+      {id:"n_ret", type:"code", label:"检索资料", key:"retrieve", x:138, y:132, out:"context", prompt:"", code:"q = state.get(\"question\", \"\")\nreturn {\"context\": f\"参考资料：关于「{q}」的课程笔记要点。\"}"},
+      {id:"n_gen", type:"llm", label:"生成回答", key:"generate", x:330, y:132, out:"answer", prompt:"基于 context 回答 question"},
+      {id:"END", type:"term", label:"END", key:"END", x:524, y:150}
+    ],
+    edges:[
+      {from:"START", to:"n_ret", cond:false},
+      {from:"n_ret", to:"n_gen", cond:false},
+      {from:"n_gen", to:"END", cond:false}
+    ],
+    sample:{question:"什么是 StateGraph？"}
+  },
+  ex2: {
+    title:"例 2 · 条件路由（客服分流）",
+    stateFields:[
+      {name:"messages", type:"list", reducer:"add_messages"},
+      {name:"question", type:"str", reducer:""},
+      {name:"category", type:"str", reducer:""},
+      {name:"answer", type:"str", reducer:""}
+    ],
+    nodes:[
+      {id:"START", type:"term", label:"START", key:"START", x:12, y:170},
+      {id:"n_cls", type:"router", label:"意图分类", key:"classify", x:138, y:152, out:"category", rules:"billing_support: 发票,账单,退款\ntech_support: 报错,故障,崩溃"},
+      {id:"n_tech", type:"code", label:"技术支持", key:"tech_support", x:330, y:56, out:"answer", code:"return {\"answer\": \"技术支持：请先重启服务，并附上报错日志，我们继续排查。\"}"},
+      {id:"n_bill", type:"code", label:"账单支持", key:"billing_support", x:330, y:262, out:"answer", code:"return {\"answer\": \"账单支持：发票可在控制台「账单中心」下载，退款 3-5 个工作日到账。\"}"},
+      {id:"END", type:"term", label:"END", key:"END", x:524, y:170}
+    ],
+    edges:[
+      {from:"START", to:"n_cls", cond:false},
+      {from:"n_cls", to:"n_tech", cond:true, label:"tech_support"},
+      {from:"n_cls", to:"n_bill", cond:true, label:"billing_support"},
+      {from:"n_tech", to:"END", cond:false},
+      {from:"n_bill", to:"END", cond:false}
+    ],
+    sample:{question:"发票怎么开？"}
+  },
+  ex3: {
+    title:"例 3 · 人工审批（interrupt）",
+    stateFields:[
+      {name:"messages", type:"list", reducer:"add_messages"},
+      {name:"draft", type:"str", reducer:""},
+      {name:"approved", type:"bool", reducer:""},
+      {name:"answer", type:"str", reducer:""}
+    ],
+    nodes:[
+      {id:"START", type:"term", label:"START", key:"START", x:12, y:160},
+      {id:"n_draft", type:"code", label:"写草稿", key:"write_draft", x:138, y:142, out:"draft", code:"return {\"draft\": \"草稿：本周课程更新说明（待审批）\"}"},
+      {id:"n_hum", type:"human", label:"人工审批", key:"human_review", x:330, y:142, out:"approved", prompt:"是否批准发布？"},
+      {id:"n_pub", type:"code", label:"发布", key:"publish", x:496, y:52, out:"answer", code:"return {\"answer\": f\"已发布：{state.get('draft', '')}\"}"},
+      {id:"END", type:"term", label:"END", key:"END", x:524, y:262}
+    ],
+    edges:[
+      {from:"START", to:"n_draft", cond:false},
+      {from:"n_draft", to:"n_hum", cond:false},
+      {from:"n_hum", to:"n_pub", cond:true, label:"publish"},
+      {from:"n_hum", to:"END", cond:true, label:"END"},
+      {from:"n_pub", to:"END", cond:false}
+    ],
+    sample:{}
+  },
+  blank: {
+    title:"空白图",
+    stateFields:[
+      {name:"messages", type:"list", reducer:"add_messages"},
+      {name:"question", type:"str", reducer:""},
+      {name:"answer", type:"str", reducer:""}
+    ],
+    nodes:[
+      {id:"START", type:"term", label:"START", key:"START", x:12, y:160},
+      {id:"END", type:"term", label:"END", key:"END", x:524, y:160}
+    ],
+    edges:[{from:"START", to:"END", cond:false}],
+    sample:{question:""}
+  }
+};
+
+var graph = null;
+var selected = null; /* {kind:'node'|'edge', id} */
+var zoom = 1;
+
+function loadExample(name){
+  var ex = EXAMPLES[name];
+  graph = JSON.parse(JSON.stringify(ex));
+  graph.exampleName = name;
+  graph.nodes.forEach(function(n){ if(!n.id) n.id = nid("n"); });
+  graph.edges.forEach(function(e){ e.id = nid("e"); });
+  selected = null;
+  document.getElementById("graphTitle").textContent = ex.title;
+  renderAll();
+}
+
+/* ================= palette ================= */
+(function buildPalette(){
+  var pal = document.getElementById("palette");
+  Object.keys(NODE_TYPES).forEach(function(t){
+    var d = NODE_TYPES[t];
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "pal-item";
+    b.innerHTML = '<span class="sw" style="background:'+d.color+'"></span><span><b>'+d.name+'</b><span>'+d.desc+'</span></span>';
+    b.addEventListener("click", function(){ addNode(t); });
+    pal.appendChild(b);
+  });
+})();
+var typeCounter = {};
+function addNode(type){
+  var d = NODE_TYPES[type];
+  typeCounter[type] = (typeCounter[type]||1) + 1;
+  var key = d.defKey + (typeCounter[type] > 1 ? "_" + typeCounter[type] : "");
+  if(graph.nodes.some(function(n){return n.key===key;})) key = key + "_" + Math.floor(Math.random()*90+10);
+  var n = {id:nid("n"), type:type, label:d.defLabel, key:key, out:d.defOut,
+    x: 120 + Math.random()*260, y: 90 + Math.random()*220,
+    prompt:"", code:"", rules:""};
+  if(type==="code") n.code = "return {\""+d.defOut+"\": state.get(\"question\", \"\")}";
+  if(type==="router") n.rules = "target_a: 关键词1,关键词2";
+  graph.nodes.push(n);
+  selected = {kind:"node", id:n.id};
+  renderAll();
+  toast("已添加「"+d.name+"」，从它右侧圆点拖线连到下一个节点");
+}
+
+/* ================= render ================= */
+var nodeLayer = document.getElementById("nodeLayer");
+var svg = document.getElementById("edgeSvg");
+var wrap = document.getElementById("canvasWrap");
+
+function nodeById(id){ return graph.nodes.find(function(n){return n.id===id;}); }
+function nodeW(n){ return n.type==="term" ? 104 : 172; }
+function nodeH(n){ return n.type==="term" ? 40 : 86; }
+function outPoint(n){ return {x:n.x+nodeW(n), y:n.y+nodeH(n)/2}; }
+function inPoint(n){ return {x:n.x, y:n.y+nodeH(n)/2}; }
+function edgePath(a,b){
+  var dx = Math.max(40, Math.abs(b.x-a.x)*0.45);
+  return "M"+a.x+","+a.y+" C"+(a.x+dx)+","+a.y+" "+(b.x-dx)+","+b.y+" "+b.x+","+b.y;
+}
+
+function renderNodes(){
+  nodeLayer.innerHTML = "";
+  graph.nodes.forEach(function(n){
+    var el = document.createElement("div");
+    el.className = "node" + (n.type==="term" ? " term" : "") + (selected && selected.kind==="node" && selected.id===n.id ? " sel" : "");
+    el.style.left = n.x+"px"; el.style.top = n.y+"px";
+    el.dataset.id = n.id;
+    if(n.type==="term"){
+      el.innerHTML = '<div class="nlabel">'+escapeHtml(n.label)+'</div>';
+    } else {
+      var d = NODE_TYPES[n.type];
+      el.innerHTML = '<div class="nhead"><span class="sw" style="background:'+d.color+'"></span><span class="ntype">'+d.name.toUpperCase()+'</span></div>'
+        + '<div class="nlabel">'+escapeHtml(n.label)+'</div>'
+        + '<div class="nkey mono">'+escapeHtml(n.key)+'(state)</div>';
+    }
+    if(n.id!=="START"){ var pi=document.createElement("div"); pi.className="port in"; pi.dataset.port="in"; pi.dataset.node=n.id; el.appendChild(pi); }
+    if(n.id!=="END"){ var po=document.createElement("div"); po.className="port out"; po.dataset.port="out"; po.dataset.node=n.id; el.appendChild(po); }
+    nodeLayer.appendChild(el);
+  });
+}
+function renderEdges(temp){
+  var parts = ['<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"></path></marker></defs>'];
+  graph.edges.forEach(function(e){
+    var a = nodeById(e.from), b = nodeById(e.to);
+    if(!a||!b) return;
+    var p1 = outPoint(a), p2 = inPoint(b);
+    var sel = selected && selected.kind==="edge" && selected.id===e.id;
+    parts.push('<path class="edge'+(e.cond?" cond":"")+(sel?" sel":"")+'" data-edge="'+e.id+'" d="'+edgePath(p1,p2)+'" marker-end="url(#arr)"></path>');
+    if(e.cond && e.label){
+      var mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2 - 8;
+      parts.push('<text x="'+mx+'" y="'+my+'" text-anchor="middle">'+escapeHtml(e.label)+'</text>');
+    }
+  });
+  if(temp) parts.push('<path class="temp" d="'+temp+'"></path>');
+  svg.innerHTML = parts.join("");
+  svg.querySelectorAll("path.edge").forEach(function(p){
+    p.addEventListener("pointerdown", function(ev){
+      ev.stopPropagation();
+      selected = {kind:"edge", id:p.dataset.edge};
+      renderAll();
+    });
+  });
+}
+function renderStats(){
+  document.getElementById("graphStats").textContent = "· "+graph.nodes.filter(function(n){return n.type!=="term";}).length+" 个节点 / "+graph.edges.length+" 条边";
+}
+function renderAll(){
+  renderNodes(); renderEdges(); renderStats(); renderStateRows(); renderInspector(); renderCode(); runChecks(true);
+}
+
+/* ================= state rows ================= */
+function renderStateRows(){
+  var box = document.getElementById("stateRows");
+  box.innerHTML = "";
+  graph.stateFields.forEach(function(f, i){
+    var row = document.createElement("div"); row.className = "state-row";
+    row.innerHTML = '<input type="text" class="mono" value="'+escapeHtml(f.name)+'" aria-label="字段名">'
+      + '<button type="button" class="del" aria-label="删除字段">×</button>'
+      + '<select aria-label="reducer"><option value=""'+(f.reducer===""?" selected":"")+'>reducer：覆盖（后写 wins）</option>'
+      + '<option value="add_messages"'+(f.reducer==="add_messages"?" selected":"")+'>reducer：add_messages</option>'
+      + '<option value="operator.add"'+(f.reducer==="operator.add"?" selected":"")+'>reducer：operator.add</option></select>';
+    row.querySelector("input").addEventListener("change", function(ev){ f.name = sanitize(ev.target.value) || f.name; renderCode(); });
+    row.querySelector("select").addEventListener("change", function(ev){ f.reducer = ev.target.value; renderCode(); });
+    row.querySelector(".del").addEventListener("click", function(){ graph.stateFields.splice(i,1); renderAll(); });
+    box.appendChild(row);
+  });
+}
+document.getElementById("btnAddField").addEventListener("click", function(){
+  graph.stateFields.push({name:"field_"+(graph.stateFields.length+1), type:"str", reducer:""});
+  renderAll();
+});
+
+/* ================= drag & link ================= */
+var drag = null, link = null;
+nodeLayer.addEventListener("pointerdown", function(ev){
+  var port = ev.target.closest(".port");
+  var nodeEl = ev.target.closest(".node");
+  if(port){
+    ev.preventDefault(); ev.stopPropagation();
+    var nidv = port.dataset.node;
+    if(port.dataset.port==="out"){
+      link = {from:nidv, x:ev.offsetX, y:ev.offsetY};
+    } else {
+      link = {to:nidv};
+    }
+    return;
+  }
+  if(nodeEl){
+    var n = nodeById(nodeEl.dataset.id);
+    selected = {kind:"node", id:n.id};
+    var rect = wrap.getBoundingClientRect();
+    drag = {id:n.id, dx:(ev.clientX-rect.left+wrap.scrollLeft)/zoom - n.x, dy:(ev.clientY-rect.top+wrap.scrollTop)/zoom - n.y, moved:false};
+    renderNodes(); renderEdges(); renderInspector();
+  }
+});
+wrap.addEventListener("pointermove", function(ev){
+  var rect = wrap.getBoundingClientRect();
+  var x = (ev.clientX-rect.left+wrap.scrollLeft)/zoom, y = (ev.clientY-rect.top+wrap.scrollTop)/zoom;
+  if(drag){
+    var n = nodeById(drag.id);
+    n.x = Math.max(0, Math.min(x - drag.dx, 1600));
+    n.y = Math.max(0, Math.min(y - drag.dy, 900));
+    drag.moved = true;
+    renderNodes(); renderEdges();
+  } else if(link && link.from){
+    var a = nodeById(link.from);
+    renderEdges(edgePath(outPoint(a), {x:x, y:y}));
+    var under = document.elementFromPoint(ev.clientX, ev.clientY);
+    nodeLayer.querySelectorAll(".port.in").forEach(function(p){ p.classList.toggle("hot", under && under===p); });
+  }
+});
+window.addEventListener("pointerup", function(ev){
+  if(link){
+    var port = ev.target.closest ? ev.target.closest(".port.in") : null;
+    if(link.from && port && port.dataset.node !== link.from){
+      var to = port.dataset.node;
+      var exists = graph.edges.some(function(e){return e.from===link.from && e.to===to;});
+      if(!exists){
+        var src = nodeById(link.from);
+        var isCond = src.type==="router" || src.type==="human";
+        graph.edges.push({id:nid("e"), from:link.from, to:to, cond:isCond, label: isCond ? nodeById(to).key : ""});
+        toast(isCond ? "已添加条件边：记得在检查器里确认分支名" : "已连线");
+      } else toast("这条边已经存在");
+      renderAll();
+    } else if(link.to && ev.target.closest && ev.target.closest(".port.out")){
+      var from2 = ev.target.closest(".port.out").dataset.node;
+      if(from2 !== link.to && !graph.edges.some(function(e){return e.from===from2 && e.to===link.to;})){
+        var src2 = nodeById(from2);
+        var isCond2 = src2.type==="router" || src2.type==="human";
+        graph.edges.push({id:nid("e"), from:from2, to:link.to, cond:isCond2, label: isCond2 ? nodeById(link.to).key : ""});
+        renderAll();
+      }
+    }
+    link = null; renderEdges();
+  }
+  if(drag){ drag = null; renderCode(); }
+});
+wrap.addEventListener("pointerdown", function(ev){
+  if(ev.target===wrap || ev.target.id==="canvasInner" || ev.target.id==="edgeSvg"){
+    selected = null; renderAll();
+  }
+});
+document.getElementById("btnZoomIn").addEventListener("click", function(){ setZoom(zoom+0.1); });
+document.getElementById("btnZoomOut").addEventListener("click", function(){ setZoom(zoom-0.1); });
+function setZoom(z){
+  zoom = Math.max(0.5, Math.min(1.4, Math.round(z*10)/10));
+  document.getElementById("canvasInner").style.transform = "scale("+zoom+")";
+  document.getElementById("canvasInner").style.width = (880/zoom)+"px";
+  document.getElementById("canvasInner").style.height = (540/zoom)+"px";
+  document.getElementById("zoomLabel").textContent = Math.round(zoom*100)+"%";
+}
+document.getElementById("btnClearEdges").addEventListener("click", function(){
+  graph.edges = []; selected = null; renderAll(); toast("连线已清空");
+});
+document.getElementById("btnLayout").addEventListener("click", function(){
+  /* simple layered layout: BFS depth from START */
+  var depth = {START:0};
+  var q = ["START"], guard = 0;
+  while(q.length && guard++ < 200){
+    var cur = q.shift();
+    graph.edges.filter(function(e){return e.from===cur;}).forEach(function(e){
+      if(depth[e.to]===undefined){ depth[e.to]=depth[cur]+1; q.push(e.to); }
+    });
+  }
+  var byDepth = {};
+  graph.nodes.forEach(function(n){
+    var d = depth[n.id]!==undefined ? depth[n.id] : 2;
+    byDepth[d] = byDepth[d]||[]; byDepth[d].push(n);
+  });
+  Object.keys(byDepth).forEach(function(d){
+    byDepth[d].forEach(function(n,i){
+      n.x = 12 + d*182; n.y = 60 + i*140;
+    });
+  });
+  renderAll(); toast("已按拓扑层级自动布局");
+});
+
+/* ================= inspector ================= */
+function renderInspector(){
+  var box = document.getElementById("inspector");
+  if(!selected){ box.innerHTML = '<p class="insp-empty">点选画布上的一个节点或一条连线，这里编辑它的属性。</p>'; return; }
+  if(selected.kind==="node"){
+    var n = nodeById(selected.id);
+    if(!n){ box.innerHTML=""; return; }
+    if(n.type==="term"){ box.innerHTML = '<p class="insp-empty"><b>'+n.label+'</b> 是图的固定端点。出边在代码里生成 <span class="mono">add_edge(START, …)</span>，入边生成 <span class="mono">add_edge(…, END)</span>。</p>'; return; }
+    var d = NODE_TYPES[n.type];
+    var outOpts = graph.stateFields.map(function(f){ return '<option value="'+f.name+'"'+(n.out===f.name?" selected":"")+'>'+f.name+'</option>'; }).join("");
+    var html = '<div class="field"><label>类型</label><span class="tag" style="background:'+d.soft+';color:'+d.color+'">'+d.name+'</span></div>'
+      + '<div class="field"><label>显示名</label><input type="text" id="inspLabel" value="'+escapeHtml(n.label)+'"></div>'
+      + '<div class="field"><label>函数名（Python 标识符）</label><input type="text" id="inspKey" class="mono" value="'+escapeHtml(n.key)+'"></div>'
+      + '<div class="field"><label>主要输出字段</label><select id="inspOut">'+outOpts+'</select></div>';
+    if(n.type==="llm") html += '<div class="field"><label>提示词意图（写进代码注释与回退模板）</label><textarea id="inspPrompt">'+escapeHtml(n.prompt||"")+'</textarea></div>';
+    if(n.type==="human") html += '<div class="field"><label>审批问题（interrupt 的 payload）</label><textarea id="inspPrompt">'+escapeHtml(n.prompt||"是否批准？")+'</textarea></div>';
+    if(n.type==="code") html += '<div class="field"><label>函数体（可用 state，必须 return dict）</label><textarea id="inspCode" style="min-height:110px">'+escapeHtml(n.code||"")+'</textarea></div>';
+    if(n.type==="router") html += '<div class="field"><label>关键词规则 · 每行「目标函数名: 关键词1,关键词2」，都不命中走第一个出边目标</label><textarea id="inspRules" style="min-height:90px">'+escapeHtml(n.rules||"")+'</textarea></div>';
+    html += '<button class="btn danger" id="inspDelete" type="button">删除此节点及其连线</button>';
+    box.innerHTML = html;
+    document.getElementById("inspLabel").addEventListener("input", function(e){ n.label=e.target.value; renderNodes(); renderCode(); });
+    document.getElementById("inspKey").addEventListener("change", function(e){ var v=sanitize(e.target.value); if(v){ n.key=v; } e.target.value=n.key; renderNodes(); renderEdges(); renderCode(); });
+    document.getElementById("inspOut").addEventListener("change", function(e){ n.out=e.target.value; renderCode(); });
+    var pr = document.getElementById("inspPrompt"); if(pr) pr.addEventListener("input", function(e){ n.prompt=e.target.value; renderCode(); });
+    var cd = document.getElementById("inspCode"); if(cd) cd.addEventListener("input", function(e){ n.code=e.target.value; renderCode(); });
+    var rl = document.getElementById("inspRules"); if(rl) rl.addEventListener("input", function(e){ n.rules=e.target.value; renderCode(); });
+    document.getElementById("inspDelete").addEventListener("click", function(){
+      graph.nodes = graph.nodes.filter(function(x){return x.id!==n.id;});
+      graph.edges = graph.edges.filter(function(x){return x.from!==n.id && x.to!==n.id;});
+      selected=null; renderAll(); toast("节点已删除");
+    });
+  } else {
+    var e = graph.edges.find(function(x){return x.id===selected.id;});
+    if(!e){ box.innerHTML=""; return; }
+    var a=nodeById(e.from), b=nodeById(e.to);
+    box.innerHTML = '<div class="field"><label>连线</label><div class="mono" style="font-size:13px">'+escapeHtml(a?a.key:e.from)+' → '+escapeHtml(b?b.key:e.to)+'</div></div>'
+      + '<div class="field"><label>边类型</label><select id="inspCond"><option value="0"'+(!e.cond?" selected":"")+'>普通边 add_edge</option><option value="1"'+(e.cond?" selected":"")+'>条件边 add_conditional_edges</option></select></div>'
+      + '<div class="field"><label>分支名（条件边用，须等于目标函数名）</label><input type="text" id="inspEdgeLabel" class="mono" value="'+escapeHtml(e.label||"")+'"></div>'
+      + '<button class="btn danger" id="inspEdgeDelete" type="button">删除此连线</button>'
+      + '<p class="hint" style="margin-top:10px">同一来源的多条条件边会被合并成一次 <span class="mono">add_conditional_edges</span> 调用，path_map 由分支名 → 目标生成。</p>';
+    document.getElementById("inspCond").addEventListener("change", function(ev){ e.cond = ev.target.value==="1"; if(e.cond && !e.label) e.label = b?b.key:""; renderAll(); });
+    document.getElementById("inspEdgeLabel").addEventListener("input", function(ev){ e.label = sanitize(ev.target.value); renderEdges(); renderCode(); });
+    document.getElementById("inspEdgeDelete").addEventListener("click", function(){
+      graph.edges = graph.edges.filter(function(x){return x.id!==e.id;});
+      selected=null; renderAll(); toast("连线已删除");
+    });
+  }
+}
+
+/* ================= code generation ================= */
+function sanitize(s){ return (s||"").replace(/[^a-zA-Z0-9_]/g,"_").replace(/^([0-9])/,"_$1"); }
+function escapeHtml(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function pyStr(s){ return '"' + String(s||"").replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n") + '"'; }
+
+function generatePython(){
+  var fields = graph.stateFields;
+  var hasMessages = fields.some(function(f){return f.reducer==="add_messages";});
+  var hasAdd = fields.some(function(f){return f.reducer==="operator.add";});
+  var realNodes = graph.nodes.filter(function(n){return n.type!=="term";});
+  var hasHuman = realNodes.some(function(n){return n.type==="human";});
+  var L = [];
+  L.push('# 由 LangGraph 画布原型生成 · '+ (graph.title||""));
+  L.push('# 运行: pip install langgraph langchain-core && python graph.py');
+  L.push('# State 字段改名/删除会影响已暂停 thread 的恢复，改版时请同步定迁移策略。');
+  L.push("from typing import TypedDict, Annotated, Literal");
+  if(hasAdd) L.push("import operator");
+  L.push("from langgraph.graph import StateGraph, START, END");
+  if(hasMessages) L.push("from langgraph.graph.message import add_messages");
+  if(hasHuman){
+    L.push("from langgraph.types import interrupt, Command");
+    L.push("from langgraph.checkpoint.memory import MemorySaver");
+  }
+  L.push("");
+  L.push("# ---------- State ----------");
+  L.push("class State(TypedDict):");
+  if(!fields.length) L.push("    pass");
+  fields.forEach(function(f){
+    var t = f.type==="list" ? "list" : (f.type==="bool" ? "bool" : "str");
+    if(f.reducer==="add_messages") L.push("    "+f.name+": Annotated[list, add_messages]");
+    else if(f.reducer==="operator.add") L.push("    "+f.name+": Annotated[list, operator.add]");
+    else L.push("    "+f.name+": "+t);
+  });
+  L.push("");
+  L.push("# ---------- Nodes ----------");
+  realNodes.forEach(function(n){
+    var out = n.out || "answer";
+    if(n.type==="llm"){
+      L.push("def "+n.key+"(state: State):");
+      L.push("    # LLM 节点 · "+(n.prompt||n.label));
+      L.push("    # 有模型 Key 时在此改用 ChatOpenAI(...).invoke(...)；默认回退保证图可直接运行。");
+      L.push('    q = state.get("question") or state.get("input") or ""');
+      L.push('    ctx = state.get("context") or ""');
+      L.push('    text = f"回答：{q}" if not ctx else f"基于资料「{ctx}」回答：{q}"');
+      L.push('    return {"'+out+'": text}');
+      L.push("");
+    } else if(n.type==="tool"){
+      L.push("def "+n.key+"(state: State):");
+      L.push("    # 工具节点 · "+n.label+"：示例为本地确定性检索，换成真实 API 时保持签名不变。");
+      L.push('    q = state.get("question") or state.get("input") or ""');
+      L.push('    return {"'+out+'": f"工具['+n.label+'] 对「{q}」的检索结果"}');
+      L.push("");
+    } else if(n.type==="code"){
+      L.push("def "+n.key+"(state: State):");
+      var body = (n.code||"").trim() || ('return {"'+out+'": ""}');
+      body.split("\n").forEach(function(line){ L.push("    "+line); });
+      L.push("");
+    } else if(n.type==="router"){
+      L.push("def "+n.key+"(state: State):");
+      L.push("    # 路由节点 · 只写分类字段，真正的分流在下方 route_"+n.key+" 与条件边。");
+      L.push('    q = state.get("question") or state.get("input") or ""');
+      var rules = parseRules(n.rules);
+      var targets = condTargets(n.id);
+      rules.forEach(function(r){
+        L.push('    if any(k in q for k in ['+r.keywords.map(pyStr).join(", ")+']):');
+        L.push('        return {"'+out+'": '+pyStr(r.target)+'}');
+      });
+      var fallback = targets.length ? targets[0] : "";
+      L.push('    return {"'+out+'": '+pyStr(fallback)+'}');
+      L.push("");
+      /* router fn */
+      L.push("def route_"+n.key+"(state: State) -> str:");
+      L.push('    return state.get("'+out+'") or '+pyStr(fallback));
+      L.push("");
+    } else if(n.type==="human"){
+      L.push("def "+n.key+"(state: State):");
+      L.push("    # 人工审批 · interrupt() 需要 checkpointer + thread_id；恢复时本函数会从头重跑，前面代码须幂等。");
+      L.push('    decision = interrupt({"question": '+pyStr(n.prompt||"是否批准？")+', "draft": state.get("draft", "")})');
+      L.push('    return {"'+out+'": bool(decision)}');
+      L.push("");
+      var ht = condTargets(n.id);
+      if(ht.length){
+        L.push("def route_"+n.key+"(state: State) -> str:");
+        ht.forEach(function(t, i){
+          if(t==="END") L.push('    if not state.get("'+out+'"): return END');
+        });
+        var nonEnd = ht.filter(function(t){return t!=="END";});
+        if(nonEnd.length) L.push('    return '+pyStr(nonEnd[0])+' if state.get("'+out+'") else END');
+        else L.push('    return END');
+        L.push("");
+      }
+    }
+  });
+  L.push("# ---------- Graph ----------");
+  L.push("builder = StateGraph(State)");
+  realNodes.forEach(function(n){ L.push('builder.add_node("'+n.key+'", '+n.key+")"); });
+  /* edges */
+  var condGroups = {};
+  graph.edges.forEach(function(e){
+    if(e.cond){
+      condGroups[e.from] = condGroups[e.from]||[];
+      condGroups[e.from].push(e);
+    }
+  });
+  graph.edges.forEach(function(e){
+    if(e.cond) return;
+    var a = e.from==="START" ? "START" : '"'+nodeById(e.from).key+'"';
+    var b = e.to==="END" ? "END" : '"'+nodeById(e.to).key+'"';
+    L.push("builder.add_edge("+a+", "+b+")");
+  });
+  Object.keys(condGroups).forEach(function(fromId){
+    var src = nodeById(fromId);
+    var group = condGroups[fromId];
+    var mapParts = group.map(function(e){
+      var label = e.label || (e.to==="END" ? "END" : nodeById(e.to).key);
+      var target = e.to==="END" ? "END" : '"'+nodeById(e.to).key+'"';
+      var key = label==="END" ? "END" : '"'+label+'"';
+      return key+": "+target;
+    });
+    L.push('builder.add_conditional_edges("'+src.key+'", route_'+src.key+', {'+mapParts.join(", ")+"})");
+  });
+  if(hasHuman){
+    L.push("");
+    L.push("# 测试用内存 checkpointer；生产环境换 PostgresSaver 并调用 .setup():");
+    L.push("#   from langgraph.checkpoint.postgres import PostgresSaver");
+    L.push("app = builder.compile(checkpointer=MemorySaver())");
+  } else {
+    L.push("app = builder.compile()");
+  }
+  L.push("");
+  L.push('if __name__ == "__main__":');
+  var sample = (EXAMPLES[graph.exampleName]||{}).sample || {};
+  var initParts = fields.map(function(f){
+    if(f.reducer==="add_messages" || f.type==="list") return '"'+f.name+'": []';
+    if(f.type==="bool") return '"'+f.name+'": False';
+    var v = sample[f.name]!==undefined ? sample[f.name] : "";
+    return '"'+f.name+'": '+pyStr(v);
+  });
+  if(hasHuman){
+    L.push('    config = {"configurable": {"thread_id": "demo-1"}}');
+    L.push("    first = app.invoke({"+initParts.join(", ")+"}, config)");
+    L.push('    print("paused:", "__interrupt__" in first)');
+    L.push("    result = app.invoke(Command(resume=True), config)");
+    L.push('    print(result.get("answer", result))');
+  } else {
+    L.push("    result = app.invoke({"+initParts.join(", ")+"})");
+    L.push('    print(result.get("answer", result))');
+  }
+  return L.join("\n");
+}
+function parseRules(text){
+  var out = [];
+  (text||"").split("\n").forEach(function(line){
+    var m = line.split(":");
+    if(m.length<2) return;
+    var target = sanitize(m[0].trim());
+    var kws = m.slice(1).join(":").split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean);
+    if(target && kws.length) out.push({target:target, keywords:kws});
+  });
+  return out;
+}
+function condTargets(nodeId){
+  return graph.edges.filter(function(e){return e.from===nodeId && e.cond;})
+    .map(function(e){ return e.label || (e.to==="END" ? "END" : nodeById(e.to).key); });
+}
+function generateIR(){
+  return {
+    version: 1,
+    state: graph.stateFields,
+    nodes: graph.nodes.filter(function(n){return n.type!=="term";}).map(function(n){return {key:n.key, type:n.type, label:n.label, output:n.out};}),
+    edges: graph.edges.map(function(e){return {from: e.from==="START"?"START":nodeById(e.from).key, to: e.to==="END"?"END":nodeById(e.to).key, conditional: !!e.cond, label: e.label||undefined};})
+  };
+}
+
+/* syntax highlight (escape first, then wrap) */
+function highlight(code){
+  var tokens = [];
+  function stash(m, cls){ tokens.push('<span class="'+cls+'">'+m+'</span>'); return "\u0001"+(tokens.length-1)+"\u0002"; }
+  var s = escapeHtml(code);
+  s = s.replace(/&quot;.*?&quot;/g, function(m){ return stash(m, "str"); });
+  s = s.replace(/#[^\n]*/g, function(m){ return stash(m, "cm"); });
+  s = s.replace(/\b(from|import|def|return|class|if|else|elif|for|in|not|or|and|as|with|try|except|pass|True|False|None)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/\b(StateGraph|TypedDict|Annotated|Literal|START|END|interrupt|Command|MemorySaver)\b/g, '<span class="fn">$1</span>');
+  s = s.replace(/\u0001(\d+)\u0002/g, function(m, i){ return tokens[+i]; });
+  return s;
+}
+
+var currentTab = "py";
+function renderCode(){
+  if(!graph) return;
+  graph.title = document.getElementById("graphTitle").textContent;
+  var code = generatePython();
+  document.getElementById("codeText").innerHTML = highlight(code);
+  document.getElementById("irText").textContent = JSON.stringify(generateIR(), null, 2);
+  var lines = code.split("\n").length;
+  document.getElementById("codeMeta").textContent = "graph.py · "+lines+" 行 · 随画布实时生成";
+  graph._code = code;
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+    t.classList.add("on");
+    currentTab = t.dataset.tab;
+    document.getElementById("codeView").style.display = currentTab==="py" ? "" : "none";
+    document.getElementById("irView").style.display = currentTab==="ir" ? "" : "none";
+    document.getElementById("checkView").style.display = currentTab==="check" ? "" : "none";
+    if(currentTab==="check") runChecks(false);
+  });
+});
+
+/* ================= checks ================= */
+function runChecks(light){
+  if(!graph) return [];
+  var checks = [];
+  var realNodes = graph.nodes.filter(function(n){return n.type!=="term";});
+  var hasStart = graph.edges.some(function(e){return e.from==="START";});
+  checks.push({ok:hasStart, warn:false, text: hasStart ? "START 有出边" : "START 没有出边，图无法启动"});
+  var hasEnd = graph.edges.some(function(e){return e.to==="END";});
+  checks.push({ok:hasEnd, warn:!hasEnd, text: hasEnd ? "至少一条边到达 END" : "没有边到达 END，图不会正常结束"});
+  var noIn = realNodes.filter(function(n){ return !graph.edges.some(function(e){return e.to===n.id;}); });
+  checks.push({ok:noIn.length===0, warn:noIn.length>0, text: noIn.length===0 ? "每个节点都有入边" : "孤儿节点（无入边）：" + noIn.map(function(n){return n.label;}).join("、")});
+  var noOut = realNodes.filter(function(n){ return !graph.edges.some(function(e){return e.from===n.id;}); });
+  checks.push({ok:noOut.length===0, warn:noOut.length>0, text: noOut.length===0 ? "每个节点都有出边" : "悬空节点（无出边）：" + noOut.map(function(n){return n.label;}).join("、")});
+  var dupKeys = realNodes.map(function(n){return n.key;}).filter(function(k,i,arr){return arr.indexOf(k)!==i;});
+  checks.push({ok:dupKeys.length===0, warn:false, text: dupKeys.length===0 ? "函数名无重复" : "函数名重复：" + dupKeys.join("、") + "，生成代码会互相覆盖"});
+  var badOut = realNodes.filter(function(n){ return n.out && !graph.stateFields.some(function(f){return f.name===n.out;}); });
+  checks.push({ok:badOut.length===0, warn:badOut.length>0, text: badOut.length===0 ? "所有节点的输出字段都在 State 里" : "输出字段不在 State 中（运行时会被忽略）：" + badOut.map(function(n){return n.label+"→"+n.out;}).join("、")});
+  var routers = realNodes.filter(function(n){return n.type==="router" || n.type==="human";});
+  var routerOk = routers.every(function(n){ return graph.edges.some(function(e){return e.from===n.id && e.cond;}); });
+  checks.push({ok:routers.length===0 || routerOk, warn:routers.length>0 && !routerOk, text: routers.length===0 ? "无条件路由节点" : (routerOk ? "路由节点的条件边齐全，path_map 只包含已连线目标" : "有路由节点缺少条件边，分流目标未在画布上声明")});
+  var hasHuman = realNodes.some(function(n){return n.type==="human";});
+  checks.push({ok:true, warn:false, text: hasHuman ? "含人工审批：已自动接 MemorySaver 并生成 resume 示例（生产请换 PostgresSaver）" : "无人工审批节点，compile() 不带 checkpointer"});
+  var fieldNames = graph.stateFields.map(function(f){return f.name;});
+  var dupFields = fieldNames.filter(function(k,i,arr){return arr.indexOf(k)!==i;});
+  checks.push({ok:dupFields.length===0, warn:false, text: dupFields.length===0 ? "State 字段名无重复" : "State 字段重复：" + dupFields.join("、")});
+  if(!light || currentTab==="check"){
+    document.getElementById("checkList").innerHTML = checks.map(function(c){
+      var ic = c.ok ? '<span class="ic ok">✓</span>' : (c.warn ? '<span class="ic warn">!</span>' : '<span class="ic err">✕</span>');
+      return "<li>"+ic+"<span>"+escapeHtml(c.text)+"</span></li>";
+    }).join("");
+  }
+  var bad = checks.filter(function(c){return !c.ok && !c.warn;}).length;
+  var warn = checks.filter(function(c){return !c.ok && c.warn;}).length;
+  document.getElementById("liveCheck").textContent = bad ? "结构校验："+bad+" 个错误" : (warn ? "结构校验："+warn+" 个警告" : "结构校验：通过");
+  document.getElementById("liveCheck").style.color = bad ? "var(--err)" : (warn ? "var(--warn)" : "var(--ok)");
+  return checks;
+}
+document.getElementById("btnValidate").addEventListener("click", function(){
+  document.querySelector('[data-tab="check"]').click();
+  var checks = runChecks(false);
+  var bad = checks.filter(function(c){return !c.ok;}).length;
+  toast(bad ? "校验完成："+bad+" 项需要处理（见代码面板「结构校验」）" : "校验通过：图结构可生成代码");
+  document.querySelector(".codecol").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+
+/* ================= export ================= */
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+document.getElementById("btnCopy").addEventListener("click", function(){
+  var code = graph._code || generatePython();
+  function done(){ toast("Python 代码已复制（"+code.split("\n").length+" 行）"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); });
+  } else { fallbackCopy(code); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+document.getElementById("btnDownload").addEventListener("click", function(){
+  var code = graph._code || generatePython();
+  var blob = new Blob([code], {type:"text/x-python;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "graph.py";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("graph.py 已下载，可直接 python graph.py 运行");
+});
+document.getElementById("exampleSel").addEventListener("change", function(e){
+  loadExample(e.target.value);
+  toast("已载入：" + document.getElementById("graphTitle").textContent);
+});
+
+/* init */
+loadExample("ex1");
+</script>
+</body>
+</html>
