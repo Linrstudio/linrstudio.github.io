@@ -147,7 +147,7 @@ var ZH_EN=[
 ["主导个人版支付宝核心前端功能开发，搭建并维护支付宝前端技术框架；","Led core frontend development for personal Alipay, building and maintaining its frontend tech framework."],
 ];
 var EN_ZH=[
-["design engineer","设计工程师"],
+["design engineer","AI设计工程师"],
 ["Things I've designed & built.","我设计与开发过的东西。"],
 ["Where I've been building.","我在哪里做过。"],
 ["Let's build something worth remembering.","一起做点值得记住的东西。"],
@@ -189,7 +189,7 @@ var EN_ZH=[
 ["Case study","案例研究"],
 ["Shenzhen","深圳"],
 ["Remote","远程"],
-["XGZ, design engineer","XGZ，设计工程师"],
+["XGZ, design engineer","XGZ，AI设计工程师"],
 ];
 /* Animated headings: words live in .word spans (aria-hidden copy). Word lists
    are applied in order; the srOnly full-phrase copy is covered by ZH_EN. */
@@ -255,7 +255,7 @@ function applyLang(){
     if(n.nodeValue!==t) n.nodeValue=t;
   }
   applyPhrases();
-  document.title = lang==='en' ? 'XGZ | Design Engineer' : 'XGZ | 设计工程师';
+  document.title = lang==='en' ? 'XGZ | Design Engineer' : 'XGZ | AI设计工程师';
   document.documentElement.lang = lang==='en' ? 'en' : 'zh-CN';
   var btn=document.querySelector('button.navLang');
   if(btn) btn.textContent = lang==='en' ? 'zh' : 'en';
