@@ -159,7 +159,7 @@ var EN_ZH=[
 ["Visit ","访问 "],
 ["Visit project ","访问项目 "],
 ["About me","关于我"],
-["I'm XGZ, a ","我是 XGZ，一名 "],
+["I'm XGZ, a ","我是鸽子，一名 "],
 [" who builds playful, tactile interfaces that feel alive."," 做活泼、有触感、栩栩如生的界面。"],
 ["I'm happiest where design meets code. I care how a thing","设计与代码相遇的地方最让我开心。我在乎一件东西的"],
 ["feels","手感"],
