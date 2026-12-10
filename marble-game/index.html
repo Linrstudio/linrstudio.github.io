@@ -989,7 +989,8 @@
         return {
           x: x, y: y, vx: 0, vy: 0, r: rOverride || def.r, m: def.m, type: type,
           style: style, counted: false, revealed: false, armed: true,
-          bornAt: 0, outSince: 0, reenterAt: 0, spin: Math.random() * Math.PI * 2
+          bornAt: 0, outSince: 0, reenterAt: 0, restSince: 0, gone: false,
+          spin: Math.random() * Math.PI * 2
         };
       }
 
@@ -1053,7 +1054,11 @@
       var STOP_SPEED = 9;        // below this, snap to 0
 
       function allBalls() {
-        var arr = targets.concat(blacks);
+        // Gone marbles (faded out after resting outside the ring) are
+        // out of the game for good: no physics, no collisions.
+        var arr = [];
+        for (var i = 0; i < targets.length; i++) if (!targets[i].gone) arr.push(targets[i]);
+        for (var j = 0; j < blacks.length; j++) if (!blacks[j].gone) arr.push(blacks[j]);
         if (shooter) arr.push(shooter);
         return arr;
       }
@@ -1386,6 +1391,11 @@
         var dt = Math.min((ts - lastTime) / 1000, 0.05);
         lastTime = ts;
 
+        // Rest-based out-marble fade/removal runs in every state, so
+        // a marble that settled outside keeps its 1.5s clock even
+        // after the shot has ended.
+        updateOutFades(performance.now());
+
         if (state === "moving") {
           var sub = 4;
           var sdt = dt / sub;
@@ -1452,18 +1462,28 @@
       }
 
       /* Out-marble fade: a marble that leaves the ring stays fully
-         visible for 1s, then fades out over 0.5s so it stops blocking
-         the view. Rolling back inside fades it back in over 0.4s
-         instead of popping into existence (a fully faded marble
-         reappearing instantly reads as a new marble appearing from
-         nowhere). Physics is untouched: a faded marble still
-         collides and can roll back in — this is visual only, the
-         live out-count rule does not change. */
-      var FADE_DELAY = 1000, FADE_DUR = 500, FADE_IN_DUR = 400;
+         visible while it is still bouncing — no fade mid-flight.
+         Once it has come to rest fully outside the ring (whole body
+         clear of the ring line: not touching the edge and not back
+         inside), it waits FADE_DELAY (1.5s) and then fades out over
+         FADE_DUR (0.5s), after which it is gone for good: removed
+         from physics, so it can no longer be knocked back in. A
+         marble that rests straddling the ring line never fades — it
+         is still in play and must be shot fully out. Rolling back
+         inside before the fade finishes resets the clock and fades
+         it back in over FADE_IN_DUR (0.4s) instead of popping into
+         existence. Gold variant: normal marbles never fade — they
+         are sent back inside the ring by returnOutNormals; only the
+         gold marble fades out. The live out-count and the
+         settle-time win/lose judgement do not change. */
+      var FADE_DELAY = 1500, FADE_DUR = 500, FADE_IN_DUR = 400;
       function outAlpha(m, now) {
         if (m.counted) {
-          if (!m.outSince) return 1;
-          var e = now - m.outSince;
+          // The fade clock starts only once the marble has come to
+          // rest fully outside the ring; while it is still bouncing
+          // it stays fully visible, however long it has been out.
+          if (!m.restSince) return 1;
+          var e = now - m.restSince;
           if (e < FADE_DELAY) return 1;
           if (e < FADE_DELAY + FADE_DUR) return 1 - (e - FADE_DELAY) / FADE_DUR;
           return 0;
@@ -1475,10 +1495,40 @@
         return 1;
       }
       function drawFaded(m) {
+        if (m.gone) return;
         var a = outAlpha(m, performance.now());
         if (a <= 0) return;
         if (a < 1) { ctx.globalAlpha = a; drawMarble(m, false); ctx.globalAlpha = 1; }
         else drawMarble(m, false);
+      }
+
+      /* Rest-based removal, run once per frame in every state: for
+         each target/black marble that is fully outside the ring and
+         at rest, advance its fade clock; a marble that is still
+         moving, or that rests straddling the ring line, never starts
+         the clock. When the clock runs past the fade, the marble is
+         gone for good. */
+      function updateOutFades(now) {
+        if (!circle) return;
+        for (var k = 0; k < 2; k++) {
+          var list = k === 0 ? targets : blacks;
+          for (var i = 0; i < list.length; i++) {
+            var m = list[i];
+            if (m.gone) continue;
+            // Gold variant: normal marbles are returned to the ring,
+            // never faded out.
+            if (variant === "gold" && k === 0 && m.type !== "gold") continue;
+            var d = Math.hypot(m.x - circle.x, m.y - circle.y);
+            var fullyOut = d > circle.r + m.r;
+            var atRest = m.vx === 0 && m.vy === 0;
+            if (fullyOut && atRest) {
+              if (!m.restSince) m.restSince = now;
+              else if (now - m.restSince >= FADE_DELAY + FADE_DUR) m.gone = true;
+            } else {
+              m.restSince = 0;
+            }
+          }
+        }
       }
       function drawMarble(m, isShooter) {
         var x = m.x, y = m.y, r = m.r;
@@ -2154,6 +2204,8 @@
         get circle() { return circle; },
         get state() { return state; },
         get outCount() { return outCount; },
+        outAlpha: outAlpha,
+        get balls() { return allBalls(); },
         get goldOut() { return goldOut; },
         get shotsLeft() { return shotsLeft; },
         get progress() { return progress; },
