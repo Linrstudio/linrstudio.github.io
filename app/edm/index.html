@@ -302,6 +302,10 @@ th{background:var(--surface2);font-weight:700}
 <li><b>还原一封品牌 EDM：</b>找一封品牌营销邮件（截图），用 table + 内联 CSS 手写还原，跑 Litmus 或 Email on Acid 的免费试用过一遍核心客户端，修掉 Outlook 的问题。能讲清“哪里塌了、怎么修的”，面试就够用了。</li>
 <li><b>做一套可复用模板：</b>KV Banner + 产品卡片 + UGC + 优惠券 4 个模块，抽成组件库，换文案图片能拼出第二封邮件。再用 MJML 重写一遍，对比手写 table 省了多少时间。</li>
 <li><b>搭一条自动化检查线：</b>MJML 写模板 → 编译 → 调 Email on Acid API 跑预览 + 链接检查，输出检查报告；或者用 Litmus Test 做发送前门禁，检查不过不让发。能讲清这条线，JD 第五条“推动标准化、自动化”就有了实例。</li>
+<li><b>Outlook 兼容攻坚：</b>找一封带背景图、圆角按钮、多列布局的营销邮件，只针对 Outlook 桌面版做 1:1 还原：背景图用 VML、按钮用 roundrect、多列用固定宽度 table。跑 Litmus 预览只看 Outlook 桌面版截图，修到和设计稿一致。能讲清“VML 哪几处是必须的、哪几处可以降级”，兼容性这关就算过了。</li>
+<li><b>暗色模式适配：</b>拿一封现成的亮色邮件，给它加暗色模式：head 里加 color-scheme 的 meta、写 prefers-color-scheme 样式、logo 准备深色版或加浅色描边。再跑 Litmus / Email on Acid 的暗色截图，看 Gmail 和 Apple Mail 各自怎么处理你的颜色。面试被问暗色模式，直接讲这个实例。</li>
+<li><b>AI 生成初稿 + 人工修兼容：</b>用 Claude Code 按设计稿生成一封邮件的 HTML 初稿，再逐项修掉 AI 写错的地方：flex 布局改 table、外部样式改内联、按钮补 VML、图片补 alt。最后列一张表，记下 AI 常犯的 5 个错。JD 第五条和面试 Q10 要的就是这个过程。</li>
+<li><b>垃圾分数优化：</b>找一封进垃圾箱的邮件（或故意写一封容易进垃圾箱的），用 Litmus 的 Spam Testing 或 Email on Acid 的内容检查定位触发点：标题触发词、图文比失衡、链接过多、发件域名没配 SPF / DKIM / DMARC。逐项修完再测，看分数怎么回来的。</li>
 </ol>
 <div class="note"><b>怎么证明你做过邮件开发：</b>别只说“会写 HTML 邮件”，讲一个你还原或交付过的实例：什么场景、哪个客户端塌了、用什么兜底的、Litmus / Email on Acid 怎么帮你定位的。面试官要的是这个。</div>
 <div class="nav"><a href="../learn/">← 回学习首页</a><a href="../laravel/">Laravel 专题 →</a></div>
