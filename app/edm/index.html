@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDM 邮件开发专题 · 从切图到过审</title>
+<style>
+:root{--teal:#009485;--bg:#f6f7f5;--surface:#fff;--surface2:#eef3f1;--ink:#17201d;--muted:#5b6b66;--line:#dde5e1;--teal-dark:#007a6e;--teal-soft:#e0f2ef;--amber:#b45309;--amber-bg:#fef3c7;--red:#b42318;--red-bg:#fef2f2;--code-bg:#0f1f1c;--code-ink:#d7ece8}
+html{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:clip;max-width:760px;margin-left:auto;margin-right:auto;padding:24px 16px 64px}
+a{color:var(--teal-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px;letter-spacing:-.01em}
+h1 em{color:var(--teal);font-style:normal}
+h2{font-size:22px;margin:34px 0 8px}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.4}
+p{margin:10px 0}
+ul,ol{padding-left:20px;margin:8px 0}
+li{margin:5px 0}
+.lead{color:var(--muted);font-size:16px;margin:0 0 6px}
+.meta{font-size:13px;color:var(--muted)}
+.meta b{color:var(--teal-dark)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.note{background:var(--surface2);border-radius:10px;padding:14px 16px}
+.warn{background:var(--amber-bg);border:1px solid #f0d48a;border-radius:10px;padding:14px 16px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
+.codeblock{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:12px;margin:12px 0;overflow:hidden;min-width:0;max-width:100%}
+.codeblock pre{margin:0;padding:16px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;overflow-x:auto;max-width:100%}
+.codeblock pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;min-width:110px}
+th{background:var(--surface2);font-weight:700}
+.nav{display:flex;justify-content:space-between;margin-top:40px}
+@media(max-width:640px){table{display:block;overflow-x:visible}table tbody{display:block}table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--surface2)}table tr:first-child{display:none}th,td{display:block;border:none;min-width:0;padding:4px 0}td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:1px}}
+</style>
+</head>
+<body>
+<p class="meta"><a href="../learn/">← 学习首页</a> · 前端专题 · 预计 2–3 天过完</p>
+<h1>EDM 邮件开发专题 <em>· 从切图到过审</em></h1>
+<p class="lead">邮件 HTML 是前端里最特殊的一块：没有 flex、没有 JS，还要在 100 多个客户端里长得一样。这个专题按一份 EDM 邮件开发岗的招聘 JD 拆解：先搞懂邮件 HTML 和网页的区别，再过兼容性、模板沉淀，最后把 Litmus 和 Email on Acid 两个测试工具讲透，附 10 道面试题。</p>
+<p class="meta">适合谁：会 HTML / CSS 的前端，想接 EDM / 邮件开发岗 · 前置：HTML + CSS 会写，会用 Figma 看设计稿 · 工具：Litmus / Email on Acid 都有免费试用，可以边学边练</p>
+
+<h2>一、JD 拆解：这个岗位到底要什么</h2>
+<p>先把 JD 的 5 条职责和 5 条要求翻译成能力点，再对应到本专题的章节。面试问的，基本就是这张表里的东西。</p>
+<table>
+<tr><th>JD 职责</th><th>真正要的能力</th><th>对应章节</th></tr>
+<tr><td data-label="JD 职责">邮件 HTML 开发与制作</td><td data-label="真正要的能力">table 布局 + 全内联 CSS，把设计稿还原成可发送的 HTML</td><td data-label="对应章节">二、三</td></tr>
+<tr><td data-label="JD 职责">兼容性与适配优化</td><td data-label="真正要的能力">Gmail / Outlook / Apple Mail 三家的渲染差异，PC + 移动端一致</td><td data-label="对应章节">四、五</td></tr>
+<tr><td data-label="JD 职责">模板开发与组件沉淀</td><td data-label="真正要的能力">模块化、可复用的组件库：KV Banner、产品卡片、UGC、优惠券</td><td data-label="对应章节">六</td></tr>
+<tr><td data-label="JD 职责">邮件测试与质量管理</td><td data-label="真正要的能力">Litmus / Email on Acid 测试，链接、图片、响应式逐项过审</td><td data-label="对应章节">七、八、九、十</td></tr>
+<tr><td data-label="JD 职责">AI 工具应用与效率提升</td><td data-label="真正要的能力">Claude Code / Codex 生成初稿、批量处理，流程标准化自动化</td><td data-label="对应章节">十一</td></tr>
+</table>
+<div class="note"><b>JD 里两个“优先”就是拉开差距的地方：</b>“有 HTML 邮件开发经验者优先”和“了解 Litmus、Email on Acid 者优先”。会写网页的前端很多，会写邮件的很少——而这两个工具，就是面试官判断你是不是“真做过邮件”的试金石。第七、八节专门讲透它们。</div>
+
+<h2>二、邮件 HTML 和网页 HTML 的根本区别</h2>
+<p>先忘掉现代前端那套。邮件客户端的渲染能力，大约停留在 2005 年的水平，而且每家还不一样。记住这张对照表，后面所有坑都从这里来。</p>
+<table>
+<tr><th>维度</th><th>网页 HTML</th><th>邮件 HTML</th></tr>
+<tr><td data-label="维度">布局</td><td data-label="网页 HTML">div + flex / grid</td><td data-label="邮件 HTML">table 嵌套，flex / grid 基本不可用</td></tr>
+<tr><td data-label="维度">样式</td><td data-label="网页 HTML">外部样式表、&lt;style&gt; 标签</td><td data-label="邮件 HTML">全部写内联 style，head 里的样式很多客户端直接丢掉</td></tr>
+<tr><td data-label="维度">交互</td><td data-label="网页 HTML">JS 随便写</td><td data-label="邮件 HTML">没有 JS，&lt;script&gt; 会被剥离</td></tr>
+<tr><td data-label="维度">图片</td><td data-label="网页 HTML">默认加载</td><td data-label="邮件 HTML">很多客户端默认不加载，要靠 alt 文本 + 背景色兜底</td></tr>
+<tr><td data-label="维度">字体</td><td data-label="网页 HTML">webfont 随便用</td><td data-label="邮件 HTML">系统字体栈，webfont 几乎不支持</td></tr>
+<tr><td data-label="维度">宽度</td><td data-label="网页 HTML">响应式、流式</td><td data-label="邮件 HTML">内容区经典宽度 600–640px，移动端再单列</td></tr>
+</table>
+<div class="codeblock"><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN" xmlns:v="urn:schemas-microsoft-com:vml"
+      xmlns:o="urn:schemas-microsoft-com:office:office"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;meta name="color-scheme" content="light dark"&gt;
+  &lt;meta name="supported-color-schemes" content="light dark"&gt;
+  &lt;title&gt;新品上市&lt;/title&gt;
+  &lt;!--[if mso]&gt;
+  &lt;noscript&gt;&lt;xml&gt;&lt;o:OfficeDocumentSettings&gt;
+  &lt;o:PixelsPerInch&gt;96&lt;/o:PixelsPerInch&gt;
+  &lt;/o:OfficeDocumentSettings&gt;&lt;/xml&gt;&lt;/noscript&gt;
+  &lt;![endif]--&gt;
+&lt;/head&gt;
+&lt;body style="margin:0;padding:0;background:#f5f5f5;"&gt;
+  &lt;!-- 外层定宽 table 居中，内联样式，一个模块一个 table --&gt;
+  &lt;table role="presentation" width="100%" cellpadding="0"
+         cellspacing="0" border="0" style="background:#f5f5f5;"&gt;
+    &lt;tr&gt;&lt;td align="center"&gt;
+      &lt;table role="presentation" width="600" cellpadding="0"
+             cellspacing="0" border="0"
+             style="background:#ffffff;width:600px;max-width:600px;"&gt;
+        &lt;tr&gt;&lt;td style="padding:24px;font-family:Arial,sans-serif;
+                       font-size:16px;line-height:1.6;color:#333333;"&gt;
+          第一块内容写在这里
+        &lt;/td&gt;&lt;/tr&gt;
+      &lt;/table&gt;
+    &lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p><b>模板里的关键点：</b><code>xmlns:v</code> 和 <code>xmlns:o</code> 是给 Outlook 的 VML 留的命名空间；<code>PixelsPerInch</code> 那段是修 Outlook 图片缩放的；<code>role="presentation"</code> 告诉读屏软件这张 table 只是用来布局的；所有样式都内联，连 <code>margin:0</code> 都写在 <code>&lt;body&gt;</code> 上。</p>
+<div class="warn"><b>新手最容易踩的坑：</b>拿写网页的习惯写邮件——div 布局、外部 CSS、圆角阴影、JS 交互。在 Gmail 里可能勉强能看，一到 Outlook 桌面版全塌。判断标准很简单：写完先问自己一句，“这段代码在 Word 渲染引擎里能活吗？”</div>
+
+<h2>三、设计稿还原：Figma / PSD 切图流程</h2>
+<p>JD 要求“理解设计稿的布局、样式及组件规范，独立完成切图、素材提取及 HTML 邮件开发”。流程分四步：</p>
+<ol>
+<li><b>先分模块，再动手。</b>看设计稿先拆结构：KV Banner、产品卡片、UGC、优惠券、页脚，哪个是通用的、哪个只用一次。通用模块直接进组件库（第六节）。</li>
+<li><b>能用代码画的，别切图。</b>按钮、色块、分割线、纯色背景、文字，全部用 table + 背景色 + 内联样式实现。只有照片、复杂图形、渐变插画才切图。切图越少，邮件越轻、越不容易被截断。</li>
+<li><b>切图规范：</b>照片用 JPG、透明图用 PNG、动图用 GIF；Retina 屏要 2 倍图（显示 300px 的图切 600px）；单张图别超 200KB；图片一定要写 <code>alt</code> 文本和固定宽高，图挂了用户还能看懂。</li>
+<li><b>视觉还原对表：</b>字号、行高、间距、颜色全部取设计稿的数值，不要凭感觉；移动端正文字号不小于 14px，小了 iOS 会自动放大打乱布局；全角字符和英文混排时留意行高。</li>
+</ol>
+<div class="note"><b>切图之前先问运营三个问题：</b>这封邮件的跳转链接有哪些？有没有 UTM 参数要求？退订链接和纯文本版谁负责？这三个问题不问清楚，写完还得返工。</div>
+
+<h2>四、兼容性三巨头：Gmail / Outlook / Apple Mail</h2>
+<p>邮件兼容性没有“写一次到处跑”，只有“针对每个客户端逐个兜底”。先记住三家各自的脾气，面试问到兼容性，答这张表就够了。</p>
+<table>
+<tr><th>客户端</th><th>渲染引擎</th><th>关键坑</th><th>对策</th></tr>
+<tr><td data-label="客户端">Gmail（网页 / App）</td><td data-label="渲染引擎">自家引擎，持续在变</td><td data-label="关键坑">HTML 超过约 102KB 会被截断，只显示“查看完整邮件”；不支持 webfont；图片走代理缓存，追踪像素能用但 IP 不准</td><td data-label="对策">瘦身：删注释和多余空白、图片外链、精简 CSS；重要信息别只放图里</td></tr>
+<tr><td data-label="客户端">Outlook（Windows 桌面版）</td><td data-label="渲染引擎">Word 渲染引擎，最难搞</td><td data-label="关键坑">不支持背景图、圆角、阴影、flex、max-width；padding 和 margin 表现怪异</td><td data-label="对策">mso 条件注释 + VML 画背景和按钮；布局只用 table，宽度写死</td></tr>
+<tr><td data-label="客户端">Apple Mail（iOS / macOS）</td><td data-label="渲染引擎">WebKit，支持最好</td><td data-label="关键坑">iOS 会自动把电话号码、日期识别成链接（data detectors），蓝字下划线破坏设计；支持 media query、暗色模式、部分 webfont</td><td data-label="对策">加 format-detection meta 或用 span 包裹；它是检验“上限”的地方，不是“下限”</td></tr>
+</table>
+<p><b>Outlook 的 VML 按钮是必会的手艺。</b>普通 <code>&lt;a&gt;</code> 加背景色在 Outlook 桌面版里圆角和背景都丢了，要用 VML 的 <code>roundrect</code> 单独给 Outlook 写一个：</p>
+<div class="codeblock"><pre><code>&lt;!-- 子弹按钮：Outlook 走 VML，其他客户端走普通 a 标签 --&gt;
+&lt;div&gt;
+  &lt;!--[if mso]&gt;
+  &lt;v:roundrect xmlns:v="urn:schemas-microsoft-com:vml"
+    href="https://example.com/buy"
+    style="width:200px;height:48px;" arcsize="10%"
+    fillcolor="#009485" strokecolor="#009485"&gt;
+    &lt;v:textbox inset="0,0,0,0"&gt;
+      &lt;center style="color:#ffffff;font-size:16px;"&gt;立即购买&lt;/center&gt;
+    &lt;/v:textbox&gt;
+  &lt;/v:roundrect&gt;
+  &lt;![endif]--&gt;
+  &lt;!--[if !mso]&gt;&lt;!--&gt;
+  &lt;a href="https://example.com/buy"
+     style="display:inline-block;width:200px;line-height:48px;
+     background:#009485;color:#ffffff;text-align:center;
+     border-radius:5px;text-decoration:none;font-size:16px;"&gt;
+     立即购买
+  &lt;/a&gt;
+  &lt;!--&lt;![endif]--&gt;
+&lt;/div&gt;</code></pre></div>
+<div class="note"><b>记住这个心智模型：</b>Outlook 桌面版是底线——能过 Outlook 的，在其他客户端基本都能过。开发顺序应该是：先在 Outlook 的约束下把结构搭对，再给现代客户端加渐进增强（圆角、暗色模式、响应式），而不是反过来。</div>
+
+<h2>五、响应式与暗色模式</h2>
+<p><b>响应式三段论：</b>流式布局（fluid，宽度用百分比）打底，混合布局（hybrid，<code>max-width</code> + 固定宽度兜底）保 Outlook，再用 media query 给支持的客户端做渐进增强。核心布局绝不能依赖 media query——Outlook 桌面版根本不支持，依赖了它，桌面端直接塌。</p>
+<ul>
+<li><b>桌面 600px → 手机单列：</b>多列模块在小屏下堆叠成一列；图片 <code>width:100%;height:auto</code> 自适应；按钮加宽到整行，手指点得到（可点区域建议不小于 44px 高）。</li>
+<li><b>media query 支持情况：</b>iOS Mail、Apple Mail、Samsung Mail 支持；Gmail App 2016 年后也支持；Outlook 桌面版不支持。所以 media query 只能做“有了更好”，不能做“没了不行”。</li>
+<li><b>暗色模式：</b><code>@media (prefers-color-scheme: dark)</code> 在 Apple Mail、Gmail 里生效，Outlook 有自己的一套处理。透明底 PNG 的 logo 在深色底上会糊——要么给 logo 加浅色描边，要么准备深色版 logo；head 里加 <code>color-scheme</code> 的 meta（第二节模板里已有），告诉客户端你适配了暗色。</li>
+</ul>
+<div class="codeblock"><pre><code>&lt;style&gt;
+  /* 只在支持的客户端生效：暗色模式换色 */
+  @media (prefers-color-scheme: dark) {
+    .dark-bg { background-color: #1a1a1a !important; }
+    .dark-text { color: #f0f0f0 !important; }
+  }
+&lt;/style&gt;
+&lt;!-- 注意：Gmail 会把不支持的样式整段忽略，
+     所以暗色样式要和基础内联样式分开写，别混在一起 --&gt;</code></pre></div>
+<div class="warn"><b>暗色模式的坑比想象中多：</b>有些客户端会强行反转你的颜色（Gmail 的暗色模式会把浅色背景变深、深色文字变浅），你精心调的配色可能面目全非。验收时一定要在 Litmus / Email on Acid 里单独看暗色模式截图，别只看亮色。</div>
+
+<h2>六、模板与组件沉淀</h2>
+<p>JD 第三条要的是“标准化模板 + 代码组件库”。做法是分三层沉淀：</p>
+<ul>
+<li><b>外壳层：</b>doctype、head、页眉、页脚、退订链接、纯文本版入口——每封邮件都一样，改一次全站生效。</li>
+<li><b>模块层：</b>KV Banner、产品卡片、UGC、优惠券，每个模块一个 HTML 片段，变量留空位（标题、图片、价格、链接），换文案图片就能拼出新邮件。</li>
+<li><b>样式 token：</b>色板、字号、行高、间距写成一份规范表，模块都按同一套数值来，运营换人接手也不会跑偏。</li>
+</ul>
+<p><b>产品卡片模块示例</b>（JD 点名的四个模块之一，table + 内联样式，图片、标题、价格、按钮都是变量位）：</p>
+<div class="codeblock"><pre><code>&lt;!-- 产品卡片：两列布局，移动端靠 fluid 自动堆叠 --&gt;
+&lt;table role="presentation" width="100%" cellpadding="0"
+       cellspacing="0" border="0"&gt;
+  &lt;tr&gt;
+    &lt;td width="50%" style="padding:8px;"&gt;
+      &lt;img src="https://example.com/p1.jpg" width="280" alt="商品名"
+           style="display:block;width:100%;max-width:280px;height:auto;"&gt;
+      &lt;p style="margin:12px 0 4px;font-size:16px;color:#333333;"&gt;商品名&lt;/p&gt;
+      &lt;p style="margin:0 0 12px;font-size:18px;color:#e60012;"&gt;¥199&lt;/p&gt;
+      &lt;a href="https://example.com/p1"
+         style="display:inline-block;padding:10px 24px;background:#009485;
+         color:#ffffff;text-decoration:none;border-radius:4px;"&gt;立即购买&lt;/a&gt;
+    &lt;/td&gt;
+    &lt;!-- 第二列同结构，换变量即可 --&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre></div>
+<p><b>另外三个模块的结构要点：</b>KV Banner 是一张通栏大图 + 叠加标题文案（标题用真文字别切进图里，否则图一挂标题也没了）；UGC 是用户照片墙 + 昵称 + 一句话评价，注意图片授权和压缩；优惠券模块是色块 + 虚线边框 + 券码文字，券码一定用真文字，方便复制。</p>
+<div class="note"><b>想写得更快：MJML。</b>Mailjet 开源的 MJML 框架让你用声明式标签写邮件（<code>&lt;mj-section&gt;</code>、<code>&lt;mj-column&gt;</code>、<code>&lt;mj-image&gt;</code>、<code>&lt;mj-text&gt;</code>），编译器自动生成兼容性好的 table HTML。模板沉淀时，先用 MJML 搭组件，编译结果再进 Litmus 验收，比手写 table 省一半时间，也适合交给 AI 生成初稿后编译校验。</div>
+
+<h2>七、Litmus 详解</h2>
+<p>Litmus 是邮件测试领域的标杆工具：一个平台覆盖“搭建 → 发送前测试 → 发送后监控 → 数据分析”全流程，现在归属 Validity 旗下（Validity Engage）。面试官问“你用过 Litmus 吗”，他想听到的不是“听说过”，而是你能不能讲清它每个功能解决什么问题。</p>
+<h3>核心功能</h3>
+<ul>
+<li><b>Email Previews（渲染预览）：</b>一封邮件在 100 多个客户端和设备上的真实渲染截图，含暗色模式。这是 Litmus 的招牌——不用自己装 10 个客户端，截图一次全看到。</li>
+<li><b>Litmus Test（发送前自动检查）：</b>发送前一键跑完检查清单：链接是否有效、图片是否缺失、追踪代码对不对、加载速度、无障碍（色盲模拟、对比度）、垃圾邮件评分。</li>
+<li><b>Spam Testing（垃圾邮件测试）：</b>把邮件过一遍 25 个以上的垃圾邮件过滤器，看它进收件箱还是垃圾箱，以及可能触发的规则。</li>
+<li><b>Email Guardian（发送后监控）：</b>已发送的邮件 24 小时监控，链接失效、渲染异常实时告警——比如落地页下线了，你比用户先知道。</li>
+<li><b>Email Analytics（数据分析）：</b>打开、阅读时长、删除、扫读 / 略读、地理位置。能回答“用户到底读了多久”，不只是“打开了没有”。</li>
+<li><b>Builder（搭建器）：</b>代码 + 可视化两种编辑器，模板库、ESP 同步。Chrome 扩展可以在 Mailchimp、Salesforce Marketing Cloud 这些 ESP 编辑器里直接调 Litmus 预览和测试。</li>
+<li><b>集成：</b>Salesforce Marketing Cloud、Mailchimp、Marketo、Eloqua、HubSpot、Klaviyo、Slack、Trello 等；另有 Previews 和 Analytics 的 REST API（按需评估开通）。</li>
+</ul>
+<h3>价格（2026 年 10 月公开价）</h3>
+<table>
+<tr><th>套餐</th><th>月付</th><th>年付</th><th>包含</th></tr>
+<tr><td data-label="套餐">Basic</td><td data-label="月付">$99 / 月</td><td data-label="年付">$79 / 月</td><td data-label="包含">1,000 次预览 / 月，1 个正式用户 + 无限只读用户</td></tr>
+<tr><td data-label="套餐">Plus</td><td data-label="月付">$199 / 月</td><td data-label="年付">—</td><td data-label="包含">更多预览量与协作功能</td></tr>
+<tr><td data-label="套餐">Core</td><td data-label="月付">$500 / 月</td><td data-label="年付">$417 / 月</td><td data-label="包含">2,000 次预览 / 月，5 个正式用户，50 万次分析打开 / 月，含 Analytics 与 Personalize</td></tr>
+<tr><td data-label="套餐">Enterprise</td><td data-label="月付">定制</td><td data-label="年付">定制</td><td data-label="包含">无限用户、高级协作与安全能力</td></tr>
+</table>
+<p class="meta">没有免费版，只有 7 天试用。注意：Litmus 官网定价页现已并入 Validity Engage，不再公示价格，上表是 2026 年 10 月的公开价，投递前请以官网为准。</p>
+<h3>标准工作流</h3>
+<p>写好 HTML → Litmus Test 跑一遍自动检查（先修链接、图片、无障碍这些必错项）→ Previews 看 100+ 截图，重点看 Outlook 桌面版、Gmail、Apple Mail iOS 三处 → 修掉差异 → Spam Testing → 发送 → Guardian 监控 + Analytics 复盘，复盘结论沉淀回模板。</p>
+<div class="note"><b>面试加分答法：</b>“我用 Litmus 定位过 Outlook 渲染问题：先看截图确认是哪个客户端、差异在哪个模块，再查是不是用了 Outlook 不支持的属性，最后用 mso 条件注释或 VML 兜底，复测只测核心客户端组合，不浪费预览次数。”——这句话同时证明了你会用工具、懂兼容性、还懂成本意识。预览次数是按量计费的，乱测一通很贵。</div>
+
+<h2>八、Email on Acid 详解</h2>
+<p>Email on Acid 是另一家老牌发送前测试工具，隶属 Sinch 旗下。2026 年 4 月，Sinch 宣布由 Mailgun Inspect 接替它，6 月起老用户陆续迁移——现在新用户直接走 Mailgun Inspect，老用户也在迁移路上。面试时两个名字都要认得，说“Email on Acid 就是现在的 Mailgun Inspect”会显得你跟得上变化。</p>
+<h3>核心功能</h3>
+<ul>
+<li><b>Previews（渲染预览）：</b>同样是 100 多个客户端和设备，含暗色模式；2026 年新增 Gmail iOS 预览、Chrome 和 VS Code 扩展、内置 HTML 编辑器。</li>
+<li><b>Accessibility 测试：</b>按 WCAG 2.2 标准检查，覆盖 ADA 与欧洲无障碍法案，官方称发送前能揪出 45 个以上问题项——这是它比 Litmus 更偏“开发者向”的一面。</li>
+<li><b>HTML 代码分析：</b>检查不规范代码和客户端不支持的写法，相当于邮件版的 lint。</li>
+<li><b>链接与图片验证：</b>坏链、缺图自动扫出来，不用人工一个个点。</li>
+<li><b>Spam 内容检查：</b>按 B2B / B2C 两套规则检查可能触发垃圾过滤的内容。</li>
+<li><b>API：</b>REST API（api.mailgun.net，欧洲区 api.eu.mailgun.net），<b>所有套餐都含</b>，可以用 Mailgun API Key 接进 CI，提交代码自动跑预览和检查——这是它最大的差异化。</li>
+<li><b>协作：</b>明暗模式对比视图、评论批注，团队在截图上直接圈问题。</li>
+</ul>
+<h3>价格（2026 年 11 月官网价，现以 Mailgun Inspect 名义销售）</h3>
+<table>
+<tr><th>套餐</th><th>价格</th><th>预览量 / 月</th><th>包含</th></tr>
+<tr><td data-label="套餐">Basic</td><td data-label="价格">$99 / 月</td><td data-label="预览量 / 月">1,000 次</td><td data-label="包含">100+ 客户端预览、API、无限用户</td></tr>
+<tr><td data-label="套餐">Premium</td><td data-label="价格">$199 / 月</td><td data-label="预览量 / 月">2,000 次</td><td data-label="包含">Basic 全部 + 无障碍测试、HTML 代码分析、链接与图片验证、垃圾内容检查、内置编辑器</td></tr>
+<tr><td data-label="套餐">Contract</td><td data-label="价格">定制</td><td data-label="预览量 / 月">定制</td><td data-label="包含">Premium 全部 + 专属客户团队与 SLA</td></tr>
+</table>
+<p><b>计费的关键细节：</b>1 次预览 = 1 个客户端 / 设备的 1 张截图，一次测 50 个客户端就用掉 50 次预览；超出额度 $0.15 / 次；链接、无障碍、垃圾检查不占预览额度。所有套餐无限用户——小团队多人共用一个账号不额外花钱。1 个月免费试用，没有永久免费版。</p>
+<div class="warn"><b>迁移注意：</b>2026 年 6 月起老用户迁往 Mailgun Inspect，历史预览与测试记录不迁移。面试时如果对方还在用老版 Email on Acid，可以提一句“重要截图先导出备份再迁”，这是个很实际的提醒。</div>
+
+<h2>九、两大工具对比 + 其他工具选型</h2>
+<table>
+<tr><th>维度</th><th>Litmus</th><th>Email on Acid（Mailgun Inspect）</th></tr>
+<tr><td data-label="维度">定位</td><td data-label="Litmus">全流程平台：搭建、测试、监控、分析</td><td data-label="Email on Acid（Mailgun Inspect）">专注发送前测试与 QA</td></tr>
+<tr><td data-label="维度">预览覆盖</td><td data-label="Litmus">100+ 客户端和设备</td><td data-label="Email on Acid（Mailgun Inspect）">100+ 客户端和设备</td></tr>
+<tr><td data-label="维度">起步价</td><td data-label="Litmus">$99 / 月</td><td data-label="Email on Acid（Mailgun Inspect）">$99 / 月</td></tr>
+<tr><td data-label="维度">用户数</td><td data-label="Litmus">Basic 只有 1 个正式用户</td><td data-label="Email on Acid（Mailgun Inspect）">全部套餐无限用户</td></tr>
+<tr><td data-label="维度">API</td><td data-label="Litmus">按需评估开通</td><td data-label="Email on Acid（Mailgun Inspect）">全部套餐都含，可接 CI</td></tr>
+<tr><td data-label="维度">垃圾测试</td><td data-label="Litmus">25+ 垃圾邮件过滤器</td><td data-label="Email on Acid（Mailgun Inspect）">内容检查，分 B2B / B2C</td></tr>
+<tr><td data-label="维度">发送后监控</td><td data-label="Litmus">Email Guardian，24 小时监控</td><td data-label="Email on Acid（Mailgun Inspect）">没有，专注发送前</td></tr>
+<tr><td data-label="维度">数据分析</td><td data-label="Litmus">Core 套餐起含 Analytics</td><td data-label="Email on Acid（Mailgun Inspect）">没有</td></tr>
+<tr><td data-label="维度">免费试用</td><td data-label="Litmus">7 天</td><td data-label="Email on Acid（Mailgun Inspect）">1 个月</td></tr>
+<tr><td data-label="维度">适合谁</td><td data-label="Litmus">营销团队，要全流程 + 复盘分析</td><td data-label="Email on Acid（Mailgun Inspect）">开发者 / QA 团队、重自动化、多人共用</td></tr>
+</table>
+<p><b>选型建议：</b>团队要全流程、要发送后监控和分析复盘，选 Litmus；个人或小团队、重 API 自动化、要无限用户，选 Email on Acid。面试被问“怎么选”，答“看团队规模、要不要发送后监控、要不要接 CI”就够了，别只背价格。</p>
+<p><b>其他工具（按场景补位）：</b></p>
+<ul>
+<li><b>Mailtrap：</b>开发期的收件箱沙箱，测试邮件只进沙箱不真发，适合开发联调；有免费额度，付费约 $17 / 月起。</li>
+<li><b>Parcel：</b>在线邮件代码编辑器，边写边实时预览，可接入 Litmus 预览；适合手写 HTML 的日常开发。</li>
+<li><b>Testi@：</b>轻量预览工具，快速看几个主流客户端的渲染，适合随手验证。</li>
+<li><b>GlockApps / Unspam：</b>侧重送达率与进箱测试：SPF / DKIM / DMARC、黑名单、垃圾评分——测试工具管“长得对不对”，它们管“进不进得去”，是互补关系。</li>
+</ul>
+
+<h2>十、发送前检查清单与质量管理</h2>
+<p>JD 第四条“保障邮件发送前的质量与稳定性”，落实下来就是一张检查清单。面试官让你“讲一遍你发送前的流程”，照着这张清单讲：</p>
+<ol>
+<li><b>HTML 验证：</b>无未闭合标签、样式全部内联、图片都有 alt 文本和固定宽高。</li>
+<li><b>链接验证：</b>全部链接可点、无占位链接（<code>#</code>、example.com）、UTM 参数齐全、退订链接有效。</li>
+<li><b>图片：</b>全部加载、Retina 清晰、总大小控制、背景色兜底（图挂了版式不塌）。</li>
+<li><b>预览：</b>Litmus / Email on Acid 跑核心客户端组合——Outlook 桌面版、Gmail 网页 / App、Apple Mail iOS / macOS，再加暗色模式。</li>
+<li><b>垃圾检查：</b>Spam Testing 或内容检查通过；标题无触发词；发件域名 SPF / DKIM / DMARC 配好。</li>
+<li><b>响应式：</b>手机单列、无横向滚动、按钮可点区域不小于 44px 高。</li>
+<li><b>文字校对：</b>错别字、价格、日期、优惠条件与运营稿一致；纯文本版同步更新。</li>
+<li><b>测试发送：</b>先发给自己和测试组，真机点一遍再正式发。</li>
+</ol>
+<p><b>质量管理：</b>模板进 Git 做版本化；改一个模块只回归相关客户端，不用全量重测；发送前双人复核（开发 + 运营各看一遍），出问题先回滚模板版本再查原因。</p>
+
+<h2>十一、AI 提效：Claude Code / Codex 怎么用</h2>
+<p>JD 第五条和第四条要求都点名了 AI 工具（Claude Code、Codex）。能提效的地方有四处：</p>
+<ul>
+<li><b>生成初稿：</b>把设计稿描述或截图给 AI，先出一版 table 布局的 HTML，再人工修兼容性。初稿能省一半打字时间。</li>
+<li><b>格式转换：</b>已有网页版落地页，让 AI 转成邮件版 table 布局；已有 MJML 模板，让 AI 批量改变量位。</li>
+<li><b>批量处理：</b>批量内联 CSS、批量加 alt 文本、批量替换 UTM 参数、批量检查未闭合标签——这种重复活最适合交给 AI 写脚本做。</li>
+<li><b>解释报错：</b>把 Litmus / Email on Acid 报的问题贴给 AI，让它解释原因并给出修复写法，再自己验证。</li>
+</ul>
+<div class="warn"><b>AI 提效的边界，面试时这样答显得清醒：</b>AI 能写初稿、修样式，但它不知道各客户端的坑——它会写 flex、会写外部样式、会忘 VML。AI 生成的邮件代码必须过 Litmus / Email on Acid 验证，兼容性判断和最终验收还得靠真机预览。把 AI 当成“打字快的初级开发”，而不是“能独立交付的邮件工程师”。</div>
+<p><b>流程提效的终点：</b>组件库 + MJML + AI 初稿 + Litmus 自动检查，串成一条标准化流水线；再进一步，用 Email on Acid 的 API 把检查接进 CI，提交代码自动跑预览和链接检查，检查不过不让发。</p>
+
+<h2>十二、面试高频问答（10 道）</h2>
+<details><summary>Q1：邮件 HTML 和网页 HTML 最大的区别是什么？</summary><p>三点：布局用 table 嵌套而不是 div + flex / grid；样式全部内联，head 里的样式很多客户端直接丢掉；没有 JS。根源是客户端碎片化——Outlook 桌面版用 Word 渲染引擎，Gmail、Apple Mail 各有各的规则，写邮件首先是写“能在最差的客户端里活下来”的代码，再给现代客户端加渐进增强。</p></details>
+<details><summary>Q2：Outlook 桌面版邮件背景图不显示，怎么解决？</summary><p>Outlook 桌面版不支持 CSS 背景图，要用 VML：<code>&lt;v:rect&gt;</code> + <code>&lt;v:fill&gt;</code> 包一层背景图，再用 mso 条件注释只让 Outlook 走这段代码，其他客户端走正常写法。按钮同理，用 <code>&lt;v:roundrect&gt;</code>（第四节有完整例子）。如果背景图不是必须的，更省事的做法是改用纯色背景兜底。</p></details>
+<details><summary>Q3：Gmail 把超过 102KB 的邮件截断了，怎么处理？</summary><p>Gmail 会截断超过约 102KB 的 HTML，只显示“查看完整邮件”。处理办法：删注释和多余空白、精简内联 CSS（能合并的合并）、图片全部外链别 base64 内嵌、少用重复代码（抽成模块复用）、内容太长就拆成两封或把次要内容放落地页。验收时看 Litmus / Email on Acid 报的 HTML 大小，别等用户反馈才发现。</p></details>
+<details><summary>Q4：按钮在 Outlook 上圆角失效了怎么办？</summary><p>Outlook 桌面版不支持 border-radius。两个选择：一是用 VML 的 roundrect 写一个 Outlook 专属按钮（第四节的例子），圆角保住了；二是接受方形兜底——很多团队直接让 Outlook 显示方角按钮，功能不受影响。面试时答出“VML 兜底”和“接受降级”两种方案，再补一句“看品牌要求决定要不要保圆角”，显得有取舍意识。</p></details>
+<details><summary>Q5：暗色模式下 logo 看不清，怎么处理？</summary><p>透明底 PNG 的 logo 在深色底上会糊。做法：给 logo 加浅色描边；或者准备深色版 logo，用 <code>@media (prefers-color-scheme: dark)</code> 切换；head 里加 color-scheme 的 meta 声明支持暗色。还要注意有些客户端会强行反转颜色，验收时一定要在 Litmus / Email on Acid 里单独看暗色模式截图。</p></details>
+<details><summary>Q6：Litmus 和 Email on Acid 怎么选？</summary><p>看三点：团队规模——Email on Acid 全部套餐无限用户，小团队共用更划算，Litmus Basic 只有 1 个正式用户；要不要发送后监控和分析——要 Guardian 和 Analytics 选 Litmus；要不要接 CI 自动化——Email on Acid 的 API 全套餐都含，Litmus 的 API 要按需评估。起步价都是 $99 / 月，价格不是决定因素，场景才是。</p></details>
+<details><summary>Q7：用 Litmus 发现 Outlook 和 Gmail 显示不一致，你的排查流程是什么？</summary><p>先看截图确认是哪个客户端、差异在哪个模块；再查是不是用了该客户端不支持的属性（flex、背景图、圆角）；然后用 mso 条件注释或 VML 做兜底；修完复测只测核心客户端组合（Outlook 桌面版 + Gmail + Apple Mail iOS），不浪费预览次数。最后把这个坑记进组件库的注意事项，下次不再犯。</p></details>
+<details><summary>Q8：怎么做一封邮件的响应式？</summary><p>三段论：流式布局（百分比宽度）打底，混合布局（max-width + 固定宽度兜底）保 Outlook，再用 media query 给支持的客户端做渐进增强。核心布局绝不能依赖 media query，因为 Outlook 桌面版不支持。验收标准：手机单列、无横向滚动、按钮可点区域不小于 44px 高。</p></details>
+<details><summary>Q9：邮件图片加载不出来时，用户看到什么？怎么兜底？</summary><p>很多客户端默认不加载图片，用户先看到的是 alt 文本和背景色。兜底三件套：每张图写好 alt 文本、固定宽高（图挂了版式不塌）、背景色接近图片主色。最重要的一条：重要信息（价格、日期、券码）一定用真文字，别只放图里——图一挂，信息全丢。</p></details>
+<details><summary>Q10：AI 生成邮件 HTML 靠谱吗？你怎么用？</summary><p>初稿靠谱，交付不靠谱。我的用法：让 Claude Code / Codex 按设计稿生成初稿、做格式转换和批量处理（内联 CSS、加 alt、换 UTM），省打字时间；但 AI 不知道各客户端的坑，会写 flex、外部样式、忘 VML，所以生成完必须过 Litmus / Email on Acid 验证，兼容性判断和最终验收还得靠真机预览。AI 是提效工具，不是验收标准。</p></details>
+
+<h2>十三、练手项目（由小到大）</h2>
+<ol>
+<li><b>还原一封品牌 EDM：</b>找一封品牌营销邮件（截图），用 table + 内联 CSS 手写还原，跑 Litmus 或 Email on Acid 的免费试用过一遍核心客户端，修掉 Outlook 的问题。能讲清“哪里塌了、怎么修的”，面试就够用了。</li>
+<li><b>做一套可复用模板：</b>KV Banner + 产品卡片 + UGC + 优惠券 4 个模块，抽成组件库，换文案图片能拼出第二封邮件。再用 MJML 重写一遍，对比手写 table 省了多少时间。</li>
+<li><b>搭一条自动化检查线：</b>MJML 写模板 → 编译 → 调 Email on Acid API 跑预览 + 链接检查，输出检查报告；或者用 Litmus Test 做发送前门禁，检查不过不让发。能讲清这条线，JD 第五条“推动标准化、自动化”就有了实例。</li>
+</ol>
+<div class="note"><b>怎么证明你做过邮件开发：</b>别只说“会写 HTML 邮件”，讲一个你还原或交付过的实例：什么场景、哪个客户端塌了、用什么兜底的、Litmus / Email on Acid 怎么帮你定位的。面试官要的是这个。</div>
+<div class="nav"><a href="../learn/">← 回学习首页</a><a href="../laravel/">Laravel 专题 →</a></div>
+</body>
+</html>
