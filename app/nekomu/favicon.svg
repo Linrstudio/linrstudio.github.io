@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>こむぎ</title>
+  <path fill="#f7a24e" stroke="#683819" stroke-width="2" stroke-linejoin="round"
+    d="M2.5 14Q1.5 8 3 3Q4 1 11 7Q16 5.7 21 7Q28 1 29 3Q30.5 8 29.5 14C34 24 26 30 16 30S-2 24 2.5 14Z"/>
+  <path fill="#ffdab9" d="M5 6L9 9L5 12ZM27 6L23 9L27 12Z"/>
+  <path fill="#b5531f" d="M10 8L13 7.5L13 12Q11 12 10 8M14.3 7.3H17.7Q16 18 14.3 7.3M19 7.5L22 8Q21 12 19 12Z"/>
+  <path fill="#fff5dd" d="M4 22Q12 22 16 15Q20 22 28 22C25 31 7 31 4 22Z"/>
+  <g fill="#402119">
+    <circle cx="9" cy="17" r="2"/>
+    <circle cx="23" cy="17" r="2"/>
+    <path d="M14 20H18Q19 20 16 23Q13 20 14 20"/>
+    <path fill="none" stroke="#402119" stroke-width="1.6" stroke-linecap="round"
+      d="M12 23.5Q14 25.5 16 22.5Q18 25.5 20 23.5"/>
+  </g>
+</svg>
