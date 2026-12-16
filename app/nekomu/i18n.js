@@ -130,7 +130,7 @@ window.I18N_DATA={"zh":{" 接地":" 接地"," 秒":" 秒"," 空中":" 空中","1
   function buildSwitcher() {
     const style = document.createElement('style');
     style.textContent =
-      '.i18n-switch{position:fixed;top:8px;right:8px;z-index:99999;display:flex;gap:2px;' +
+      '.i18n-switch{position:fixed;left:8px;top:82px;z-index:99999;display:flex;gap:2px;' +
       'padding:3px;border-radius:10px;background:rgba(255,255,255,.72);' +
       'backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.15);font:12px/1 system-ui,sans-serif}' +
       '.i18n-switch button{border:0;background:transparent;color:#6b4b34;padding:5px 9px;' +
