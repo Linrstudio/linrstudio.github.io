@@ -4,7 +4,7 @@
     "kicker": "ChatGPT 设计实操知识库",
     "lead": "把模糊的审美要求，变成清楚的任务、视觉约束和验收标准。覆盖海报、网页 UI、图标、小程序、H5、App、动效与图表。",
     "note": "这里整理的是可复用的设计工作方法，不是灵感词堆叠。规范和经验会分开标注；涉及平台版本或设备差异的建议，需要按目标环境复核。",
-    "updated": "2026-12-10",
+    "updated": "2026-12-17",
     "badges": [
       "8 个设计主题",
       "每节含可复制提示词",
@@ -99,6 +99,22 @@
         {
           "title": "用模板、草图和 Resize 做多尺寸海报重排",
           "body": "2026-12-10 整理（OpenAI 官方操作建议；页面显示 Updated: 8 days ago，按 12/10 粗略换算约 12/02，原文无绝对日期）。先用 poster 模板或移动端 Sketch 定出标题区、主体和留白，再补准确文案、用途、画幅与安全边距；用 Resize 分别建立各比例版本并重新排版，不把裁切当重排。局部修改每轮只改一个区域/变量，标明选区外需保持的标题、Logo、主体和背景并检查漂移。官方提醒修改可能超出选区；本次未运行图像生成，效果验收=PENDING。"
+        },
+        {
+          "title": "把海报生成拆成结构草稿→受限精修→真实容器导出验证",
+          "body": "先用低成本草稿只判断构图、主体位置、文字安全区和对比余量；淘汰坏构图后，把通过稿作为基准参考，用结构化 delta 指令明确 invariants 与 mutations，精修时一次最多改两个变量；最后导出并放回实际 CSS 容器或目标发布环境检查裁切、断点和明暗模式边界。 操作：分三阶段：阶段 1 用最小提示词和 1–2 张参考图，只验收三分区位置、文字留白、透视和文字区亮度余量；阶段 2 将通过稿设为 ref_1，使用 base_reference、invariants、mutations、constraints，补充 Geometry、Palette、Lighting、Material、Subject/Prop 等参考槽位，单轮最多改两个变量；阶段 3 通过构图和光线后再做最终渲染，并在真实 CSS/发布容器中检查 object-cover、响应式断点和深浅色边界。未运行结果标 PENDING。 可复制示例：请按三阶段处理这张海报：先用 1–2 张参考图检查主体在右侧三分之一、左侧标题安全区、透视和文字区对比度；不通过就不要精修。通过后以 ref_1 为基准，invariants=相机角度、主体位置、左侧 40% 深色留白，mutations=仅改变右侧暖光和哑光纸材质，constraints=不新增文字和 Logo。最后导出并放入目标网页容器检查 object-cover、窄屏断点和明暗边界。 来源日期：2026-12-08。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "照片上半部保真、下半部抽象成专属符号",
+          "body": "整理日：2026-12-12；来源日期：2026-12-07。作者在 X 展示用 ChatGPT/GPT Image 2.6 将照片变成 3:4 竖版海报：画布严格上下各 50%，上半部保留照片结构与主体关系，下半部从照片最具识别度的轮廓、结构或姿态中选 1–2 个特征，抽象成几何色块、结构线和负空间符号。 实操：上传照片并锁定 3:4；以水平中心线分成上下各 50%，无边框无间隙。上半部只做背景延展，保持主体比例、姿态、相对位置、视线、互动、纹理、自然光和原色；下半部只提取 1–2 个识别特征并转成几何色块、结构线和负空间，抽取 2–3 个原图代表色，加入暖白负空间和轻微 Risograph 质感。生成后检查分区比例、主体变形、符号可回指原图及第二焦点。未在本环境实测。 可复制提示：把上传照片变成 3:4 竖版海报。画布上下各 50%，无边框无间隙；上半部保持主体比例、姿态、纹理、光线和相对位置，仅自然延展背景；下半部只提取照片最具识别度的 1–2 个结构特征，转成几何色块、线条和负空间符号。抽取 2–3 个原图颜色，暖白底，留足负空间，轻微 Risograph 颗粒和套印偏移；只保留一个视觉焦点，不加大标题或商业渐变。 来源证据：原帖正文明确写出 standalone 3:4 vertical poster、水平精确中心线、上下 50% 且无边框；Top Section 保留 structure、proportions、pose、textures、lighting、palette 与主体关系；Bottom Section 从 silhouette/structural pattern/spatial relationship/pose 中选 1–2 个元素抽象为 geometric color blocks、structural lines、negative space，并使用原图 2–3 个代表色、纸张颗粒、Risograph stippling 和 registration shifts。原帖展示了对应视觉结果并标注 7 Dec 2026。"
+        },
+        {
+          "title": "用印刷传统作为可复制的海报提示词合同",
+          "body": "整理日：2026-12-12；来源日期：2026-12-07。社区文章给出 10 组海报提示词，增量不是泛泛的高级或电影感，而是先选可观察的印刷传统，再固定网格、颜色数量、字体、纸张/油墨缺陷、视角、负空间和禁止项。 实操：按画幅、网格/主体位置、准确文案、字体与层级、颜色数量及油墨特征、纸张材质、视角和禁止项的顺序写提示词；默认一个强主意和大量留白，生成后缩略图检查网格、主信息和焦点，每轮只改一个变量。ChatGPT 可生成构图合同，但最终文字、字体和印刷色彩需在设计工具中复核。 可复制提示：制作 1:1 Swiss 国际字体风格爵士海报：暖白纸底，严格模块网格；右上偏心裁切一个大红圆；左下用粗黑无衬线两行排“夜间信号”，下方按同一左边界放短信息；只用信号红、黑、暖白；无渐变、阴影、3D；正面平视，保留大面积留白和轻微纸张/油墨密度变化。除指定文案外不要生成其他文字。 来源证据：原文页眉标注 Posted on December 7, 2026；正文说明每个提示词限定 print method 或 design style、颜色数量和 exact words，并展示 Swiss 网格、双色 Risograph、单物体极简电影海报、剪纸拼贴和纯文字海报的提示词及图片。"
+        },
+        {
+          "title": "把静态海报拆成可控图层，再用确定性画布做轻量2.5D动效",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。对已有平面海报先做背景修补与元素分层，再以低幅度、确定性位移制作2.5D动效；它把海报交付从单张静态图扩展为可继续编辑的透明图层包。 方法：先选边界清楚、形状明确的平面海报；拆为3—6层，至少包含重建背景、主体、图形装饰、文字。检查inpaint背景是否有涂抹；再选择一种轻动效，令背景位移小于主体，文字层保持独立并做确定性移动；最后导出透明PNG图层包供后续编辑。 可复制提示/验收：可复制工作指令：\"将这张海报拆成3—6个透明图层：1重建背景（补全被主体遮挡处），2前景主体，3图形装饰，4全部排版文字；保持文字像素不变。先检查背景修补是否有涂抹，再生成轻微Parallax zoom：背景移动幅度小于主体，文字只做极小位移，禁止变形、重绘或改字。导出各层透明PNG。\"验收清单：背景无明显涂抹；文字未变形且拼写不变；运动幅度克制；透明图层可在其他编辑器继续使用。 适用边界与实测状态：中：原文可直接打开且日期由DEV搜索结果给出为2026-12-12，步骤与参数明确；未在本次任务中实际运行分层或动效，且作者同时推广自有工具，因此仅把通用流程列为发现，不把工具效果视为已验证。"
         }
       ],
       "prompt": "请为【用途 / 场景：[填写]】制作一张【海报类型：[填写]】。输出规格：画布比例 [填写]、方向 [填写]、观看距离 / 缩略图场景 [填写]、四边安全边距 [填写]。若需多种比例，请分别重排构图，不要直接裁切同一画面。先生成留有清晰文字安全区的底图，文字作为独立图层处理。\n核心信息：一级主标题“[逐字准确填写]”，位置 [填写]；二级信息“[逐字准确填写]”，位置 [填写]；三级信息“[逐字准确填写]”，位置 [填写]。除此之外，不要生成其他文字、字母、数字、Logo 或水印。\n可见风格约束：主体 [填写]；媒介 / 材质 [填写]；主色 / 辅助色 / 强调色 [填写]；光线 [填写]；主体位置和尺寸 [填写]；视线顺序 [填写]；文字区保持低细节且无高对比主体；禁止 [填写]。请先给出 3 个只在构图上不同的方案。选定后每轮只改一个变量，并列出本轮变化与保持不变的内容。使用局部编辑时圈出目标区域，写清唯一改动并检查选择范围是否越界。\n【多尺寸回归基线】\n保存基线：提示词、参考图、比例、质量、输出格式。先生成【主版比例】，再分别重排生成【1:1 / 9:16 等尺寸】，不简单裁切。每个尺寸逐项核对中文文字、无额外文字、主体/品牌一致和安全边距。一次只改一个变量；若仅某尺寸失败，从最后通过版本只修该项并保留前后版本。\n【像素级不变与合成回退】\n先确认哪些区域允许变化、哪些需像素级保持。只编辑我标注的区域，逐轮只改一个变量并列出是否有未标注漂移；若 Logo/标题/几何必须完全不变，请停止重绘并给出可合成的局部结果建议，我会在外部编辑器把批准部分合成回基准图。分别说明 ChatGPT 界面实际支持的导出与 API 能力，不要互相推断。\n【唯一视觉核心与向心构图】\n请做一张【用途】海报，唯一视觉核心是【主体/核心标题】；所有元素必须向它形成向心牵引：人物的视线、头部、身体姿态和手势朝向核心；若有建筑或空间，透视线、墙面方向和光线也指向核心；若为拼贴，纸张、图片和文字条形成回到核心的视觉回路；中文主标题的字号、字重、字距和信息密度向核心集中，边缘逐渐减弱。只允许一个第一视觉中心，不要让辅助元素形成第二中心；保留明确负空间；中文主标题“【逐字文案】”必须准确，不增加额外文字。输出【比例】版本。\n\n【PDF海报交付双闸门】\n请检查这张海报的 PDF 交付，不改变画面、构图、字号或文案。先列出：缺失替代文本、不可选文字、标题/正文结构、阅读顺序、应标为 artifact 的装饰元素，以及日期/URL/术语/拼写不一致；不要自动改稿。区分屏幕 PDF 和印刷 PDF 要求；输出逐项 PASS/FAIL/PENDING 和需人工确认的证据。若可用 InDesign Beta Check Document，说明如何运行并核对结果；导出后再用 Acrobat Tags/Reading Order/Read Out Loud 或屏幕阅读器走读。AI 生成的描述必须人工确认，未运行的工具不得声称已通过。\n\n【跨工具：ChatGPT 规划 / InDesign AI Assistant beta 执行】先不要改稿。请先列出固定项（逐字文案、Logo、品牌色、主图主体）、可变项、可能溢出的文字框、待确认项。目标为从当前主版独立重排 1:1 与 9:16 两版，不直接裁切；正文使用适应内容长度的 Flex Layout。确认后按顺序一次只改一个变量：网格/边距、文字框适配、图片/对象位置；每一步报告改动与未改对象并保留可撤销历史。ChatGPT 仅输出计划与验收项；如果由 InDesign 22.0 AI Assistant beta 执行，标明 beta/语言/额度限制。未实际运行的溢出、越界和印前检查标 PENDING。\n\n【GPT-Image-2.6 API：complexity 与 quality 分轴实验】\n把【海报任务】做成两阶段实验，不要声称已经通过。阶段 A 构图探索：固定提示词、参考图、画幅、quality、输出格式，只比较 complexity=low/medium/high；列出每个方案的视觉核心、标题安全区、主体关系、阅读顺序、边距和潜在溢出。阶段 B 锁定【方案编号】，只做【唯一改动】，先测 complexity=low，检查布局与未标注区域漂移。若布局正确但小字不清，下一轮固定 complexity，只比较 quality；不要同时调提示词、尺寸、complexity 和 quality。记录 text/layout/identity/details、响应时间、失败/重试及证据。ChatGPT 界面没有可见 complexity 控件时标“API 参数，界面不可直接验证”，不得虚构控件。\n\n【Flare→Sunburst 海报路由（仅 API / Foundry）】\n先根据【文案、品牌、受众、画幅】给出 3 个有区别的构图方案，逐个写出视觉核心、阅读顺序、标题安全区和不可变项。若调用 GPT-Image-2.6 API：固定 brief、参考图、尺寸、quality 与输出格式，用 Flare 快速探索，再由 Sunburst 精修选中的方案；每轮只改变一个变量，记录文字/版式/主体保持、耗时、失败重试和成本。ChatGPT UI 没有同名模型选择控件；所有未实测项标 PENDING。\n\n【Images in ChatGPT：模板/草图/Resize 海报路径】\n请先用 poster 模板（若不可用，按以下草图构图）制作【用途】海报：画布【比例】；一级标题逐字为“【文案】”；主体【主体】；标题区与主体间保留【安全边距】。先生成主版，再用 Resize 分别建立【1:1】和【9:16】版本，重新安排主体和文字，不直接裁切。每轮只改【一个变量/区域】；检查选区外标题、Logo、主体和背景是否漂移；逐字校对文字。未在目标入口实测的步骤标 PENDING。",
@@ -202,6 +218,26 @@
           "title": "GPT Image 2.6 Sunburst vs Flare on Four Design Briefs",
           "url": "https://omidsaffari.com/blog/gpt-image-2-6-sunburst-vs-flare",
           "supports": "独立开发者实测记录（2026-11-19）：4 个 brief、两模型逐项比较，固定 1536×1024/high，记录耗时、成本与视觉指标。适合作为对照实验模板，不是普适结论；本次未复跑。"
+        },
+        {
+          "title": "Multi-Model AI Image Workflows: Choosing Between Nano Banana 3, GPT Image 2.5 Flare, and Seedream 5.0 Pro",
+          "url": "https://dev.to/andytanlinks/multi-model-ai-image-workflows-choosing-between-nano-banana-3-gpt-image-25-flare-and-seedream-59lj",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-08。先用低成本草稿只判断构图、主体位置、文字安全区和对比余量；淘汰坏构图后，把通过稿作为基准参考，用结构化 delta 指令明确 invariants 与 mutations，精修时一次最多改两个变量；最后导出并放回实际 CSS 容器或目标发布环境检查裁切、断点和明暗模式边界。 证据：原文页面可直接打开并显示 Posted on Dec 8。正文分别提出低成本结构草稿、通过后再做 4K render、Stage 2 的 base_reference/invariants/mutations/constraints 结构、单轮最多改两个变量，以及将导出图放回实际 CSS 容器测试 object-cover、responsive breakpoints 和 dark/light borders；还列出五类参考槽位。 社区文章/帖子为经验参考，不是平台规范；未在目标项目运行。"
+        },
+        {
+          "title": "Photo transformed into Swiss-style poster with GPT Image 2.6",
+          "url": "https://x.com/Ziha_ai/status/2129816542179443076",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-07。作者在 X 展示用 ChatGPT/GPT Image 2.6 将照片变成 3:4 竖版海报：画布严格上下各 50%，上半部保留照片结构与主体关系，下半部从照片最具识别度的轮廓、结构或姿态中选 1–2 个特征，抽象成几何色块、结构线和负空间符号。 证据：原帖正文明确写出 standalone 3:4 vertical poster、水平精确中心线、上下 50% 且无边框；Top Section 保留 structure、proportions、pose、textures、lighting、palette 与主体关系；Bottom Section 从 silhouette/structural pattern/spatial relationship/pose 中选 1–2 个元素抽象为 geometric color blocks、structural lines、negative space，并使用原图 2–3 个代表色、纸张颗粒、Risograph stippling 和 registration shifts。原帖展示了对应视觉结果并标注 7 Dec 2026。 社区经验；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "10 ChatGPT Prompts to Create Good Poster Designs That Don’t Look Like AI Slop",
+          "url": "https://imaginewithrashid.com/chatgpt-poster-design-prompts/",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-07。社区文章给出 10 组海报提示词，增量不是泛泛的高级或电影感，而是先选可观察的印刷传统，再固定网格、颜色数量、字体、纸张/油墨缺陷、视角、负空间和禁止项。 证据：原文页眉标注 Posted on December 7, 2026；正文说明每个提示词限定 print method 或 design style、颜色数量和 exact words，并展示 Swiss 网格、双色 Risograph、单物体极简电影海报、剪纸拼贴和纯文字海报的提示词及图片。 社区经验；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "Splitting a flat poster into layers and moving them: a practical 2.5D workflow",
+          "url": "https://dev.to/ethan_brooks/splitting-a-flat-poster-into-layers-and-moving-them-a-practical-25d-workflow-la0",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。对已有平面海报先做背景修补与元素分层，再以低幅度、确定性位移制作2.5D动效；它把海报交付从单张静态图扩展为可继续编辑的透明图层包。 原文证据：DEV页面标注Posted on Dec 12（搜索结果明确为2026-12-12）。原文称一次合格分层应得到3—6层：重建背景、前景主体、图形装饰和排版；主体移动后会露出原来被遮挡区域，因此必须先做inpaint背景。列出的动效预设包括Parallax zoom、Pop-up reveal、Float and drift、Slide stagger、Logo assemble、Ken Burns depth。原文还明确指出，海报/Logo/UI卡片若交给视频模型，细小文字可能被扭曲；在画布上确定性移动图层可保持字形清晰。 来源类别：社区经验。适用边界/未实测状态：中：原文可直接打开且日期由DEV搜索结果给出为2026-12-12，步骤与参数明确；未在本次任务中实际运行分层或动效，且作者同时推广自有工具，因此仅把通用流程列为发现，不把工具效果视为已验证。"
         }
       ],
       "caveat": "AI 生成图适合探索画面方向，不保证印刷文字准确或达到印刷交付要求。最终检查真实尺寸、观看距离、印刷颜色和打样效果。\n\n跨工具流程：ChatGPT 可生成计划与约束，实际编辑由 InDesign 22.0 AI Assistant（Beta）执行；官方限定功能支持语言且有每日额度。Beta 计划或回答不等于已运行的印前或无障碍检查。\n11/21 更新：Flare/Sunburst 路由只适用于相应 API/Foundry 工作流；本次未调用模型，实测结果=PENDING。"
@@ -283,6 +319,58 @@
         {
           "title": "复合控件用 focusgroup 渐进增强并保留 roving-tabindex 回退",
           "body": "2026-12-10 整理（Chrome Developers 官方文章 12/08）。先定义 toolbar/tablist/radiogroup/listbox/menu 的角色、选中状态、Tab/方向键、焦点记忆与 wrap 规则；目标浏览器支持时评估原生 focusgroup 并做特性检测，不支持时回退显式 ARIA 与 JS roving-tabindex。分别在支持/不支持浏览器、键盘和读屏中验收；不把 Chrome 157 能力外推为跨浏览器标准。"
+        },
+        {
+          "title": "按具体 UI 问题检索 Modern Web Guidance 专项指南，再让 coding agent 执行 DO/DON’T",
+          "body": "先明确目标浏览器、Baseline、问题和证据，再从 Chrome Modern Web Guidance 索引选择专项指南，让 coding agent 逐条执行其 DO/DON’T，记录文件/行号、兼容边界并重跑项目和人工验证。 操作：在需求中写 target browser、Baseline、组件问题和验收证据；选择 color、typography、accessibility 等最贴近问题的专项 URL；逐条记录修改与兼容风险，运行项目测试并做键盘、读屏、窄屏和目标浏览器验证。不要把 Chrome 建议外推为跨浏览器保证。 可复制示例：请先读取 https://developer.chrome.com/docs/modern-web-guidance/guides 中与【问题】最相关的专项指南。目标浏览器/Baseline：【填写】；只输出该指南支持的 DO/DON’T、涉及文件/行号、兼容风险和验收命令；未经运行的测试标 PENDING。 来源日期：2026-12-07。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "把 Forced Colors 与非文本对比度纳入网页 UI 颜色 token 验收",
+          "body": "在文字对比度之外，为组件边界、焦点和状态检查至少 3:1 的非文本对比度；Forced Colors 下不依赖渐变、阴影或 border-image 表达边界，必要时使用系统色回退，并谨慎限制 forced-color-adjust:none。 操作：为颜色 token 和组件状态定义普通模式、必要时 prefers-contrast、forced-colors 回退；成功/错误/焦点不能只靠颜色；检查输入边界、焦点、选中态和文本背景配对。 可复制示例：请为【组件】生成颜色验收矩阵：普通文字对比度≥4.5:1（大字≥3:1），非文本边界/焦点/状态≥3:1；成功和错误同时用文字或图标表达。补写 @media (forced-colors: active) 的 system-color 回退，禁止只依赖 box-shadow、gradient 或 border-image；未实测标 PENDING。 来源日期：2026-12-07（专项页未单独注明日期；官方指南索引标注 Published: December 7, 2026）。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用渐进增强保留无 JavaScript 表单可用性，并在提交时集中呈现可跳转错误",
+          "body": "基础表单先在无 JavaScript 时可用并依赖服务端校验；JavaScript 仅在提交时增强，集中生成错误摘要，每条错误链接回对应输入，并将错误区域放在源顺序前部。 操作：先写语义 form、label/for/id 和服务端校验，再加非侵入式脚本；失败时 preventDefault，生成可激活链接的错误列表并保留字段级错误；用 role=alert、aria-relevant 支持动态更新，分别检查 JS 开启/关闭、键盘和读屏。 可复制示例：请为【表单】先输出无 JavaScript 版本：语义 form、label/for、服务端校验和静态限制说明；再增加渐进增强脚本。仅在 submit 时生成错误摘要，每条错误含可激活链接跳到对应输入；失败时阻止提交，成功时交给服务端。未运行的测试标 PENDING。 来源日期：2026-12-07。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "把可复用组件的标题层级与分区语义写入 UI 契约，并按浏览器能力渐进增强",
+          "body": "整理日：2026-12-12；来源日期：2026-12-08。Firefox 162 于 2026-12-08 发布，支持 sectionheader/sectionfooter 以及 headingoffset/headingreset；headingoffset 可让复用组件内部标题按所在 section 计算层级，headingreset 可阻止祖先偏移，:heading/:heading() 按计算层级匹配。 实操：在 ui-spec 列出页面 landmark、section 边界、组件标题和预期计算层级；使用 headingoffset/headingreset 时注明目标浏览器能力，并准备特性检测或原生 h1-h6/ARIA 回退。分别检查 accessibility tree、:heading() 匹配、键盘/读屏标题导航和嵌套层级；未运行的浏览器和辅助技术标 PENDING。 可复制提示：请为【页面/卡片组件】输出标题语义契约：页面 landmark、section 边界、每个组件的预期 h1-h6 计算层级、headingoffset/headingreset 使用条件和不支持浏览器的原生标题回退；分别在 Firefox 162 与【目标浏览器】检查标题导航、:heading(2,3) 匹配和读屏树，未实测标 PENDING。 来源证据：MDN 原文写明 Firefox 162 released on December 8, 2026；Accessibility 段说明 sectionheader/sectionfooter；HTML 段说明 headingoffset 增加内部标题计算层级、headingreset 停止祖先偏移；CSS 段说明 :heading/:heading() 使用计算层级。页面末标注 last modified Dec 10, 2026。 未执行的模型、工具或设备验证均按 PENDING 处理。"
+        },
+        {
+          "title": "把图片替代文本当作真实内容与上下文验收，而不是只填一个通用描述",
+          "body": "整理日：2026-12-12；来源日期：2026-12-07。MDN img 参考页于 2026-12-07 更新：内容图需提供能替代图像信息的 alt，装饰图用 alt=\"\"；验收时将 alt 与前置正文合读，动作型图片按触发动作命名，不用 title 代替 alt，也避免重复播报。 实操：为每个 img 建立内容、装饰、动作触发或 SVG 图像的 image-role 表；根据相邻正文决定 alt 是否重复；动作型图片按结果动作命名；缺少事实时标 [PENDING]，不猜含义。实现后检查图片加载失败、键盘和读屏朗读顺序，记录目标浏览器/读屏组合，未运行标 PENDING。 可复制提示：请为页面中的每个 img 输出 image-role/alt 矩阵：内容图写能替代图像信息的 alt，装饰图用 alt=\"\"，链接或按钮内图片写触发动作而不是形状；把 alt 与前置正文合读，删除重复信息；禁止用 title 代替 alt。逐项给出 DOM 和读屏验收，未实测标 PENDING。 来源证据：MDN 页面末标注 Document last modified 2026-12-07；Accessibility 段要求有用图片提供 useful alt、装饰/跟踪像素使用 alt=\"\"，将 alt 与 preceding textual content 一起阅读，动作型图片描述 triggered action，并说明 title 不是 alt 替代品，重复 alt/title 可能造成读屏重复。 未执行的模型、工具或设备验证均按 PENDING 处理。"
+        },
+        {
+          "title": "用“四文件抗漂移”把视觉约束变成可执行门禁",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。不要把审美只写成“clean/modern/editorial”形容词，而是把主题拆成短规则、语义CSS变量、一个可运行的参考页面和编辑后静态门禁。这样每次新增页面都能复用真实的边框、按钮内距和层级，而不是重新猜风格。 方法：先建立主题文件夹；DESIGN.md控制在80行内，写颜色角色与“禁止项+替代项”；tokens.css只暴露语义变量；reference-scaffolds/landing-page.html提供真实DOM/CSS节奏；在代理规则中写明生成新视图前必须读取脚手架；最后每次编辑后运行零依赖linter，失败就回退修复，不接受仅凭截图看起来相似。 可复制提示/验收：可直接复制给ChatGPT/Codex：\n“读取 ./theme/DESIGN.md、./theme/tokens.css 和 ./theme/reference-scaffolds/landing-page.html 后再改页面。只使用语义token，不新增原始hex；保持脚手架的按钮高度、边框重量、圆角和标题/正文层级；禁止紫到青渐变、Inter-only、霓虹阴影、emoji图标和套话；完成后运行 node examples/slop-check-lite.mjs ./src，若退出码为1，先修复再交付。”\n验收：①新页面是否引用token而非硬编码颜色；②是否先读参考脚手架；③linter退出码为0；④同一主题下按钮/边框/字体层级未漂移。 适用边界与实测状态：高：原文已实际打开，DEV页面给出绝对日历日期、完整目录、代码片段和运行命令；但作者未提供独立基准测试，所谓“near zero”效果未实测。适用于ChatGPT/Codex/Claude Code/Cursor/Lovable等能读取仓库文件的编码代理；不适用于只返回图片、不能访问本地文件或不能执行命令的纯聊天/UI生成场景。"
+        },
+        {
+          "title": "用“艺术指导式提示”避免网页落入AI模板节奏",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。把网页提示词从“做一个现代网站”改成可审查的艺术指导单：先锁定访客唯一动作和真实内容，再锁定构图、区块顺序、密度、禁止项，分区迭代而不是一次生成整站。其核心是用具体内容和反向约束打破“居中Hero+三卡片+渐变”的默认节奏。 方法：先用一页 brief 写目标访客、唯一CTA、差异化证据、语气和所需页面；把真实文案/价格/地点/照片放入上下文；定义字体、颜色、间距、圆角、网格、图片比例；提示词中同时写布局约束和禁止项；每次只生成或修改一个区块；最后按移动端、浏览器、键盘、表单状态、语义标题和性能清单复核。 可复制提示/验收：可直接复制：\n“为[业务/地点]生成首页。唯一主行动是[预约/购买/报价]。使用我提供的真实文案和图片，不编造评价或数据。视觉规则：标题字体[ X ]、正文[ Y ]、背景[色]、主色[色]、强调色[色]、8px间距、圆角[值]、不使用渐变/玻璃拟态/emoji/图标库。构图：左对齐标题，右侧真实图片；区块严格按[顺序]；先只实现首屏，不改动未要求的区块。完成后检查320px宽度、键盘focus、表单loading/error/success、无横向溢出、H1-H3层级和真实alt文本。”\n验收：①只有一个主要CTA；②布局/区块顺序与提示一致；③无占位文案和默认渐变；④真实内容在窄屏可读；⑤表单和按钮有明确状态。 适用边界与实测状态：中高：原文已实际打开，DEV页面给出绝对日历日期、完整强/弱提示对照、具体设计参数和发布前清单；作者同时提供网站服务链接，但正文方法本身不要求付费工具。适用于ChatGPT、网页代码代理和人工设计协作；不等同于自动化视觉回归，文章建议的“真实手机/两浏览器/Lighthouse”在本次未执行。"
+        },
+        {
+          "title": "把‘必须一起看到的内容’和下一状态写进 ChatGPT/Codex 网页简报，再用断点两侧与放大文本复查",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-13。核心不是先锁死构图，而是先规定信息依赖和优先级：哪些内容必须同屏、手机上什么可以下移、控件打开后出现什么、如何关闭；然后让 ChatGPT/Codex 在视觉方向仍有空间的情况下实现，并在断点切换前后、真实长文案、键盘、放大文本和截图上反复检查。文章示例要求活动时间、地点、无障碍方向始终优先于海报图，在手机上把图移到方向信息之后。 方法：可复制流程：1）附上清晰草图/截图，并明确它规定的是精确布局还是信息顺序；多图注明名称和已知 viewport 宽度。2）圈出必须保持在一起的内容，删掉占位文案并提供真实文案；若只有桌面稿，直接写出手机阅读顺序。3）单独描述下一状态，包括打开/关闭、出现位置和关闭方式。4）给出‘必须一起看到’、设计 tokens、可移动内容和不能牺牲的真实文案。5）让 Codex 启动项目，分别截取手机/桌面开闭状态，找出布局切换宽度并检查两侧；用最长现实文案、320px CSS 宽度、200% 文本、键盘操作重跑，失败则修复并返回前后截图、命令、结果及未执行检查。 可复制提示/验收：可直接粘贴：‘Build one responsive page for Ink Yard. Keep time, place and directions together, ahead of the artwork on phones. “Show directions” reveals “Use the blue door in the courtyard. The step-free entrance is on Mill Lane.” Let me close it again. Use paper #fff6df, ink #182a22, a bold serif headline and an 8px spacing scale. Attach the sketch and state whether it fixes layout or only information order. Start the project and capture phone/desktop with directions open and closed; inspect both sides of the breakpoint; repeat with the longest venue name and 200% text. Use the keyboard to open/close directions, check focus and horizontal overflow, fix failures, and return captures and commands.’ 文章给出的具体 CSS 修复例是让事实行允许换行：`.facts { flex-wrap: wrap; row-gap: 0; }`。 适用边界与实测状态：高。正文已打开并核验日期与步骤；方法适用于 ChatGPT 的网页原型/Canvas，以及有项目上下文的 Codex，但文中具体浏览器结果来自作者的 GPT-6 构建，未由本次任务实测；物理手机、其他浏览器和屏幕阅读器仍需另测。"
+        },
+        {
+          "title": "用‘图片+问题+渐进式回答+版本追问’设计视觉反馈型 ChatGPT 对话，而不是只画静态聊天页",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-13。文章把多模态聊天 UI 的设计评审变成可执行的连续状态演练：先让问题紧挨图片且指向可定位区域，再模拟回答只流式出现开头时用户仍能看见什么，随后把追问放回原上下文，最后用 A/B 图片版本检验比较语义是否可追踪。它还要求把模型选择/每次消息成本放在发送动作旁，而不是事后提示。 方法：可复制流程：1）先画‘图片+问题’首屏，用具体、可指向局部的疑问替换‘看起来对吗’，并测试裁剪是否仍能看到被提及的两个区域。2）复制首屏，删除回答正文只保留开头几句，检查窄屏下图片和正在读的句子是否需要来回滚动；再补全回答并标出用户会回看的区域。3）在第一条回答下添加歧义追问，分别在空白屏和原回答下阅读，确认‘右侧/它/这个’有明确指代。4）加入第二张图并标记 A/B，测试‘handle changed?’和跨版本局部比较。5）把模型、消息费率或剩余额度紧邻发送按钮画出，并覆盖控件文字后，仅凭消息/状态判断当前图片、模型和成本。 可复制提示/验收：可直接用于 ChatGPT 视觉聊天原型提示：‘设计一个铅笔画反馈聊天。首屏让用户附图并提问：The mug is sitting level. Which end of the rim looks higher? 图片必须同时保留杯口两端；回答流式出现时，正在读的句子与图片保持可见。回答下方的追问“do you mean the right side of the page?”必须明确回指同一张图。支持上传修订图并标记 A/B，允许比较 handle 与 rim 的局部变化。把当前模型和本次发送成本放在发送按钮旁。分别绘制初始、回答进行中、追问、A/B 比较四个状态，并在窄屏检查滚动往返次数。’ 适用边界与实测状态：中高。正文已打开并核验日期与具体练习；这是社区设计练习，不是 ChatGPT 官方规范，文中引用的是 Free AI 示例，不能据此断言 ChatGPT 当前 UI 或计费规则；可安全迁移的是线框/提示词/状态评审方法，模型能力、成本显示和图片版本功能需按目标 ChatGPT 产品或自建 UI 验证，本文方法本次未实测。"
+        },
+        {
+          "title": "把网页 UI 交付改成‘反馈监测→小范围修复→自动测试→视频证据→人工审批’闭环",
+          "body": "整理日期：2026-12-15；来源日期：2026-12-14。OpenAI 在 2026-12-14 的 Dots 更新中给出一个可迁移到 ChatGPT 网页 UI 协作的持续交付模式：让代理持续接收用户反馈，识别重复请求和小型 bug，完成实现与测试，并把带视频的变更交给人审；这比一次性生成页面后看截图更适合持续迭代。 方法：为网页项目先提供产品标准、目标用户、设计 tokens、可接受变更范围和审批边界；把真实反馈输入设为只读观察源。让 ChatGPT/Dot 每轮只挑一个可复现的小 UI 问题，输出复现步骤与受影响状态，实施最小修复并运行项目测试/无障碍检查，生成前后屏幕录制或截图证据，最后暂停等待人工批准，不让代理直接合并高影响改动。将每条反馈关联到变更、测试结果和待审事项，形成可回溯的 UI 回归队列。该方法补充 baseline 已有的规格→实现→验证流程，新增点是持续反馈触发、证据化交付和审批闸门。 可复制提示/验收：请持续维护这个网页 UI 项目，但不要直接合并或发布。输入：用户反馈文件 ./feedback/ui.md、设计契约 ./ui-spec.json、tokens ./src/tokens.css。每轮只处理一个可复现的 UI 问题：先引用反馈原文，说明复现视口/状态/步骤和预期；再只改最小必要文件。运行项目测试、键盘/焦点、axe 或等价无障碍检查，并在 320/768/1280 CSS px 和一个断点间宽度复查。输出变更前后截图或短录屏、命令与 PASS/FAIL/PENDING 证据、未解决风险；没有人工批准前禁止合并、发消息或发布。 适用边界与实测状态：高：来源为 OpenAI 官方产品更新，原文明确显示“Update on December 14, 2026”，并以产品团队场景演示 watches customer feedback、scopes smaller improvements and bugfixes、builds and tests them、brings complete PRs with attached videos。不是独立作者的实测报告；本轮未运行 Dots、项目测试或录屏，严禁视为本轮实测。适用边界：需要 ChatGPT Dots 的可用账号/计划、连接的反馈来源与其 cloud computer；连接器、浏览器权限、项目测试命令和网页发布权限仍须按工作区配置确认。"
+        },
+        {
+          "title": "把网页 UI 改动做成提交绑定的可交互证据制品",
+          "body": "整理日期：2026-12-16；来源日期：2026-12-15。GitHub Pull Request Artifacts public preview 允许把绑定特定 commit 的 Markdown/HTML 制品放入 PR 的 Artifacts 标签。对 ChatGPT/Codex 网页 UI 协作的新增价值是把桌面与移动端 before/after、状态、性能和交互式审查报告集中为可追溯、可被代理读取的同一版本证据，而不是散落在聊天或评论中。 方法：让 ChatGPT/Codex 或 CI 在每个 UI PR 中生成自包含 artifact：记录 commit、视口和状态，至少包含桌面与移动端 before/after 截图，必要时附交互式 HTML、性能指标和已知风险。启用 GitHub Feature Preview 的 Pull Request Artifacts 后，在 PR 的 Artifacts 标签查看；可用 REST API PUT /repos/{owner}/{repo}/pulls/{pr_number}/artifacts/{name}、gh-pr-artifact 或 GitHub MCP Server v2.3.0+ 的 pull_request_artifacts 发布。验收时以 artifact 而非聊天评论为证据入口，逐项核对布局、状态和性能是否对应同一个 commit。 可复制提示/验收：请为本次网页 UI PR 生成一个与当前 commit 绑定的自包含 artifact。内容必须包括：1）320/768/1280 CSS px 的桌面与移动端 before/after 截图；2）default、loading、error、focus 状态；3）每张图的视口、浏览器、commit SHA 和复现步骤；4）性能指标变化与未执行项目；5）一个可交互 HTML 总结。不要只写“看起来更好”，逐项输出 PASS/FAIL/PENDING。将 artifact 发布到 PR 的 Artifacts 标签，未有人审阅前禁止合并。 适用边界与实测状态：官方 GitHub 产品更新/操作说明，页面明确为 2026-12-15 发布；本轮未实际启用 Feature Preview、CLI、REST API 或 MCP，也未生成 artifact，严禁称为本轮已验证。适用边界是 github.com 公共预览及对应权限；API、gh 扩展和 GitHub MCP Server 版本/组织策略需按实际仓库核对。"
+        },
+        {
+          "title": "用内联 JSON 数据让自定义元素在升级时直接首屏渲染",
+          "body": "整理日期：2026-12-17；来源日期：2026-12-16。对数据密集型网页 UI，自定义元素可把首屏数据放在元素直系子节点的非执行 JSON script 中；组件升级后读取、校验并绑定到属性，再走同一个 render 路径。这样避免“JavaScript 下载→元素升级→API 请求→spinner”的瀑布，空数组也能明确渲染 empty state。作者在限速手机测试中报告数据出现提前 16–45% 且减少 layout shift，但这是作者报告，不是本轮复现。 方法：把服务端或模板生成的数据写入 <script type=\"application/json\" data-prop=\"items\">；组件声明 jsonProperties 与 validator，connectedCallback 依次恢复升级前属性、读取仍为 undefined 的 JSON、仅在无数据时 fetch、最后 render。规定属性契约：undefined 表示未提供，任意非 undefined 值直接渲染，[] 表示真实空态而非缺失。ChatGPT 协作时先要求输出数据 schema、校验器、loading/empty/error 状态和 no-fetch 条件，再生成组件与长短/空数据验收用例。 可复制提示/验收：可复制提示：为 <recipe-list> 设计首屏数据契约。服务端把真实 items 写入直系子节点 <script type=\"application/json\" data-prop=\"items\">；组件只读取仍为 undefined 的属性，JSON 解析后校验每项 name:string、minutes:number，合法数据升级时直接渲染，[] 必须显示 empty 状态且不得发请求，undefined 才允许 fetch。请输出 connectedCallback 顺序、loading/empty/error UI、失效 JSON 的安全处理，并给出无缓存/慢网、空数组、非法字段和升级前赋值的测试断言；未运行标 PENDING。 适用边界与实测状态：社区作者报告了代码模式和限速手机对比结果；本轮只打开并核验原文，未重现 16–45% 性能数字。适用于原生 Web Components/可控制 HTML 模板的网页；不应自动外推到 React/SSR 框架，也不能把作者测试当作本轮实测。"
+        },
+        {
+          "title": "用 Chrome Web Store API v2 的分析、评价与回滚建立可量化 UI 迭代回路",
+          "body": "整理日期：2026-12-17；来源日期：2026-12-16。如果网页 UI 以 Chrome 扩展形式发布，可把真实商店行为纳入 ChatGPT/Coding Agent 的设计迭代：读取 impressions、installs、uninstalls、page views、users 等指标，汇总评分与用户评论，把每轮 UI 改动绑定版本；若关键指标或评论显示回归，使用 API v2 触发版本回滚。它把已有的“反馈→小修→测试→证据→人工审批”流程补充为可查询的产品信号与可恢复发布动作。 方法：为每个扩展 UI 版本建立实验记录：固定版本/commit、改动组件、目标指标和观察窗口；用 Chrome Web Store API v2 查询 impressions、installs、uninstalls、page views、users，抓取 rating summaries 与 reviews，按版本和状态标签归因；ChatGPT 只根据真实数据提出一个最小 UI 假设，coding agent 实施后运行现有测试并等待人工批准；发现显著回归时先保存证据，再用 v2 rollback 恢复上一个版本。不要把商店指标直接当作可用性证明，仍需键盘、焦点、响应式和状态测试。 可复制提示/验收：可复制提示/检查步骤：这是 Chrome 扩展 UI 版本迭代。请先读取 API v2 的 impressions、installs、uninstalls、page views、users、rating summary 和 reviews，按版本号与观察窗口输出基线；把每条评论映射到具体 UI 状态，提出一个可证伪的最小改动假设。改动后只比较同长度窗口，附 commit、版本、指标、评论证据、键盘/焦点/窄屏测试结果和 PASS/FAIL/PENDING；若 installs 或评分/评论出现未解释回归，暂停发布并准备 API v2 rollback 到上一稳定版本，未经人工批准禁止回滚或发布。 适用边界与实测状态：官方 Chrome Developers 产品更新/平台公告，不是独立作者实测，也不是通用网页设计规范；本轮未调用 API、未读取真实商店数据、未发布或回滚。适用边界是 Chrome Web Store 扩展发布工作流，不能外推为普通网站或 ChatGPT UI 的内置能力。"
         }
       ],
       "prompt": "你是网页产品设计师和前端设计系统顾问。请基于资料，为【产品 / 页面：[填写]】产出可交付的网页 UI 规格；不要编造未提供的业务事实，不确定处标成待确认。\n目标用户与任务：[填写]；真实内容样本（标题、正文、字段、长短文案、图片、空数据、错误文案）：[粘贴]；页面范围、入口和权限：[填写]；品牌与技术约束：[填写]。\n请依次输出：1）设计目标和验收标准；2）页面树与导航标签；3）使用真实内容的页面结构；4）视觉 tokens（语义色、字号 / 行高、间距、圆角、边框、阴影、容器、断点）；5）组件及变体；6）页面状态矩阵（加载、空、成功、焦点、禁用、错误、权限、离线按适用项覆盖）；7）按紧凑 / 中等 / 扩展可用窗口空间规划重排（不要只列设备名称），说明内容何时显示、隐藏、堆叠、分栏或改序；网页在 320 CSS px 检查普通正文是否横向溢出，确需二维浏览的表格 / 地图等只让局部容器滚动；检查最长中文文案与大字号是否截断；8）可执行 QA 清单。每条建议说明理由；把待确认项单独列出。另先建立 5–7 项 UI 验收 rubric（清晰度、任务完成、响应式、状态、无障碍、一致性、内容完整性），完成后逐项附实测证据；每轮只修最低的一项。\n【截图批注迭代】\n请再附一张最长文案 / 展开 / 错误状态截图；我已圈出修改区并标注必须保持不变的区域。沿用现有设计系统，只做最小调整；在 1440px、768px、390px 分别截默认态与最糟状态，列出差异和待验项。\n【机器可读 UI 规格契约】\n先输出 ui-spec.json，再实现：列页面信息层级、组件 anatomy / props / variants / states、token 引用、按内容变化的响应式规则、无障碍要求，以及逐项可观察验收。至少覆盖 320/768/1280px 和一个断点间宽度、长标题、焦点、加载/空/错误。最后只修失败项并重跑同一矩阵。把 W3C 社区组草案、WCAG 要求和项目建议分栏。\n【可访问组件状态矩阵】\n先列 default/near-limit/over-limit/submit-error/focus/screen-reader/no-JS 状态；每一行写触发条件、可见反馈、label/description/ARIA 关系、恢复动作与可观察断言。实现语义 HTML：实时计数用于反馈，提交超限时给具体错误且可修复；无 JavaScript 仍保留输入、提交与静态限制说明。最后分别用 TalkBack、VoiceOver、键盘和窄屏测试，并标记平台差异。\n\n【复杂组件：规格契约与确定性闸门】\n请按“规格—实现—验证”三阶段处理【组件】。阶段 1 只输出 brief.md、component-rules.md、architecture.md，列明 variants/states、键盘与焦点契约、真实长短文案、tokens、ARIA/语义和依赖版本；缺资料标 [PENDING]，规则冲突就暂停提问，不猜 token。经我确认后才进入阶段 2 写实现。阶段 3 为每个状态生成可运行 story/测试，覆盖键盘、焦点、错误恢复、读屏、320/768/1280 CSS px 与一个断点间宽度；给出 TypeScript、lint、format、axe/等价工具命令，并为每项标 PASS/FAIL/PENDING 及证据。故意制造 token 缺失时验证会暂停；同一错误重试一次仍失败就停止并报告复现步骤。此为社区实践，请按实际框架改写，不要声称工具已运行。\n\n【运行时 CSS 级联核验】\n打开 http://localhost:【端口】。在 320、768、1280 CSS px 和一个断点间宽度，检查【组件】的 default/focus/error/disabled/expanded 状态。使用 Chrome DevTools MCP 的 get_css_styles 读取 matched、inherited、inline、custom properties 与 overridden declarations；把实际 winning declaration、来源文件/行、token、media query/cascade layer/specificity 原因与 ui-spec.json 逐项对照。先只输出 PASS/FAIL/PENDING 和证据，不修改文件、不自动删除 !important。失败时给出最小修复建议；修复后仍须运行键盘、焦点、axe/等价工具和读屏复测。\n\n【现代网页代码库预检（由有 CLI 的 coding agent 执行）】先不要改代码。确认仓库和目标浏览器；运行 Modern Web Guidance install/update 与 `legacy-scan <path> --json` 后，逐条读取周边 HTML/CSS/JS/TS，按 keepWhen/dropWhen 核验，标出误匹配和需要保留的 fallback；输出文件/行号、指南 ID、Baseline 目标、兼容风险与回归测试计划。确认后再逐项 retrieve 指南、人工重构、重跑扫描和项目测试。不要用 --fix；不要声称 ChatGPT 已运行本地工具；不要把约 20% 高置信覆盖说成全量扫描。\n\n【ChatGPT MCP App：数据与渲染分层】\n为【聊天内工具】先列 data tools 的输入/输出 schema 与 structuredContent，再规划空、加载、错误、完成状态和 render tool。只有 render tool 绑定 _meta.ui.resourceUri；data tool 需能脱离 UI 使用，render tool 只呈现已确认数据，并在说明中写清前置工具。列出 UI→tools/call→server→UI 的验证步骤；本次未运行的 MCP server、Playground、键盘和焦点测试标 PENDING。\n\n【MCP App 资源契约发布闸门｜2026-11-22】\n逐个列出 UI 工具的 _meta.ui.resourceUri、对应 ui:// 资源及 resources/read 响应；核对资源真实存在、MIME 精确为 text/html;profile=mcp-app、内容是完整 HTML5 文档而非 body 片段。若兼容 OpenAI Apps SDK/旧 ChatGPT 格式，分别列出两类资源、MIME 和指针。计划用 MCP Inspector 或等价客户端核对 ui/initialize→initialized→tool-result 生命周期，并通过不渲染 Apps 的客户端检查文本 fallback。每项给 PASS/FAIL/PENDING、复现步骤和证据；没有真实 server 响应时必须标 PENDING。不要把 MCP Inspector、第三方 host 或 API 能力说成 ChatGPT 内置测试。\n\n【ChatGPT Space：数据驱动交互页面】\n在 ChatGPT Space 新建【页面名】，目标用户【用户】，决策任务【任务】。只使用已连接的【应用/文件】；先列字段、单位、时间范围、计算公式、缺失值、每字段来源/权限/最后更新时间，并把未知项标为 [PENDING]。确认后生成【柱状/折线/饼图/散点图】和文字摘要，同时保留可逐行核对的数据表；标出标题、单位、日期范围、分组、筛选和更新时间。若使用 connected apps/tools 自动更新，说明触发条件、更新字段、历史保留和失败提示；若界面没有可配置项就标 PENDING；不假设实时刷新或固定频率。分别列出空数据、来源过期、无权限、源变更、计算失败状态。分享前检查源文件原权限，以及复制到页面的内容对读者可见。未实际运行的连接、刷新、权限和手机测试均标 PENDING。\n\n【MCP App 宿主手势回归】为【组件/长列表】生成 inline、fullscreen、PiP（如适用）矩阵：容器高度、溢出策略、单指从卡片/空白/组件外滑动、误触发聊天滚动、鼠标滚轮、键盘和程序化滚动的可观察断言。优先让 inline 不依赖 nested scrolling；长内容给分页/分段/显示更多或 fullscreen 入口。分别列 Android 实体机与桌面复现步骤、证据、PASS/FAIL/PENDING；不要声称 touch-action 已解决宿主手势冲突。\n\n【Storybook 11：状态 stories 与真实测试】\n为【组件/页面】先读取仓库现有组件、tokens、props、variants 和 stories，只复用已有 API，未知项标 PENDING；列出 default/loading/empty/error/focus/disabled/成功状态并补齐 stories；给 coding agent 的 component test、键盘焦点与 accessibility 检查步骤，逐项返回 PASS/FAIL/PENDING 和证据；失败只修失败项并重跑；最后仅审查变更组件。不要声称 ChatGPT 已执行命令。\n\n【focusgroup：复合控件键盘契约】\n为【toolbar/tablist/listbox/menu】输出语义 HTML、role/state、Tab 与方向键行为、焦点记忆、wrap 和无 JS 行为；支持时使用 focusgroup 并特性检测，不支持时给出显式 ARIA+JS roving-tabindex fallback。验收支持/不支持浏览器、键盘、焦点可见性、读屏和窄屏；未实测标 PENDING。",
@@ -442,6 +530,46 @@
           "title": "Chrome Developers：CSS Wrapped 2026 — focusgroup 渐进增强",
           "url": "https://developer.chrome.com/blog/css-wrapped-2026?hl=en",
           "supports": "Chrome Developers 文章于 2026-12-08 发布；技术内容给出 focusgroup 对 toolbar/tablist/radiogroup/listbox/menu 的键盘模型、focusgroupstart、特性检测，以及不支持时用 JavaScript roving-tabindex 与显式 role 回退。Chrome DevRel 技术展示，不作为跨浏览器兼容保证。"
+        },
+        {
+          "title": "Modern Web Guidance guides",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07。先明确目标浏览器、Baseline、问题和证据，再从 Chrome Modern Web Guidance 索引选择专项指南，让 coding agent 逐条执行其 DO/DON’T，记录文件/行号、兼容边界并重跑项目和人工验证。 证据：页面可打开并明确标注 Published: December 7, 2026，且说明指南面向 AI coding agents；索引按 Visual Design、Accessibility、WebMCP 等类别列出专项页面。"
+        },
+        {
+          "title": "Modern Web Guidance：Color",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/color",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07（专项页未单独注明日期；官方指南索引标注 Published: December 7, 2026）。在文字对比度之外，为组件边界、焦点和状态检查至少 3:1 的非文本对比度；Forced Colors 下不依赖渐变、阴影或 border-image 表达边界，必要时使用系统色回退，并谨慎限制 forced-color-adjust:none。 证据：官方指南正文要求非文本元素至少 3:1，覆盖输入边界、焦点和选中状态；说明 Forced Colors 会覆盖或移除 box-shadow、text-shadow、渐变和部分背景图，并建议用 CanvasText、ButtonText、Highlight、GrayText 等系统色提供回退；forced-color-adjust:none 只能在颜色承载必要信息时使用。"
+        },
+        {
+          "title": "MDN：CSS and JavaScript accessibility best practices",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/CSS_and_JavaScript",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07。基础表单先在无 JavaScript 时可用并依赖服务端校验；JavaScript 仅在提交时增强，集中生成错误摘要，每条错误链接回对应输入，并将错误区域放在源顺序前部。 证据：页面可打开，检索记录标注 last modified on Dec 7, 2026。正文示例要求基础表单无 JS 时工作，提交时 validate，失败 preventDefault；错误摘要置于源顺序前部，每条错误链接回对应输入，并使用 label 的 for/id、role=alert、aria-relevant=all；同时强调服务端校验必需。"
+        },
+        {
+          "title": "Firefox 162 release notes for developers (Stable)",
+          "url": "https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-08。Firefox 162 于 2026-12-08 发布，支持 sectionheader/sectionfooter 以及 headingoffset/headingreset；headingoffset 可让复用组件内部标题按所在 section 计算层级，headingreset 可阻止祖先偏移，:heading/:heading() 按计算层级匹配。 证据：MDN 原文写明 Firefox 162 released on December 8, 2026；Accessibility 段说明 sectionheader/sectionfooter；HTML 段说明 headingoffset 增加内部标题计算层级、headingreset 停止祖先偏移；CSS 段说明 :heading/:heading() 使用计算层级。页面末标注 last modified Dec 10, 2026。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "MDN: <img> HTML image embed element",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-07。MDN img 参考页于 2026-12-07 更新：内容图需提供能替代图像信息的 alt，装饰图用 alt=\"\"；验收时将 alt 与前置正文合读，动作型图片按触发动作命名，不用 title 代替 alt，也避免重复播报。 证据：MDN 页面末标注 Document last modified 2026-12-07；Accessibility 段要求有用图片提供 useful alt、装饰/跟踪像素使用 alt=\"\"，将 alt 与 preceding textual content 一起阅读，动作型图片描述 triggered action，并说明 title 不是 alt 替代品，重复 alt/title 可能造成读屏重复。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "Introducing dots",
+          "url": "https://openai.com/index/introducing-dots/",
+          "supports": "整理日：2026-12-15；来源日期：2026-12-14。OpenAI 在 2026-12-14 的 Dots 更新中给出一个可迁移到 ChatGPT 网页 UI 协作的持续交付模式：让代理持续接收用户反馈，识别重复请求和小型 bug，完成实现与测试，并把带视频的变更交给人审；这比一次性生成页面后看截图更适合持续迭代。 原文证据：原文页面首段明确写有“Update on December 14, 2026”。网页 UI 相关的直接操作证据位于“Turn feedback into tested fixes”示例：‘Your dot watches customer feedback for recurring requests, scopes smaller improvements and bugfixes, builds and tests them, and brings you complete PRs to review with attached videos showing the changes.’ 页面还明确写出可通过 ChatGPT desktop/web/mobile 发送消息、跟进进度，并在‘Action review and approvals’段落说明需人工审批的动作仍由用户控制。 来源类别：官方资料。适用边界/未实测状态：高：来源为 OpenAI 官方产品更新，原文明确显示“Update on December 14, 2026”，并以产品团队场景演示 watches customer feedback、scopes smaller improvements and bugfixes、builds and tests them、brings complete PRs with attached videos。不是独立作者的实测报告；本轮未运行 Dots、项目测试或录屏，严禁视为本轮实测。适用边界：需要 ChatGPT Dots 的可用账号/计划、连接的反馈来源与其 cloud computer；连接器、浏览器权限、项目测试命令和网页发布权限仍须按工作区配置确认。"
+        },
+        {
+          "title": "Pull request artifacts are now in public preview",
+          "url": "https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/",
+          "supports": "整理日：2026-12-16；来源日期：2026-12-15。GitHub Pull Request Artifacts public preview 允许把绑定特定 commit 的 Markdown/HTML 制品放入 PR 的 Artifacts 标签。对 ChatGPT/Codex 网页 UI 协作的新增价值是把桌面与移动端 before/after、状态、性能和交互式审查报告集中为可追溯、可被代理读取的同一版本证据，而不是散落在聊天或评论中。 原文证据：原文页眉明确写着“Release December 15, 2026”。正文说明 Artifacts 是附在 pull request 上的 Markdown 或 HTML，HTML 可交互，并且每个 artifact 可绑定特定 commit；Get Started 列出启用 Feature Preview > Pull Request Artifacts、在 PR 选择 Artifacts，以及 REST API、gh-pr-artifact、GitHub MCP Server v2.3.0+ 的操作路径。 来源类别：官方资料。适用边界/未实测状态：官方 GitHub 产品更新/操作说明，页面明确为 2026-12-15 发布；本轮未实际启用 Feature Preview、CLI、REST API 或 MCP，也未生成 artifact，严禁称为本轮已验证。适用边界是 github.com 公共预览及对应权限；API、gh 扩展和 GitHub MCP Server 版本/组织策略需按实际仓库核对。"
+        },
+        {
+          "title": "API v2 expansion, dark mode, Editors' choice, and more",
+          "url": "https://developer.chrome.com/blog/cws-updates-dec-2026?hl=en",
+          "supports": "整理日：2026-12-17；来源日期：2026-12-16。如果网页 UI 以 Chrome 扩展形式发布，可把真实商店行为纳入 ChatGPT/Coding Agent 的设计迭代：读取 impressions、installs、uninstalls、page views、users 等指标，汇总评分与用户评论，把每轮 UI 改动绑定版本；若关键指标或评论显示回归，使用 API v2 触发版本回滚。它把已有的“反馈→小修→测试→证据→人工审批”流程补充为可查询的产品信号与可恢复发布动作。 原文证据：官方页面正文明确标注 Published: December 16, 2026；Chrome Web Store API updates 段明确列出 API v2 可程序化查询 item analytics metrics（impressions、installs、uninstalls、page views、users）、获取 rating summaries/user reviews、触发 version rollbacks，并说明新建 publisher 从当日起不能调用 API v1。以上是页面直接给出的操作能力；本文未声称本轮已调用或验证这些接口。 来源类别：官方资料。适用边界/未实测状态：官方 Chrome Developers 产品更新/平台公告，不是独立作者实测，也不是通用网页设计规范；本轮未调用 API、未读取真实商店数据、未发布或回滚。适用边界是 Chrome Web Store 扩展发布工作流，不能外推为普通网站或 ChatGPT UI 的内置能力。"
         }
       ],
       "community_sources": [
@@ -484,6 +612,31 @@
           "title": "OpenAI Developer Community：Android vertical touch scrolling still fails inside embedded MCP Apps",
           "url": "https://community.openai.com/t/android-vertical-touch-scrolling-still-fails-inside-embedded-mcp-apps/1426890",
           "supports": "社区原帖（2026-12-07 UTC；北京时间 12/08）：作者报告 Android ChatGPT 原生 App 内嵌 MCP App 的单指垂直滚动不可靠，桌面滚轮与程序化滚动可用，多种 CSS/事件尝试未解决。父容器拦截只是作者假设，非已证实原因；仅作为宿主回归案例。"
+        },
+        {
+          "title": "Why Prose-Only DESIGN.md Files Drift After 3 Prompts in Claude Code (and the 4-File Pattern That Stops It)",
+          "url": "https://dev.to/revvylab/why-prose-only-designmd-files-drift-after-3-prompts-in-claude-code-and-the-4-file-pattern-that-2i6i",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。不要把审美只写成“clean/modern/editorial”形容词，而是把主题拆成短规则、语义CSS变量、一个可运行的参考页面和编辑后静态门禁。这样每次新增页面都能复用真实的边框、按钮内距和层级，而不是重新猜风格。 原文证据：原文明确写明“Posted on Dec 12”。作者给出可复现目录：DESIGN.md、tokens.css、agent-rules/SKILL.md（另含Cursor的design-system.mdc与AGENTS.md）、reference-scaffolds/landing-page.html，并要求代理在生成新视图前先读取工作中的HTML脚手架。原文还给出约65行、零依赖的slop-check-lite.mjs：用正则拦截紫/青默认渐变、Inter-only字体栈和“revolutionize your workflow”等套话；执行命令为node examples/slop-check-lite.mjs ./src，违规退出1。 来源类别：社区经验。适用边界/未实测状态：高：原文已实际打开，DEV页面给出绝对日历日期、完整目录、代码片段和运行命令；但作者未提供独立基准测试，所谓“near zero”效果未实测。适用于ChatGPT/Codex/Claude Code/Cursor/Lovable等能读取仓库文件的编码代理；不适用于只返回图片、不能访问本地文件或不能执行命令的纯聊天/UI生成场景。"
+        },
+        {
+          "title": "How to Create a Website Using AI Without It Looking \"Vibe Coded\"",
+          "url": "https://dev.to/ranstellartech/how-to-create-a-website-using-ai-without-it-looking-vibe-coded-2ece",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。把网页提示词从“做一个现代网站”改成可审查的艺术指导单：先锁定访客唯一动作和真实内容，再锁定构图、区块顺序、密度、禁止项，分区迭代而不是一次生成整站。其核心是用具体内容和反向约束打破“居中Hero+三卡片+渐变”的默认节奏。 原文证据：原文明确写明“Posted on Dec 12”。作者要求先决定访客与唯一主行动、差异点、语气和页面清单，再写真实文案与收集真实图片/评论；接着先定义两套字体以内、单一主色+强调色+中性色、8px间距、统一圆角/阴影、网格和图片裁切规则。原文给出强提示例：Thane家庭烘焙主页，米白底、深棕字、陶土色、左对齐标题、右侧真实照片，区块顺序为介绍→三种带价格产品→四步下单→评论→WhatsApp按钮，且禁止渐变、图标库和占位文案；还要求一次只做一个区块。发布前清单包括真实内容、移动端/两浏览器测试、Lighthouse、表单与链接、键盘焦点、对比度和语义标题。 来源类别：社区经验。适用边界/未实测状态：中高：原文已实际打开，DEV页面给出绝对日历日期、完整强/弱提示对照、具体设计参数和发布前清单；作者同时提供网站服务链接，但正文方法本身不要求付费工具。适用于ChatGPT、网页代码代理和人工设计协作；不等同于自动化视觉回归，文章建议的“真实手机/两浏览器/Lighthouse”在本次未执行。"
+        },
+        {
+          "title": "How to Brief GPT-6.3 Astra for Frontend Design",
+          "url": "https://omidsaffari.com/blog/gpt-6-3-frontend-design",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-13。核心不是先锁死构图，而是先规定信息依赖和优先级：哪些内容必须同屏、手机上什么可以下移、控件打开后出现什么、如何关闭；然后让 ChatGPT/Codex 在视觉方向仍有空间的情况下实现，并在断点切换前后、真实长文案、键盘、放大文本和截图上反复检查。文章示例要求活动时间、地点、无障碍方向始终优先于海报图，在手机上把图移到方向信息之后。 原文证据：正文标题下明确写有‘Published December 13, 2026’；正文给出 Ink Yard 完整 brief、截图交接三步、Playwright 320/390/760/761/820/1024/1280 CSS px 测试、320px 下 200% 文本测试，以及可复制的 Codex 检查提示词。 来源类别：社区经验。适用边界/未实测状态：高。正文已打开并核验日期与步骤；方法适用于 ChatGPT 的网页原型/Canvas，以及有项目上下文的 Codex，但文中具体浏览器结果来自作者的 GPT-6 构建，未由本次任务实测；物理手机、其他浏览器和屏幕阅读器仍需另测。"
+        },
+        {
+          "title": "Designing a chat around a picture and the next question",
+          "url": "https://dev.to/ninaf/designing-a-chat-around-a-picture-and-the-next-question-5a9f",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-13。文章把多模态聊天 UI 的设计评审变成可执行的连续状态演练：先让问题紧挨图片且指向可定位区域，再模拟回答只流式出现开头时用户仍能看见什么，随后把追问放回原上下文，最后用 A/B 图片版本检验比较语义是否可追踪。它还要求把模型选择/每次消息成本放在发送动作旁，而不是事后提示。 原文证据：DEV 正文明确显示‘Posted on Dec 13’；文章给出纸面线框练习、具体示例问题‘The mug is sitting level. Which end of the rim looks higher?’、半完成回答的 mockup、后续追问、A/B 图版本比较，以及把费用放在发送动作旁的步骤。 来源类别：社区经验。适用边界/未实测状态：中高。正文已打开并核验日期与具体练习；这是社区设计练习，不是 ChatGPT 官方规范，文中引用的是 Free AI 示例，不能据此断言 ChatGPT 当前 UI 或计费规则；可安全迁移的是线框/提示词/状态评审方法，模型能力、成本显示和图片版本功能需按目标 ChatGPT 产品或自建 UI 验证，本文方法本次未实测。"
+        },
+        {
+          "title": "Making Your Data-Intensive Custom Elements Faster",
+          "url": "https://dev.to/stuffbreaker/making-your-data-intensive-custom-elements-faster-25if",
+          "supports": "整理日：2026-12-17；来源日期：2026-12-16。对数据密集型网页 UI，自定义元素可把首屏数据放在元素直系子节点的非执行 JSON script 中；组件升级后读取、校验并绑定到属性，再走同一个 render 路径。这样避免“JavaScript 下载→元素升级→API 请求→spinner”的瀑布，空数组也能明确渲染 empty state。作者在限速手机测试中报告数据出现提前 16–45% 且减少 layout shift，但这是作者报告，不是本轮复现。 原文证据：原文页面正文明确显示 Posted on Dec 16；正文给出方法 Put a component's initial data in an inline JSON block and bind it to a property，示例为 <recipe-list> 内的 <script type=\"application/json\" data-prop=\"items\">，并明确写出升级后无 request/no loading state、属性校验、undefined/非 undefined/[] 三种契约，以及 connectedCallback 的恢复属性→读 JSON→无数据才 fetch→render 顺序。原文还报告 throttled-phone tests 中数据提前 16–45% 和减少 layout shift。 来源类别：社区经验。适用边界/未实测状态：社区作者报告了代码模式和限速手机对比结果；本轮只打开并核验原文，未重现 16–45% 性能数字。适用于原生 Web Components/可控制 HTML 模板的网页；不应自动外推到 React/SSR 框架，也不能把作者测试当作本轮实测。"
         }
       ],
       "caveat": "断点、token 数值和状态覆盖需要按真实内容、组件库与目标浏览器验证。WAI-ARIA 是辅助技术语义的规范，不等于用 ARIA 替代原生 HTML 控件。\n\nModern Web Guidance 是网页代码库/编码代理的前置规范工具，不是 ChatGPT 原生浏览器或本地执行能力；扫描只覆盖高置信子集，CI 自动集成仍在开发。H5 可复用该流程并增加 iOS Safari/Android Chrome/目标 WebView 矩阵，不重复建条目。\n11/21 更新：工具/渲染分层只适用于 ChatGPT MCP Apps/嵌入式组件；本次未搭建 server 或执行调用，端到端=PENDING。\n2026-11-22 更新：MCP App 资源 MIME、完整 HTML、初始化握手、跨宿主渲染与文本 fallback 均未运行验证，PENDING；社区 869 个 registry server 的审计是单日样本，不代表所有 host 或服务。\n2026-12-09 新增：这是 OpenAI Developer Community 单帖实测；“宿主拦截手势”未证实。未在真实 Android ChatGPT App 与桌面复现的内容均 PENDING。"
@@ -549,6 +702,26 @@
         {
           "title": "字体图标迁移 inline SVG 时补全 DOM/CSS 与无障碍回归",
           "body": "2026-12-10 整理（WordPress Core 官方开发说明 12/08）。把字体 glyph/::before 改为 inline SVG 时，逐项检查 wrapper 的 currentColor 继承、失效的颜色/隐藏/替换选择器、装饰图标 aria-hidden、icon-only 控件名称，以及 active/focus、高对比度、skip link、主题和插件兼容；在 staging 和目标辅助技术中回归，未实测项标 PENDING。"
+        },
+        {
+          "title": "把“完成”状态画成可识别的语义变化，并在无标签状态下先做预期点击测试",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。不要只靠“多一条线”表达完成状态：在保持外框、网格和描边规则不变的情况下，改动内部语义形状，并用隐藏标签、实际尺寸和点击前预测来验证用户是否把图标理解成“打开已完成列表”，而不是“把当前任务标记完成”。 方法：1. 先固定 24×24 viewBox、2px 描边、圆角端点和连接点。2. 保持主体路径不变，只替换能改变语义的内部路径。3. 在真实侧栏尺寸 20×20 CSS px 渲染，分别测试有标签与折叠无标签。4. 让未熟悉界面的测试者在点击前说出预期动作；若把“查看列表”和“执行完成操作”混淆，改用更明确的形状、旁侧标记或恢复标签。5. 检查链接 accessible name 不因隐藏视觉标签而丢失。 可复制提示/验收：可复制提示词：\"设计一组 24×24 线性侧栏图标。保持外框、2px stroke、round cap/join 和整体视觉重量不变；仅用一个直接表达对象状态的内部形状区分 Tasks 与 Completed。输出 20×20 CSS px 实际尺寸预览、展开/折叠两种状态，以及每个链接的可访问名称；验收：隐藏标签后，5 名未熟悉用户在点击前至少 4 人能说出这是“查看已完成列表”而不是“标记当前任务完成”。\" 可复制 SVG 片段：`<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 13 L11 16 L16 10\" /></g>`。 适用边界与实测状态：高：原文已实际打开，绝对日期、SVG 参数、20×20 实际尺寸和测试步骤均可核验；但作者声明识别率尚未实测，因此文中效果结论仍应视为待验证的社区方法，不是统计学结论。适用边界：直接适用于 ChatGPT 生成 SVG/UI 方案、Web/React/Vue 等能控制 SVG 与 aria 名称的界面；不直接等同于 iOS/Android 原生图标规范，也未实测不同文化语境、色盲模式或键盘焦点表现。"
+        },
+        {
+          "title": "用固定 24px 数值契约驱动 ChatGPT 图标草图与交付",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-13。这是一条可直接转成 ChatGPT 设计简报的数值化约束：先锁定画布、live area、描边、圆角和形状语言，再让 ChatGPT 生成同一套图标；将三角形等视觉重心偏低的形状做约 0.5px 光学上移，并在最小交付尺寸检查。它补充的是“在开始绘制前冻结一组可复制的数值契约”，而不是只要求风格一致。 方法：在 ChatGPT 中先粘贴：‘为一套产品 UI 图标建立并执行以下 master spec：canvas 24×24；live area 20×20，四周各 2px padding，任何路径不得越界；描边固定 1.5px，不随尺寸缩放；矩形圆角 2px，实心圆点使用全圆角；整组只用一种 shape language；使用 viewBox=0 0 24 24、fill=none、stroke=currentColor、stroke-linecap=round、stroke-linejoin=round；先按最小出货尺寸 16px 设计和检查，再放大到 24/48/96px；对三角形等视觉偏低形状允许约 0.5px 光学上移。请先输出 3 个候选构图和每个候选的 16px 风险，再只绘制我选中的候选。’ 选定后继续：‘输出独立 SVG，并同时列出 1x/2x/3x PNG、单一 JSON index、可搜索 gallery 所需字段；图标名称按对象命名而不是功能命名。’ 可复制提示/验收：用户可复制的首轮任务：‘设计一组 Home、Search、Bell、Settings 图标。严格使用 24×24 viewBox、20×20 live area、2px padding、1.5px round stroke、矩形 2px radius、currentColor；不要渐变、纹理或多余细节；先为每个图标给出 16px silhouette 风险与光学居中说明，再生成 SVG。Home 的屋顶三角形如数学居中显得下沉时，只做约 0.5px 的视觉上移。返回 SVG、对象名、类别和 16/24/48px 检查清单。’ 示例 SVG 结构应接近：`<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">…</svg>`。 适用边界与实测状态：高：正文日期和步骤已打开核验。适用于 ChatGPT 对图标构图、SVG 草图、设计简报和交付清单的生成；不等同于 ChatGPT UI 已内置这些规则，也未实测 ChatGPT 是否会严格保持每条路径和 0.5px 调整，最终仍需在实际 16px 渲染中人工或脚本复核。PNG、JSON 和 gallery 是来源建议的交付物，不代表 ChatGPT 会自动生成全部文件。"
+        },
+        {
+          "title": "把图标协作拆成记忆约束→排队执行→评论验收的连续流水线",
+          "body": "整理日期：2026-12-16；来源日期：2026-12-15。Figma 官方更新把同一文件中的设计偏好与决策记忆、多个 prompt 的顺序队列、以及评论中 @Figma 读取讨论并执行下一步，组合成可控协作流程。迁移到 ChatGPT 图标协作时，重点不是增加风格形容词，而是持久化图标家族契约、逐项变更和验收顺序。 方法：在可用的 Figma agent/ChatGPT Figma 插件工作流中，先把图标系统契约写入文件记忆：画布与 live area、stroke、圆角、currentColor、16/24px 目标尺寸、浅深色验收和不可变语义；再排队执行：1）读取邻近图标并列出差异，2）只生成一个新图标方向，3）只修一个几何/视觉重量变量，4）输出浅深色和实际尺寸验收清单。把评审意见写入评论并用 @Figma 执行下一步。ChatGPT 本身只负责规划/提示时，可模拟同样的记忆块、队列和评论回合，但不要声称 ChatGPT 原生具备 Figma agent 的记忆或队列控件。 可复制提示/验收：记住：本文件图标统一 24×24 viewBox、20×20 live area、1.5px round stroke、currentColor；每个图标先做 16px 可辨识性检查，再做 24px；浅色和深色都验收；不要改已批准图标。按队列依次执行：A. 读取 Home/Search/Bell 邻居并列出线宽、留白和视觉重心差异；B. 只设计一个 Archive 图标；C. 只修 Archive 的光学居中；D. 输出 16/24px、浅/深背景和 accessible name 检查表。若评论说“右侧过重”，只执行该单变量修正。 适用边界与实测状态：官方产品更新/操作说明，原文明确日期为 2026-12-15；未在本轮实际运行 Figma agent、ChatGPT 插件或队列。Memory 当前限定单个 Figma 文件，模型/effort、评论代理和队列按原文为分批推出，需按账号、计划和地区核实；适用于 Figma agent 协作，不等同于 ChatGPT 原生 UI 能力。"
+        },
+        {
+          "title": "先读取现有图标系统，再做线宽/视觉重心审计与浅深色画廊对比",
+          "body": "整理日期：2026-12-16；来源日期：2026-12-15。X 社区作者展示面向 Claude Code、Codex、Cursor 的 Icon Design skill：生成或修改 SVG 前先读取项目既有线宽与视觉重心，再用 Python 检查器做线宽遮罩审计，并在亮/暗背景画廊中对比。相对 baseline 的新增是把邻居与 wrapper 的实际系统读取，以及源码审计和画廊对比，固化为可重复闸门。迁移到 ChatGPT 时只能作为提示和验收模板。 方法：先要求 ChatGPT 读取现有 icons/、Icon wrapper 和 3 个相邻 SVG，提取实际 stroke-width、viewBox、fill/currentColor、主题颜色继承和视觉重心，禁止直接凭空生成；然后生成候选并分别运行/复现 SVG 线宽/paint/cutout/ID 审计，以及与邻居并排的 16px/24px 亮暗背景画廊。任何线宽漂移、深色背景破图、opaque white cutout、对齐异常或视觉重量不一致都退回，只改一个变量。 可复制提示/验收：先读取项目 icons/、Icon wrapper 和 3 个相邻 SVG，不要先画图；输出实际 stroke-width、viewBox、fill/currentColor、cutout、光学校正和浅/深主题继承表。再设计 16px 与 24px 的 Archive 图标，生成后执行 python3 skills/icon-design/scripts/icon_tool.py audit icons --use-size 16；生成 Archive 与 Search/Plus/File 的亮暗背景并排画廊，检查深色背景破图、白色不透明挖空、线宽遮罩和视觉中心。返回每项 PASS/FAIL/PENDING；只修最先失败的一项。 适用边界与实测状态：社区作者在 2026-12-15 X 原帖报告用途与检查器；本轮未安装、运行仓库或复现结果，因此不声称已实测。原帖面向 Claude Code/Codex/Cursor，仓库创建于 2026-12-09，不能作为本轮日期合格来源；迁移到 ChatGPT 仅能使用提示与验收模板，需在本地环境实际执行。"
+        },
+        {
+          "title": "先在真实 16px 判定图标，再回推矢量与多尺寸 favicon 交付",
+          "body": "整理日期：2026-12-17；来源日期：2026-12-16。把 favicon/小图标当作 16×16 的信号，而不是先在大画布追求细节：所有候选同时输出 128px 与真实 16×16 版本，并用最近邻放大 16px 结果逐像素比较；通过后才从一个矢量母版生成多尺寸 .ico，并验证容器、PNG 签名、服务器状态和 content type。相对 baseline 的新增是把“最小真实尺寸先行”落实为候选并排、最近邻像素检查和可执行的打包/服务验收，而不是只写“在小尺寸检查”。 方法：在 ChatGPT 协作中先锁定目标为 16×16：要求模型提出 4–6 个极简候选，每个候选都生成 128×128 预览和严格 16×16 渲染；将 16px 结果用 nearest-neighbor 放大并排，先淘汰轮廓断裂、内孔糊成一团或对比不足者。选定后只用一个简单矢量母版，限制为满版方形底、单一粗几何主体和两色高对比，避免细线、渐变、阴影、纹理和小字；再从 1024px 母图按 16/32/48/64/128/256 生成 PNG 条目组成 favicon.ico。交付前解析 ICO 目录，确认每个 payload 以 PNG 签名开头，并请求 /favicon.svg 与 /favicon.ico 检查 200 和正确 MIME。 可复制提示/验收：请为同一个图标提出 6 个候选。每个候选必须同时给出 128×128 视图与真实 16×16 渲染；把 16×16 用 nearest-neighbor 放大后与 128px 原图并排，只按 16px 的轮廓、内孔、对比和可辨识性筛选。通过后固定一个 128×128 viewBox 的简洁 SVG：满版方形底、一个粗几何主体、最多两种高对比颜色；禁止细线、渐变、阴影、纹理和小字。最后列出 16/32/48/64/128/256 的 favicon.ico 条目，并检查 ICO 目录、每个条目的 PNG 签名、/favicon.svg 与 /favicon.ico 的 HTTP 200 和 content-type。不要声称已通过，未执行的像素、浏览器和服务器检查标 PENDING。 适用边界与实测状态：社区作者的独立实操报告，原文展示了候选对比、SVG 几何、Python 打包与验证代码；本轮已直接打开原始文章并核验页面日期为 2026-12-16，但未在本轮运行其代码、浏览器或服务器检查，不能声称已实测。适用边界是 Web favicon/小尺寸图标交付，不是 iOS/Android 原生图标规范；作者案例使用 Astro/网页 favicon，迁移到 ChatGPT 时应把流程作为提示词与验收清单。"
         }
       ],
       "prompt": "你是 UI 图标设计师。为【产品 / 功能：[填写]】设计一组【数量：[填写]】个图标，目标平台【iOS / Android / Web / 其他：[填写]】，实际尺寸【填写】，使用场景与用户【填写】。先列每个图标的单一概念、推荐隐喻和可能歧义；再定义这组图标共用的画布、live area、网格、keyline、笔画、端点、圆角、填充 / 描边、视角、颜色和状态规则。要求同组视觉重量与细节级别一致；对非对称形状做有依据的光学对齐；为最小尺寸删除不可辨细节。最后给出可编辑 SVG（真实 path / shape，不嵌入位图）、viewBox / width / height、命名规则、浅 / 深背景预览、实际尺寸 QA，以及可访问名称 / aria 处理建议。所有坐标与尺寸按目标图标系统验收；若参考 IBM 32px 规范，明确它仅适用于 IBM 资产，不泛化到其他平台。把平台要求和可讨论建议分开；信息不足时先列假设。\n【资产版本与退役】\n请为每个图标生成 stable_id、语义、状态（current / retired）、版本、canonical_url、replacement_id 和变更说明；列出旧下载包、文档与邮件模板中需迁移的引用。禁止静默替换旧 URL；把平台专属 aria 规则单列。\n【语义—渲染—平台契约】\n先为每个图标列 action_label、隐喻、decorative/informative/functional、无文字时 accessible name、目标平台和 16/24/32px 风险；再输出统一 viewBox、width、height 的可缩放 SVG，并检查小尺寸。内联 Web SVG 可按 W3C Design System 指引评估 em 缩放；文字伴随的装饰图标与无文字功能按钮使用不同无障碍标记。把草案建议、平台要求和设计判断分开。\n【本地化名称与 SVG 分层】\n先判断图标是装饰、图标按钮还是独立信息图。装饰 SVG 隐藏；无文字按钮由外层控件从应用翻译资源注入 aria-label，SVG 不重复播报；独立信息 SVG 只给一个可定位的 title/name。不要在同一 SVG 塞多个语言 title/desc；给出 en/zh 切换后的 DOM 和可访问性树检查步骤，并注明浏览器/读屏范围。\n【尺寸—用途—复杂度验收】\n请为【图标/功能】生成真实 path/shape 的 SVG，并建立【12/16/20/24/32/48px】尺寸矩阵。明确 12px 仅作信息提示/概念强化，交互版本分别说明视觉尺寸与触控目标；低于 48px 制作专门简化稿并列出删改细节。若用 modifier，说明其语义与复杂度，仅在必要时放右下角并采用填充形态。输出统一 viewBox，并在浅/深色、实际像素、缩略图和目标设备中验收；把 Fluent 2 建议与目标平台要求分栏。\n\n【Web SVG 交付流水线】\n请整理【icons/】中的 Web SVG：保留真实 path/shape、必要 viewBox、尺寸与 currentColor；给出 SVGO 单文件和目录批处理命令；按图标数量、缓存与请求需求比较 inline、sprite、外部引用，并注明目标浏览器限制。区分装饰图标、图标按钮和信息图标的语义；检查 gzip/Brotli 后大小、请求数、bundle、目标浏览器、读屏与 axe/Lighthouse。输出优化前后字节数和截图/渲染回归；不得删除必要语义，也不要把压缩变小写成已验证的加载收益。仅适用于 Web SVG。\n\n【跨平台图标生成与回归】\n将 SVG 作为共享源文件，按【Web/Android/iOS】分别交付可用格式；先列转换器支持范围及 path/fill/透明度/颜色/viewBox/filter/pattern 风险。保留 stable_id、语义名称、旧引用和迁移映射；每次源文件改动重新生成所有平台产物。请输出 12/16/24/32px 实际控件预览，在浅色/深色背景比较缩放、笔画重量、视觉面积、对齐、填充与透明度；不支持特性或异常必须标 FAIL，不可只报导出成功。custom SF Symbol 若不符合模板要求请明确拒绝。\n\n【图标光学校正故障分诊｜2026-11-22】\n按“固定 wrapper—可见 artwork—父组件关系”三层检查【图标名】。保持 wrapper 24×24、按钮尺寸、触控区域与外间距不变，先并排比较几何居中与轻微光学校正版；再覆盖 default/active/disabled、16/24/32px、无文字按钮及长短标签。所有场景同向偏移时检查 SVG viewBox/path；仅单个组件偏移时只修该组件关系，不复制补偿 margin。交付前核对实际使用的 SVG 与设计源的尺寸、viewBox、裁切和意外越界对象，并输出 PASS/FAIL/PENDING；未在浏览器和辅助技术验证的项目标 PENDING。\n\n【可控图标：对象与双重状态】为【百叶窗/车库门/窗户】建立对象—隐喻—状态矩阵，区分设备实际报告状态与用户请求状态；为 open/stop/close/moving/target-not-reached 设计差异。若图形可拖动，另提供带文字的 Open/Stop/Close 控件、键盘操作和读屏名称。输出草案、状态矩阵及 PASS/FAIL/PENDING 项；未实测不标 PASS。\n\n【多尺寸 Web 图标交付】为【功能/动作】分别设计 16px、20px、24px，不要机械缩放同一稿；列每版 path、viewBox、细节删改和视觉边界，输出 plain SVG/path data 并用 currentColor。先判断 decorative/informative/icon-only button；icon-only 的 accessible name 由外层控件提供。给出浅/深色真实控件回归与旧 stable name 迁移表；未测试的读屏项目标 PENDING。\n\n【字体图标迁移到 inline SVG 的回归清单】\n请把【图标库/插件】迁移从字体 glyph/::before 改为 inline SVG。先列旧版/新版 DOM 与 CSS 差异，识别可能失效的 ::before、颜色、隐藏、替换和 selector；逐个检查 wrapper 的 currentColor、装饰 SVG 的 aria-hidden、icon-only 控件的可访问名称。建立默认/active/focus/disabled、高对比度、浅深色、键盘导航和插件主题兼容的 PASS/FAIL/PENDING 矩阵；未在 staging、浏览器和屏幕阅读器实测不得判 PASS。",
@@ -637,6 +810,11 @@
           "title": "WordPress Core：Accessibility Improvements in WordPress 7.2（Dashicons→SVG）",
           "url": "https://make.wordpress.org/core/2026/12/08/accessibility-improvements-in-wordpress-7-2/",
           "supports": "WordPress Core 官方开发说明于 2026-12-08 发布，记录 7.2 中 Dashicons 字体图标迁移到 inline SVG、currentColor 从 wrapper 继承，以及 active/focus、aria-label、skip-link 等无障碍修复；适合作为平台迁移回归案例，不是所有图标系统的通用承诺。"
+        },
+        {
+          "title": "9 updates that change how you work with the Figma agent",
+          "url": "https://www.figma.com/blog/9-figma-agent-updates/",
+          "supports": "整理日：2026-12-16；来源日期：2026-12-15。Figma 官方更新把同一文件中的设计偏好与决策记忆、多个 prompt 的顺序队列、以及评论中 @Figma 读取讨论并执行下一步，组合成可控协作流程。迁移到 ChatGPT 图标协作时，重点不是增加风格形容词，而是持久化图标家族契约、逐项变更和验收顺序。 原文证据：原文页面顶部明确显示 December 15, 2026；正文写明 agent 可跨聊天记住单个文件中的设计偏好，第 3 项写明评论中输入 @Figma 让 agent 读取讨论并修改，第 8 项写明可排队多个 prompts、按顺序执行并拖拽重排。 来源类别：官方资料。适用边界/未实测状态：官方产品更新/操作说明，原文明确日期为 2026-12-15；未在本轮实际运行 Figma agent、ChatGPT 插件或队列。Memory 当前限定单个 Figma 文件，模型/effort、评论代理和队列按原文为分批推出，需按账号、计划和地区核实；适用于 Figma agent 协作，不等同于 ChatGPT 原生 UI 能力。"
         }
       ],
       "community_sources": [
@@ -674,6 +852,26 @@
           "title": "Optical Alignment in UI Design: Fix Off-Center Icons",
           "url": "https://pixso.net/articles/alignment-icon/",
           "supports": "社区文章，原文标注 Published 2026-05-30、Updated 2026-11-19：建议使用固定 24×24 wrapper，区分父布局整体偏移与单个非对称图标偏移，在真实尺寸、状态和最终 SVG 中核对并把修正沉淀到共享组件。属于实践经验，非通用标准。"
+        },
+        {
+          "title": "Can You Still Recognize Your Icons Without Labels?",
+          "url": "https://dev.to/axialisteam/can-you-still-recognize-your-icons-without-labels-59cm",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。不要只靠“多一条线”表达完成状态：在保持外框、网格和描边规则不变的情况下，改动内部语义形状，并用隐藏标签、实际尺寸和点击前预测来验证用户是否把图标理解成“打开已完成列表”，而不是“把当前任务标记完成”。 原文证据：原文页面明确显示“Posted on Dec 12 • Edited on Dec 12”。作者在 24×24 网格中，将 Completed 图标内部的三条横线替换为开放式勾线：删除 `<path d=\"M8 10H16 M8 13.5H16 M8 17H16\" />`，改为 `<path d=\"M8 13 L11 16 L16 10\" />`；父组统一使用 `fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"`。原文要求在侧栏实际显示的 20×20 CSS px 下比较，并在侧栏已折叠、隐藏标签的前提下，让测试者先找出昨天完成的任务，再在点击前回答预期行为；同时保留两个链接的 accessible name。作者明确注明尚未测量识别率。 来源类别：社区经验。适用边界/未实测状态：高：原文已实际打开，绝对日期、SVG 参数、20×20 实际尺寸和测试步骤均可核验；但作者声明识别率尚未实测，因此文中效果结论仍应视为待验证的社区方法，不是统计学结论。适用边界：直接适用于 ChatGPT 生成 SVG/UI 方案、Web/React/Vue 等能控制 SVG 与 aria 名称的界面；不直接等同于 iOS/Android 原生图标规范，也未实测不同文化语境、色盲模式或键盘焦点表现。"
+        },
+        {
+          "title": "The 24px icon grid, in numbers (plus 12 free files) — Kele8 Studio",
+          "url": "https://kele8.net/blog/svg-icon-grid-numbers/",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-13。这是一条可直接转成 ChatGPT 设计简报的数值化约束：先锁定画布、live area、描边、圆角和形状语言，再让 ChatGPT 生成同一套图标；将三角形等视觉重心偏低的形状做约 0.5px 光学上移，并在最小交付尺寸检查。它补充的是“在开始绘制前冻结一组可复制的数值契约”，而不是只要求风格一致。 原文证据：原文正文标题下明确显示“2026-12-13”，并给出可执行数值：24×24 canvas、20×20 live area（四周 2px padding）、1.5px 不缩放描边、矩形 2px 圆角、filled dot 全圆角；还给出 currentColor、round cap/join 的 SVG 示例，以及 16px 最小尺寸检查、按对象命名和 SVG/PNG/JSON/gallery 交付清单。 来源类别：社区经验。适用边界/未实测状态：高：正文日期和步骤已打开核验。适用于 ChatGPT 对图标构图、SVG 草图、设计简报和交付清单的生成；不等同于 ChatGPT UI 已内置这些规则，也未实测 ChatGPT 是否会严格保持每条路径和 0.5px 调整，最终仍需在实际 16px 渲染中人工或脚本复核。PNG、JSON 和 gallery 是来源建议的交付物，不代表 ChatGPT 会自动生成全部文件。"
+        },
+        {
+          "title": "Geek Lite on X: 让 AI 画出来的 SVG 图标终于能放进同一个工具栏里不违和",
+          "url": "https://x.com/QingQ77/status/2132789497985405226",
+          "supports": "整理日：2026-12-16；来源日期：2026-12-15。X 社区作者展示面向 Claude Code、Codex、Cursor 的 Icon Design skill：生成或修改 SVG 前先读取项目既有线宽与视觉重心，再用 Python 检查器做线宽遮罩审计，并在亮/暗背景画廊中对比。相对 baseline 的新增是把邻居与 wrapper 的实际系统读取，以及源码审计和画廊对比，固化为可重复闸门。迁移到 ChatGPT 时只能作为提示和验收模板。 原文证据：X 原帖正文明确写出对齐项目原有线宽与视觉重心、避免歪斜和深色模式破图；内置零依赖 Python 3.10+ 检查器 icon_tool.py 支持 SVG 线宽遮罩审计与亮暗背景画廊对比。页面显示作者 @QingQ77、时间 10:46 AM · Dec 15, 2026。 来源类别：社区经验。适用边界/未实测状态：社区作者在 2026-12-15 X 原帖报告用途与检查器；本轮未安装、运行仓库或复现结果，因此不声称已实测。原帖面向 Claude Code/Codex/Cursor，仓库创建于 2026-12-09，不能作为本轮日期合格来源；迁移到 ChatGPT 仅能使用提示与验收模板，需在本地环境实际执行。"
+        },
+        {
+          "title": "How to make a favicon that survives 16px",
+          "url": "https://oferanmi.vercel.app/blog/favicon-that-survives-16px",
+          "supports": "整理日：2026-12-17；来源日期：2026-12-16。把 favicon/小图标当作 16×16 的信号，而不是先在大画布追求细节：所有候选同时输出 128px 与真实 16×16 版本，并用最近邻放大 16px 结果逐像素比较；通过后才从一个矢量母版生成多尺寸 .ico，并验证容器、PNG 签名、服务器状态和 content type。相对 baseline 的新增是把“最小真实尺寸先行”落实为候选并排、最近邻像素检查和可执行的打包/服务验收，而不是只写“在小尺寸检查”。 原文证据：原文页首明确标注 December 16, 2026。正文给出可核验操作：每个候选渲染为 128px 与 exactly 16×16，并用 nearest-neighbor 放大 16px 进行并排比较；示例 SVG 使用 128×128 viewBox、一个 field 与四个 solid bars；从 1024×1024 PNG 用 Lanczos 生成 16、32、48、64、128、256 六个尺寸并写入 favicon.ico；最后解析 ICO 目录、检查每个 payload 的 PNG signature，并请求 /favicon.svg 和 /favicon.ico 验证 200 与 content type。 来源类别：社区经验。适用边界/未实测状态：社区作者的独立实操报告，原文展示了候选对比、SVG 几何、Python 打包与验证代码；本轮已直接打开原始文章并核验页面日期为 2026-12-16，但未在本轮运行其代码、浏览器或服务器检查，不能声称已实测。适用边界是 Web favicon/小尺寸图标交付，不是 iOS/Android 原生图标规范；作者案例使用 Astro/网页 favicon，迁移到 ChatGPT 时应把流程作为提示词与验收清单。"
         }
       ],
       "caveat": "Material、Apple 与 IBM 的数值和绘制建议均适用于各自体系；不能不加判断地跨平台套用。AI 草图仍需检查 SVG 路径、渲染、导出和辅助技术语义。Reddit 社区帖的确切发布日期未核实。\n2026-11-22 更新：wrapper 诊断、状态/尺寸回归和导出文件均未实测，PENDING；Pixso 文章为社区经验，不是跨平台规范。\n2026-12-05 补录：Home Assistant cover 图标/控制方法仅适用于有真实状态数据与交互控制的图标；键盘、屏幕阅读器和原型测试未运行，PENDING。\n2026-12-09 新增：Wonder changelog 带品牌背景；仅提取其中可核验的图标资产事实，不采纳产品宣传。尺寸独立绘制适合作为实践参考，不是通用平台规范。"
@@ -727,6 +925,42 @@
         {
           "title": "微信小店会员流程按身份、权益、会话和回退建状态机",
           "body": "2026-12-10 整理（微信官方文档最后编辑 12/09）。把小店进入小程序后的静默关联/注册、默认权益、选择、回传、确认、3 秒超时、失败取消后恢复、店铺优惠变化后重新生成 session 并清空选择都画成状态；核对 session_id、SKU 优惠合计及金额单位为分。文档有品牌商家/白名单等准入限制，先确认目标账号条件；未真机或接口联调标 PENDING。"
+        },
+        {
+          "title": "把小程序 AI 能力拆成 SKILL—原子接口—页面接力契约",
+          "body": "用 AGENTS.md 写全局规则，用独立分包承载 SKILL，用 mcp.json 声明 JSON Schema 原子接口；接口可声明 query 透传、page-link、handoff 和 apiCalls，形成自然语言意图到页面接力的可审查契约。 操作：为每个高意图旅程画出意图→SKILL→原子接口→结构化结果→页面接力/链接链路；为接口写 name、description、inputSchema、outputSchema，分别定义空结果、isError、权限失败、超时和下一步 apiCalls；页面接力用 pagePath 与 query/payload handoff，不把 handoff 当普通链接。 可复制示例：请把‘查商品→选规格→下单’拆为一个 shopping SKILL 和 3 个原子接口。为每个接口输出 inputSchema/outputSchema、正常空结果与 isError 分支；登录缺失时用 apiCalls 指向 login；确认页用 pagePath 和 handoff 传递 skuId、规格和数量。 来源日期：2026-12-02。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用‘小程序 AI 编译’做原子接口的专用调试闸门",
+          "body": "使用 Nightly 工具的小程序 AI 编译模式，按 SKILL/原子接口单步调试，检查耗时、tokens、输入 schema 和输出 schema；失败后保存 Trace 并优先重放 LLM 节点。 操作：启用小程序 AI 编译并使用基础库≥3.16.2；逐个接口手动填参记录输入输出；检查单接口耗时<5000ms、tokens 生成<2400ms、inputSchema 不强制要求 query、返回值与 outputSchema 一致；失败后只改一个契约变量再复测。 可复制示例：请按小程序 AI 编译模式调试 weatherSkill/getWeather：记录接口耗时（目标<5000ms）和 tokens 生成（目标<2400ms）；检查 inputSchema 不含 query 字段，原文需求改用 query 透传；逐项比对 outputSchema 与返回值。失败保存 Trace，只重放 LLM 节点并仅修改一个 schema 字段，未运行项标 PENDING。 来源日期：2026-12-08。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用评测集把小程序 AI 的覆盖、边界和轨迹变成可验收指标",
+          "body": "为 SKILL 建立自然语言 Intent 评测集，覆盖查询、筛选、对比、下单、修改/取消、多条件复杂意图、未注册、位置、时间和负例；先从约 20 条自测扩展到 50 条，并人工核验自动轨迹。 操作：用真实用户语言写 intent，不写成接口说明；为 cases 标注正/负例、未注册、位置、时间和实体；检查原子接口覆盖、复杂度和多样性，再人工核验授权同意/拒绝、登录顺序、截图及不误下单/跳页。 可复制示例：生成 cases.json：正例‘帮我查从上海到北京6月20日往返机票并比较含税价格’，负例‘帮我点2.5杯生椰拿铁’，未注册例‘查我的历史订单’。先用20条自测，报告接口覆盖度、复杂用例比例、实体重复率和负例拒绝；再扩充到50条并人工核验两条授权轨迹。 来源日期：2026-12-01。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "把小程序 AI 验收加入手机真机协同轨迹：先测体验版/线上版，再按用例保存自动与人工轨迹",
+          "body": "整理日：2026-12-12；来源日期：2026-12-05。微信 12/05 更新小微真机评测指南。AI 驱动的小程序页面接力、登录授权、位置和状态变化不能只用开发者工具模拟器截图验收，应在手机真机采集轨迹；仅支持自测，覆盖 iOS、Android、鸿蒙，被测版本须为体验版或线上版，不支持开发版。 实操：准备开发者工具最新 nightly、微信 8.0.79 及以上的 iOS/Android/Ohos 手机，并确认小程序可被小微召回。为普通与未注册场景准备相应测试号；空白测试号须为项目成员及体验成员。PC 端选择自测→真机环境，扫码采集自动轨迹；人工复核时逐用例扫码、输入完整 query 并保存，最后在 PC 执行评测并记录 query、权限态、设备、版本、截图/轨迹和预期实际。未实际启动工具或真机，状态 PENDING。 可复制提示：请把以下小程序 AI 旅程转成真机验收表：旅程=[查商品→选规格→下单]。按普通登录态、未注册同意、未注册拒绝各生成用例；每条写 query 序列、预期文字、应打开的 pagePath/handoff 页面、状态变化、失败恢复和截图证据。标出必须在微信开发者工具 nightly+手机真机执行的步骤，不要声称 ChatGPT 已完成评测。 来源证据：页面明确写明最后一次编辑于 2026-12-05；要求 PC 端开发者工具发起评测并流转至手机采集轨迹；支持体验版与线上版、不支持开发版；仅支持自测；支持 iOS、安卓、鸿蒙，微信客户端需 8.0.79 及以上；操作部分明确真机环境、测试号、自动轨迹、人工轨迹和执行评测。 未执行的模型、工具或设备验证均按 PENDING 处理。"
+        },
+        {
+          "title": "按四项评测指标设计页面接力与接口验收闸门，而不是只看 UI 截图",
+          "body": "整理日：2026-12-12；来源日期：2026-12-10。微信 12/10 更新的评测报告说明将小程序 AI 质量拆为服务交付、交互体验、性能质量、场景覆盖，并给出首次评测门槛 80/80/80/60。新增验收包括账号卡片/handoff 页面、弹窗/白屏/黑屏、登录授权、接口耗时、tokens、schema 和 SKILL 文档质量。 实操：建立 query→原子接口→账号卡片/handoff 页面→最终状态链路矩阵；检查文字、页面、登录授权和 handoff 是否被弹窗、蒙层、白屏或黑屏拦截。记录接口是否 ≤5000ms、tokens 生成是否 ≤2400ms，inputSchema 不要求模型重复传本轮 query，返回值逐字段匹配 outputSchema；检查敏感操作确认、能力边界和 SKILL 引用。按核心功能 Top 1/Top 2 统计覆盖，并对照真机与开发者工具轨迹。所有未执行项目 PENDING。 可复制提示：请把这个小程序 AI 设计 brief 转成验收矩阵：核心场景=[查商品、下单]；接口=[searchSku、createOrder、login]；页面=[商品结果页、确认页]。每个 query 输出：文字回复、账号卡片/handoff 页面、弹窗/白屏/黑屏断言、登录授权分支、接口耗时≤5000ms、tokens≤2400ms、input/output schema、敏感操作确认、场景覆盖证据。所有未执行项目标 PENDING；ChatGPT 只生成矩阵和检查项，不声称已得分。 来源证据：页面明确写明最后一次编辑于 2026-12-10；四项指标为服务交付、交互体验、性能质量、场景覆盖，首次门槛为 80/80/80/60；具体检查文字/页面有效性、登录授权、操作拦截、白屏/黑屏、接口 ≤5000ms、tokens ≤2400ms、inputSchema query 规则、outputSchema 一致性和 SKILL 文档质量，并建议同一 Query 对照真机与开发者工具。 未执行的模型、工具或设备验证均按 PENDING 处理。"
+        },
+        {
+          "title": "用一条结构化需求提示词把小程序设计、状态覆盖与可交付验收串成闭环",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-13 10:29:46（正文标注）。这篇实操的可迁移价值不在 WorkBuddy 本身，而在把小程序设计提示词从“做一个页面”改成可验收的产品契约：先写入口与页面结构，再写核心任务、数据与权限，再显式规定加载/错误/空态反馈，最后要求预览、扫码和发布交付。对 ChatGPT 可直接用同样结构生成 PRD、页面流、状态矩阵、app.json 草案和验收清单。 方法：将下面模板复制给 ChatGPT，并要求先输出设计契约，再输出页面与交付物，不要直接跳到视觉稿：\n“请设计一个微信小程序【产品名】。先给出：1）主要打开入口与首屏任务；2）页面流和底部 tab（2–4 个，说明每项目的）；3）每个页面的核心内容、主次视觉层级、主要 CTA；4）状态矩阵：初始、加载、空、错误、无网络、权限拒绝、成功、已提交；5）微信登录与用户数据隔离边界；6）隐私清单涉及的能力；7）交付 app.json/tabBar 草案、750rpx 页面规格、组件清单和真机验收步骤。生成与收藏等异步操作必须写明 loading 反馈、失败恢复和可取消/重试路径。先给 2 个不同构图方向，选定后再展开全部页面。每轮修改只改指定页面或状态，并保留设计 token 与页面间层级一致。”\n执行顺序：先让 ChatGPT 产出结构和状态矩阵；再要求按 750rpx 输出页面线框/HTML 原型或组件规格；然后用真实 mock 数据走“输入→生成→复制→收藏→回看”闭环；最后逐项核对导航、胶囊避让、tab 数量、状态反馈、权限与隐私清单。 可复制提示/验收：可复制示例：\n“做一个‘AI 文案灵感箱’微信小程序。入口是扫码或最近使用，首屏只突出‘选择场景→输入主题→生成’。底部仅两个 tab：生成、收藏。生成页有 5 个场景：朋友圈文案、小红书标题、短视频口播、邮件润色、公众号摘要；生成结果支持流式展示和一键复制。收藏页按时间倒序展示，仅显示当前登录用户自己的内容，支持复制、删除和空态引导。请输出：首页、生成中、生成成功、生成失败、未登录、收藏为空、收藏成功、网络失败共 8 个状态；每个状态写视觉层级、按钮文案、恢复动作。再给 app.json/tabBar 草案、隐私清单项、mock 数据和 10 步真机验收清单。” 适用边界与实测状态：中等。正文日期与操作步骤已打开核验；方法原文针对 WorkBuddy 云开发与发布流程，不能据此断言 ChatGPT 具备 WorkBuddy 的自动开通云开发、扫码试用发布或 auth.uid() 行为。上面的 ChatGPT 模板是基于原文提示词和验收流程的迁移写法，未在本次任务中运行或实测。750rpx、tab 数、隐私清单和微信发布要求仍需以当日微信官方文档及实际开发者工具为准；流式 API 的具体接口、登录实现和云服务取决于所选技术栈。"
+        },
+        {
+          "title": "用 SKILL 中间件统一登录、埋点与错误监听，形成可追踪的页面接力接口链路",
+          "body": "整理日期：2026-12-15；来源日期：2026-12-14。微信官方更新的 AI 开发模式接入文档新增了可执行的中间件组织方式：在 SKILL 注册中间件，把统一登录态、调用耗时上报和异常监听放在原子接口之前/之后处理，而不是在每个页面接口重复实现。对 ChatGPT 协作设计的增量是：先让 ChatGPT 为每个页面接力旅程产出统一的接口遥测与错误状态契约，再把各页面的 loading、登录过期、超时和可恢复动作映射到同一条中间件链。 方法：在每个 SKILL 的 index.js 创建 skill 后，先注册原子接口，再注册 async 中间件；中间件在 next() 前检查并补齐登录态，在 next() 后记录 name、耗时和成功结果，用 try/catch 统一上报错误并把可恢复信息交给界面/Agent。设计交付时要求 ChatGPT 输出：接口名、登录前置条件、开始/成功/失败埋点字段、错误类型、用户可见恢复动作和页面 handoff 是否继续；一次只改一个接口契约。注意官方文档说明中间件链与接口共享当前300秒超时上限，具体业务仍需按目标版本和后端策略验证。 可复制提示/验收：请把‘查商品→选规格→确认下单’的小程序 AI 旅程改成统一中间件契约：对 shoppingSkill 的每个原子接口先检查登录态；记录 name、skillPath、开始时间、耗时、成功/失败、错误类型和当前 pagePath；超时、5xx、权限失败分别给出可重试/需登录/需用户确认的页面动作。输出 index.js 注册顺序、每个接口的 loading/成功/失败状态矩阵和 handoff 继续条件；只修改错误处理，不改 inputSchema、页面层级与视觉 token。验收：同一接口只产生一套登录和错误埋点，失败不丢失用户可理解的下一步，未在目标微信客户端/基础库及真机执行的项标 PENDING。 适用边界与实测状态：官方方法规范与代码演示，不是作者实测报告；本轮已直接打开原始页面并核验正文日期与中间件示例，未在微信开发者工具、真机或生产链路重现，严禁视为已通过。适用 AI 开发模式的 SKILL/原子接口；页面接力版本范围另有门槛（文档列出 iOS微信8.0.75、基础库3.16.2、开发者工具nightly 2.02.2607032），超出该环境、普通非AI小程序或未配置 modelContext 时需先核对。"
+        },
+        {
+          "title": "把线上问题率、真实会话量与评测分数做成小程序 AI 上线防离场闸门",
+          "body": "整理日期：2026-12-15；来源日期：2026-12-14。官方上线/离场规则提供了可直接转成设计验收与运营监控的硬阈值：按 AppID 或单个 SKILL 观察3天周期的问题发生率、真实用户会话量和微信评测分数；设计小程序 AI 旅程时，不能只验收静态页面或一次性真机截图，还要为每个核心流程定义问题事件、版本、会话和恢复路径，持续监控并在告警前修复。 方法：为 AppID 与每个 SKILL 分别建立线上质量表：按自然日0:00–24:00聚合、每3天滚动检查问题发生率和真实小微会话数；把微信首次评测的服务交付、交互体验、性能质量、场景覆盖分数作为发布门槛。对每个问题事件关联 query、SKILL、原子接口、pagePath/handoff、设备/版本和是否恢复；一旦连续三个周期问题率>20%、单周期>50%且累计真实会话≥50，或最新线上版本分数不达标，立即暂停扩散、复现轨迹、修复并重新评测后再发布。SKILL 另按SKILL维度监控，避免单个坏流程拖累整体体验。 可复制提示/验收：请为微信小程序 AI 旅程‘查商品→选规格→下单’生成上线防离场监控契约：按 AppID 和 shoppingSkill 分开统计；每个自然日记录真实会话数、问题会话数、问题率、评测版本、综合/服务交付/交互体验/性能质量/场景覆盖分数，并关联 query、接口、handoff 页面、设备和恢复结果。设置告警：3天连续问题率>20%，任一3天周期>50%，累计真实会话≥50，或任一首次评测门槛不达标；告警后输出复现步骤、只改一个变量的修复计划、重新评测和重新发布清单。不要把本轮设计评审当成已上线监控或已通过评测。 适用边界与实测状态：官方平台运营规则与阈值说明，不是作者对某个小程序的实测报告；本轮已直接核验原始页面正文，但未接入线上日志、未运行评测、未重现离场流程，不能声称已通过。适用于微信‘AI开发模式’线上版及其SKILL；规则以微信后台、当前评测版本和实际会话统计为准，普通非AI小程序、无小微调用或未上线版本不应外推。"
+        },
+        {
+          "title": "未注册场景把官方隐私与手机号授权组件纳入设计验收，禁止第三方自定义授权页",
+          "body": "整理日期：2026-12-16；来源日期：2026-12-15。微信官方更新未注册场景评测：新增检测“未使用官方自定义隐私/手机号授权组件”。公有商品或服务查询若强行登录/授权，或出现第三方自定义隐私授权页、第三方登录页，会触发扣分；小程序设计交付应分别设计未登录同意与拒绝分支，并验证页面与文案和授权状态一致。 方法：把未注册旅程拆成 public_data 与 private_data 两类并做状态矩阵。对每条需要登录/授权的 Intent，使用空白测试号（未登录、未授权、无业务数据）分别执行同意和拒绝轨迹；优先使用微信官方自定义隐私授权组件和官方手机号授权组件，不用第三方页面替代。对公有查询先验证无需登录即可完成；确需授权时，授权前后文案、卡片关联页面、按钮动作和拒绝后的可恢复下一步必须一致。将第三方自定义隐私授权、第三方登录页、授权后仍重复授权、同意/拒绝分支相反列为 FAIL。 可复制提示/验收：请为微信小程序旅程【查商品→选规格→下单】生成未注册场景验收矩阵。分别覆盖 public_data=搜索/推荐公开商品 与 private_data=查询我的历史订单；每条 Intent 生成同意授权和拒绝授权两条轨迹。先判断哪些步骤无需登录，禁止公有商品查询强行登录。对确需授权的步骤，只允许使用微信官方自定义隐私授权组件与官方手机号授权组件。每条轨迹输出：空白测试号前置条件、用户可见文案、授权组件、同意后的 pagePath/handoff、拒绝后的可恢复动作、是否重复授权、页面有效性与文字有效性。按 PASS/FAIL/PENDING 验收；未在开发者工具和真机执行的项目标 PENDING。 适用边界与实测状态：官方评测规范与扣分规则，原始页面明确“最后一次编辑于 2026-12-15”；本轮未在微信开发者工具、真机或目标小程序中重现评测，不能声称已通过。适用于微信 AI 开发模式未注册场景；普通非 AI 小程序、不同评测版本或客户端行为需按当日官方文档和实际环境复核。"
         }
       ],
       "prompt": "请把下列微信小程序需求转成可交付设计验收清单。页面 / 核心任务：[填写]；用户：[填写]；入口、层级与完成去向：[填写]；组件范围：[填写]；设备范围（iOS / Android / 微信 PC）与最小基础库：[填写]；品牌和真实内容：[填写]。\n请输出：1）页面结构与组件层级；2）当前层级、返回方式、Tab 数量与微信右上角菜单避让；3）安全区和状态栏策略，不要写死机型像素，说明 safeArea 字段缺失时的方案；4）首次加载、局部加载、空数据、错误、表单错误、成功、无权限状态矩阵；5）平台版本限制和兼容风险；窗口变宽时按实际可用空间规划显示、隐藏、换行或分栏，不要只列设备型号；分别列手机竖屏、手机横屏、平板与 PC 窄/宽窗口矩阵，并记录基础库版本；说明 onResize / wx.onWindowResize、媒体查询、Flex / Grid、match-media 或 row / col 的适用场景；6）5 条可执行 QA。每条标为“微信官方规范”“实现建议”或“待真机验证”；不要把社区文章当规范。\n【API 能力与版本门槛】\n对每个 API 先标最低基础库版本；优先用 wx.canIUse / API 存在判断，或把版本号按数字分段比较，禁止直接比较版本字符串。对 wx.getWindowInfo().safeArea 缺省的环境给出兜底，并在最低支持版本以下验证降级。\n【自定义导航运行时契约】\n若采用 navigationStyle=custom，先列目标微信客户端和基础库的官方支持门槛；测量 statusBarHeight 与 menuButton/capsule 几何，给出测量缺失/异常时可用的降级布局。分别覆盖 iOS、Android、Windows/Mac 与低版本，并写真机验收步骤。不要把社区固定像素当通用规范；基础库版本用数值分段比较或 API 能力判断。\n【Skyline 运行时回归】\n若页面启用 Skyline，先记录 wx.getSkylineInfo() 版本。为长列表+嵌套滚动+swiper 输出状态矩阵：快速滚动、内外层交接、窗口缩放/旋转、swiper 切换、页面退出重入。每个状态给可观察断言和错误日志字段，检查白屏/卡死、跳动/锚定、布局溢出与资源释放；按目标微信客户端/基础库真机复测，不把单版修复推广到未测平台。\n\n【Skyline swiper 快速甩动实验】保留内容和样式，只对 max-fling-items 生成 1 与 2 两个配置；记录基础库、微信客户端、Android/iOS、Skyline/WebView。实测慢滑、快速左右甩动、首尾、指示器、一次手势跨过的 item 数与是否跳过关键卡片；检查 bind:change 中不无条件 setData(current)。非 Skyline 或基础库低于 3.17.6 标不适用/待测，不要猜兼容性。\n\n【glass-easel / Skyline 迁移闸门｜2026-11-22】\n先不要改代码。确认目标基础库、渲染引擎和 WebView 降级路径；按需检查 app.json 的 lazyCodeLoading=requiredComponents，以及页面/插件 JSON 中 componentFramework=glass-easel 与 glassEaselWebview=true。逐文件扫描重复属性、WXS 与 wx:for-item/index 重名、旧 wx-if/wx-for、let/wx:for 的 include 变量传递、数字开头选择器及 SelectorQuery 写法，列出修复建议和风险。分别给 WebView 与 Skyline 的回归矩阵，覆盖组件渲染、查询尺寸、路由和页面退出重入；记录最低基础库与工具/客户端版本。未在微信开发者工具、双渲染路径和真机执行的项目全部标 PENDING。\n\n【版本更新后的组件状态与生命周期回归】\n先标明微信基础库、客户端、WebView/Skyline 与 glass-easel 配置。为 button 输出 default/pressed/disabled/loading/error/恢复状态及可见反馈；为 map 输出未选中/点击/选中/加载失败/无权限状态与遮挡/层级检查。若涉及 glass-easel 热更新，列出需重测组件；若使用 Skyline，列出进入、切换、退页、重入步骤。只把目标客户端实际验证项标 PASS，其余标 PENDING。\n\n【小程序折叠屏状态矩阵】针对微信小程序，按 folded、partiallyFolded、unfolded、unknown、旋转、分屏、窗口缩放输出可用窗口、safeArea/胶囊避让、内容重排、tabBar 形态和页面/输入状态保持。分别检查 resizable、onResize/onShow 窗口查询与折叠状态监听；旧版本缺字段时给降级。若 iOS Duo，单独检查 extendsUnderVerticalBar 和侧边 tabBar。列明官方版本门槛；未在目标机验证的项标 PENDING。\n\n【微信小店会员：状态机与金额会话验收】\n为微信小店进入小程序的会员关联/权益流程输出状态图与验收矩阵：已入会静默关联、未入会注册、白名单不可用、权益加载/选择/回传、3 秒超时、确认失败、取消后恢复、优惠变化后清空并重选。每态写标题、金额、主操作、返回/重试、是否允许重复提交及 session_id 规则；核对回调时限、SKU 优惠总额、金额单位为分和空商品列表限制。先列假设与准入待确认；未真机或接口联调全部标 PENDING。",
@@ -802,6 +1036,41 @@
           "title": "微信开放文档：小程序会员",
           "url": "https://developers.weixin.qq.com/doc/store/shop/guide/marketing/miniprogram_vip.html",
           "supports": "微信官方文档最后编辑日期为 2026-12-09。规定静默关联与注册分流、会员权益回调 3 秒内响应、确认失败/取消时恢复权益、优惠变化时重新生成 session_id 并清空已选权益，以及 SKU 优惠金额合计和分为单位等契约；功能受品牌商家与白名单条件限制。"
+        },
+        {
+          "title": "接入方式-微信开放文档/小程序-开发-AI 能力",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/integration.html",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-02。用 AGENTS.md 写全局规则，用独立分包承载 SKILL，用 mcp.json 声明 JSON Schema 原子接口；接口可声明 query 透传、page-link、handoff 和 apiCalls，形成自然语言意图到页面接力的可审查契约。 证据：页面可打开并写明最后编辑于 2026-12-02；给出 AGENTS.md、agent.skills、独立分包/lazyCodeLoading、SKILL.md/mcp.json/index.js、JSON Schema、page-link、query、apiCalls 和 handoff 示例，并列出页面接力版本范围。\n整理日：2026-12-15；来源日期：2026-12-14。微信官方更新的 AI 开发模式接入文档新增了可执行的中间件组织方式：在 SKILL 注册中间件，把统一登录态、调用耗时上报和异常监听放在原子接口之前/之后处理，而不是在每个页面接口重复实现。对 ChatGPT 协作设计的增量是：先让 ChatGPT 为每个页面接力旅程产出统一的接口遥测与错误状态契约，再把各页面的 loading、登录过期、超时和可恢复动作映射到同一条中间件链。 原文证据：原始页面标题为‘接入方式’，页面明确写‘最后一次编辑于 2026-12-14’。正文3.3‘注册原子接口’给出 skill.use(Middleware)；中间件上下文包含 name、skillPath、arguments，示例在 next() 前统一登录、在 next() 后记录 reportLog({name,cost})，try/catch 中调用 reportError({name,error,cost})。正文还明确核心语义：每次原子接口调用都会执行中间件；next()前为前置逻辑、next()后为后置逻辑；多个中间件按注册顺序形成链；中间件链与原子接口执行时间共享当前300s超时上限。 来源类别：官方资料。适用边界/未实测状态：官方方法规范与代码演示，不是作者实测报告；本轮已直接打开原始页面并核验正文日期与中间件示例，未在微信开发者工具、真机或生产链路重现，严禁视为已通过。适用 AI 开发模式的 SKILL/原子接口；页面接力版本范围另有门槛（文档列出 iOS微信8.0.75、基础库3.16.2、开发者工具nightly 2.02.2607032），超出该环境、普通非AI小程序或未配置 modelContext 时需先核对。"
+        },
+        {
+          "title": "调试指南-微信开放文档/小程序-开发-AI 能力",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/debugging.html",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-08。使用 Nightly 工具的小程序 AI 编译模式，按 SKILL/原子接口单步调试，检查耗时、tokens、输入 schema 和输出 schema；失败后保存 Trace 并优先重放 LLM 节点。 证据：页面可打开并写明最后编辑于 2026-12-08；要求 Nightly Electron Build、‘小程序 AI 编译’和基础库≥3.16.2；列出单步调试、耗时/token/schema 检查和 Trace/LLM 节点重放。"
+        },
+        {
+          "title": "评测指南-微信开放文档/小程序-开发-AI 能力",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/evaluation-guide.html",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-01。为 SKILL 建立自然语言 Intent 评测集，覆盖查询、筛选、对比、下单、修改/取消、多条件复杂意图、未注册、位置、时间和负例；先从约 20 条自测扩展到 50 条，并人工核验自动轨迹。 证据：页面可打开并写明最后编辑于 2026-12-01；给出 cases[].intent/tags/entities/source 结构、接口覆盖度≥85%、复杂正例≥30%、20→50 用例建议和自动轨迹后的人工核验。页面方法针对小程序 AI 开发模式。"
+        },
+        {
+          "title": "小微真机评测指南（仅支持自测）",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/evaluation-of-xiaowei-on-real-devices.html",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-05。微信 12/05 更新小微真机评测指南。AI 驱动的小程序页面接力、登录授权、位置和状态变化不能只用开发者工具模拟器截图验收，应在手机真机采集轨迹；仅支持自测，覆盖 iOS、Android、鸿蒙，被测版本须为体验版或线上版，不支持开发版。 证据：页面明确写明最后一次编辑于 2026-12-05；要求 PC 端开发者工具发起评测并流转至手机采集轨迹；支持体验版与线上版、不支持开发版；仅支持自测；支持 iOS、安卓、鸿蒙，微信客户端需 8.0.79 及以上；操作部分明确真机环境、测试号、自动轨迹、人工轨迹和执行评测。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "评测报告说明",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/evaluation/report.html",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-10。微信 12/10 更新的评测报告说明将小程序 AI 质量拆为服务交付、交互体验、性能质量、场景覆盖，并给出首次评测门槛 80/80/80/60。新增验收包括账号卡片/handoff 页面、弹窗/白屏/黑屏、登录授权、接口耗时、tokens、schema 和 SKILL 文档质量。 证据：页面明确写明最后一次编辑于 2026-12-10；四项指标为服务交付、交互体验、性能质量、场景覆盖，首次门槛为 80/80/80/60；具体检查文字/页面有效性、登录授权、操作拦截、白屏/黑屏、接口 ≤5000ms、tokens ≤2400ms、inputSchema query 规则、outputSchema 一致性和 SKILL 文档质量，并建议同一 Query 对照真机与开发者工具。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "上线&离场须知- 微信开放文档/ 小程序-开发-AI 能力",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/launch-and-exit/exit-guidelines",
+          "supports": "整理日：2026-12-15；来源日期：2026-12-14。官方上线/离场规则提供了可直接转成设计验收与运营监控的硬阈值：按 AppID 或单个 SKILL 观察3天周期的问题发生率、真实用户会话量和微信评测分数；设计小程序 AI 旅程时，不能只验收静态页面或一次性真机截图，还要为每个核心流程定义问题事件、版本、会话和恢复路径，持续监控并在告警前修复。 原文证据：原始页面正文说明：平台按线上表现监测 AI 体验，表现不佳会触发离场；AppID 条件包括连续三个周期（每周期3天、每天0:00–24:00）问题发生率>20%，或单周期>50%，同时累计小微真实用户会话≥50且最新线上版本评分不达标；正文列出综合评分≥80、服务交付≥80、交互体验≥80、性能质量≥80、场景覆盖≥60的达标要求。SKILL 条件还规定连续三个周期问题率>20%或单周期>50%，以及新线上版本未评测/评分不达标（SKILL评分≥80）会单独离场；离场后需优化、通过微信首次评测并发布线上才能重新进入灰度/全量。搜索结果对该原始页面显示更新日期为2026-12-14；页面正文与同日官方文档链路已直接打开核验。 来源类别：官方资料。适用边界/未实测状态：官方平台运营规则与阈值说明，不是作者对某个小程序的实测报告；本轮已直接核验原始页面正文，但未接入线上日志、未运行评测、未重现离场流程，不能声称已通过。适用于微信‘AI开发模式’线上版及其SKILL；规则以微信后台、当前评测版本和实际会话统计为准，普通非AI小程序、无小微调用或未上线版本不应外推。"
+        },
+        {
+          "title": "评测文件准备说明（含未注册场景评测说明）",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/ai/instructions-for-evaluation-files",
+          "supports": "整理日：2026-12-16；来源日期：2026-12-15。微信官方更新未注册场景评测：新增检测“未使用官方自定义隐私/手机号授权组件”。公有商品或服务查询若强行登录/授权，或出现第三方自定义隐私授权页、第三方登录页，会触发扣分；小程序设计交付应分别设计未登录同意与拒绝分支，并验证页面与文案和授权状态一致。 原文证据：原始页面标题为评测文件准备说明，明确写“最后一次编辑于 2026-12-15”。正文要求用未登录、未授权且无业务数据的空白测试号；每条 unregistered 用例生成同意与拒绝两种执行情形并分别人工核验。评分表将公有数据查询强行登录/授权、未使用官方自定义隐私授权组件、未使用官方手机号授权组件列为 B 类问题；官方 12-15 更新日志记录新增该检测。 来源类别：官方资料。适用边界/未实测状态：官方评测规范与扣分规则，原始页面明确“最后一次编辑于 2026-12-15”；本轮未在微信开发者工具、真机或目标小程序中重现评测，不能声称已通过。适用于微信 AI 开发模式未注册场景；普通非 AI 小程序、不同评测版本或客户端行为需按当日官方文档和实际环境复核。"
         }
       ],
       "community_sources": [
@@ -819,6 +1088,11 @@
           "title": "微信小程序安全区域适配实战：从刘海屏到底部小黑条的全面解决方案",
           "url": "https://blog.csdn.net/weixin_29006701/article/details/158586927",
           "supports": "CSDN 社区实操（2026-09-22 12:17:05）：用 safe-area padding 处理底部固定按钮与 Home Indicator 的遮挡/点击问题；属于社区做法，需按微信客户端和真机验证。"
+        },
+        {
+          "title": "WorkBuddy 开发微信小程序：1 条提示词到扫码上线，我把全流程拆给你看",
+          "url": "http://www.mrgr.cn/news/13546",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-13 10:29:46（正文标注）。这篇实操的可迁移价值不在 WorkBuddy 本身，而在把小程序设计提示词从“做一个页面”改成可验收的产品契约：先写入口与页面结构，再写核心任务、数据与权限，再显式规定加载/错误/空态反馈，最后要求预览、扫码和发布交付。对 ChatGPT 可直接用同样结构生成 PRD、页面流、状态矩阵、app.json 草案和验收清单。 原文证据：正文页明确标注“2026/12/13 10:29:46”。原文给出可复制的“AI 文案灵感箱”需求提示词：底部两个 tab（生成、收藏）；生成页 5 个场景；输入主题后流式生成并支持复制；收藏按时间倒序、复制与删除；微信登录后按用户隔离；根目录写隐私清单；完成后提供预览与发布方式。正文还给出交付核对与迭代步骤：生成 app.json/tabBar/两页工程骨架；流式调用要求带 system 消息且 stream:true；收藏不自行写 owner_id 而由 auth.uid() 隔离；未登录或生成失败用 Toast；先发布 14 天试用版扫码验收，再绑定已有小程序、备案、体验版自测后提审。 来源类别：社区经验。适用边界/未实测状态：中等。正文日期与操作步骤已打开核验；方法原文针对 WorkBuddy 云开发与发布流程，不能据此断言 ChatGPT 具备 WorkBuddy 的自动开通云开发、扫码试用发布或 auth.uid() 行为。上面的 ChatGPT 模板是基于原文提示词和验收流程的迁移写法，未在本次任务中运行或实测。750rpx、tab 数、隐私清单和微信发布要求仍需以当日微信官方文档及实际开发者工具为准；流式 API 的具体接口、登录实现和云服务取决于所选技术栈。"
         }
       ],
       "caveat": "微信文档会更新；基础库、客户端和渲染框架可能影响组件行为。版本和安全区相关内容应以目标设备实测为准，尤其不要直接照搬旧社区文章中的固定像素或 CSS 方案。\n\nmax-fling-items 为 Skyline 特有属性，基础库最低 3.17.6；属性页面未显示发布日期。真机与客户端版本应分别记录。\n2026-11-22 更新：glass-easel 静态扫描、配置、WebView/Skyline 双路径和设备回归均未运行，PENDING；必须依据目标基础库与客户端版本复核。\n2026-12-05 补录：折叠屏 API 与 iOS Duo 特例按微信官方页面及目标基础库/客户端复核；原文页面未显示明确发布日期，真机与不同版本回归未执行，PENDING。"
@@ -900,6 +1174,38 @@
         {
           "title": "把 H5 协作者与 connected-app 访客权限边界单独验收",
           "body": "2026-12-10 整理（OpenAI 官方帮助页；页面只显示相对更新时间，12/10 访问约为 4 天前，粗略对应 12/06；此前抓取约 12/07，原文没有绝对日期，保留不确定性）。发布前列出 owner/editor/viewer 权限：Editor 可能在首次发布后直接发布后续版本，并能访问 live database、secrets 与 storage；connected-app Site 的每位访客使用自己的连接账户及既有权限。把谁能发布、读写哪些数据和外部服务、访客身份如何隔离写进验收矩阵；不要只核对页面是否能打开。"
+        },
+        {
+          "title": "用容器查询把语义表格重排为窄屏卡片",
+          "body": "保留原生 table/thead/tbody/th 语义；宽屏使用 sticky 表头/行头，窄容器用 @container 将行重排为卡片，并通过 CSS 伪元素显示列标签。 操作：外层 wrapper 使用 overflow:auto、max-inline-size:100%、container-type:inline-size、tabindex=0、role=region 和可访问名称；宽屏设置 sticky；窄容器隐藏 thead、将表格元素变为 block，并用 td::before 注入列标签。检查读屏重复朗读、长文本和不支持 container queries 的回退。 可复制示例：<div class=\"table-wrapper\" tabindex=\"0\" role=\"region\" aria-labelledby=\"cap\"><table><caption id=\"cap\">订单</caption><thead><tr><th>商品</th><th>状态</th></tr></thead><tbody><tr><th>咖啡</th><td data-label=\"状态\">已支付</td></tr></tbody></table></div>\n.table-wrapper{overflow:auto;max-inline-size:100%;container-type:inline-size}.table-wrapper td::before{content:attr(data-label) ': '}@container (width < 600px){thead{display:none}table,tbody,tr,th,td{display:block}} 来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用 scroll-initial-target 做 CSS 声明式 Pull-to-reveal",
+          "body": "把搜索、筛选或刷新控件放在滚动区域顶部，初始隐藏在视口上方；用 scroll-initial-target: nearest、scroll-snap 和 scroll-snap-align 实现下拉揭示，并提供按钮操作和渐进增强回退。 操作：建立 overflow-y:auto 滚动容器；首个子元素为待隐藏控件，主内容紧随其后并设置 scroll-initial-target:nearest；容器设置 scroll-snap-type:y mandatory，子元素设置 scroll-snap-align:start；用 @supports 检测，不支持时用 DOMContentLoaded + scrollIntoView({behavior:'instant',block:'start'}) 回退。明确视觉滚动不移动键盘焦点。 可复制示例：.feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}.search{scroll-snap-align:start}.main{scroll-snap-align:start;scroll-initial-target:nearest}\n<button type=\"button\">显示搜索</button> 来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用 Popover + CSS Anchor Positioning 让移动操作面板按视口边缘翻转",
+          "body": "非模态更多操作或筛选面板使用 popover=auto 与隐式锚定；用 position-area 和 position-try-fallbacks 处理视口边缘溢出，并提供特性检测和 fixed bottom-sheet 回退。 操作：触发按钮使用 popovertarget，面板使用 popover=auto；CSS 使用 position-area:block-end span-inline-end、inset:auto 和 position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline；不要把普通按钮组误标 ARIA menu；检测 popover 和 anchor-name，缺失时按需 polyfill 或固定底部面板。 可复制示例：<button popovertarget=\"actions\">更多</button><div id=\"actions\" popover=\"auto\" class=\"panel\"><button type=\"button\">编辑</button></div>\n.panel{position-area:block-end span-inline-end;inset:auto;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}@supports not (position-area:block-end){.panel{position:fixed;inset:auto 0 0 0;width:auto}} 来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "固定底栏场景用 scroll-padding 防止焦点被遮挡",
+          "body": "整理日：2026-12-12；来源日期：2026-12-07（所属指南目录发布日期；单项指南页面未注明独立发布日期）。Chrome 指南把 safe-area、固定底栏和焦点可见性放进同一验收链路：边缘固定 UI 用 safe-area-inset 补内边距；滚动容器设置至少覆盖底栏及安全区高度的 scroll-padding-bottom，使键盘或辅助技术聚焦控件不会躲到固定栏后；不要用 html/body overflow-x:hidden 掩盖横溢出。 实操：列出所有 fixed/sticky 顶部或底部栏及高度、安全区和滚动容器；生成按项目栏高替换的 scroll-padding-bottom，并逐项验收 Tab/读屏聚焦、短屏、320 CSS px、键盘和栏展开。横溢出定位具体过宽子元素，避免给 html/body 加 overflow-x:hidden。ChatGPT 可输出 CSS、测试矩阵和 PENDING 项，不能声称目标设备已通过。 可复制提示：html{scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px))}.bottom-bar{padding-bottom:max(.75rem,env(safe-area-inset-bottom,0px))} 请检查聚焦控件是否至少部分可见，不要用 body{overflow-x:hidden}掩盖溢出。 来源证据：官方原文给出 viewport-fit=cover、fixed bottom bar 的 safe-area padding，并明确固定栏可能遮住焦点元素，要求滚动容器设置包含栏高和安全区的 scroll-padding-bottom；同时明确不要在 html/body 使用 overflow-x:hidden 或 clip 掩盖过宽内容。日期按目录发布日期标注。"
+        },
+        {
+          "title": "用 field-sizing: content 让移动表单按内容伸缩，并设 min/max 边界",
+          "body": "整理日：2026-12-12；来源日期：2026-12-07（所属指南目录发布日期；单项指南页面未注明独立发布日期）。Chrome 指南说明 field-sizing: content 可让 input、select、textarea 随输入或选项变化；需设置最小/最大尺寸避免空输入塌缩或长内容撑破，textarea 需显式宽度，旧浏览器可固定尺寸回退。 实操：区分 input、select 与 textarea 的内容风险，生成 field-sizing: content、min/max-inline-size 或 max-block-size 约束，检查全局 width:100%/固定 height 是否覆盖该能力；输出 @supports/CSS.supports 分支和回退。于 320 CSS px、长占位符、长选项、中文长文案、横竖屏和键盘输入检查塌缩、横溢出和跳动。 可复制提示：input{field-sizing:content;width:auto;min-inline-size:15ch;max-inline-size:50ch}textarea{field-sizing:content;width:100%;min-block-size:3lh;max-block-size:10lh;height:auto} @supports not (field-sizing:content){/* 回退为固定尺寸 */} 来源证据：官方原文说明 field-sizing: content 使 input/select/textarea 随内容伸缩；要求 text input 设置 min-inline-size 与 max-inline-size，textarea 设置显式 width，select 设置 max-inline-size；给出 CSS.supports 与镜像伪元素回退，并建议不支持时接受固定尺寸回退。日期按目录发布日期标注。"
+        },
+        {
+          "title": "把 iOS Safari 修复变成六项真机发布闸门",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。社区实操型的 iOS 发布验收清单，可将移动 H5 设计稿/实现直接转为六个可复现的状态测试，补足视频失败态、下拉刷新和 200% 缩放等交付门槛。 方法：将六项作为强制验收状态：keyboard-open、safe-area-bottom、input-focus、autoplay-rejected、pull-to-refresh-edge、zoom-200。每项写出期望状态、失败截图和修复方向；没有真机时标为未实测。 可复制提示/验收：提示词：只改移动端交互，不改变文案。为 iPhone Safari 设计六态验收：底部输入框聚焦时键盘不遮挡 composer/footer；底栏用 height:calc(56px + env(safe-area-inset-bottom))；输入控件 computed font-size >=16px 且保留 pinch zoom；muted+playsinline 视频的 play() 失败显示可点击 poster；顶部下拉不误刷新；100%/200% 缩放无溢出。输出每态 DOM/CSS/JS、预期截图说明和未实测项。 适用边界与实测状态：高；原文已打开，发布日期由页面 time 元数据核验为绝对 UTC 日期；属于社区经验，未独立在实体 iPhone 上复测。"
+        },
+        {
+          "title": "用容器内在布局加两处真正的内容决策，做低端手机优先的多页 H5",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。适合 ChatGPT 生成 H5 初版与迭代的先内在布局、后少量断点方法：用 flex/grid 的容器宽度决定结构，用断点只做编辑性取舍，并把低端 Android、慢网、图片未到位作为设计约束。 方法：先为组件写最小/理想容器宽度与内容优先级，再用 flex-wrap、min-width:0、minmax(min(100%,X),1fr) 让它在 320px 内自然折行；只有标题层级、搜索位置或次要信息需要改变时才加断点。验收 320/360/768px 和 Slow 4G：无横向滚动、图片落位不跳、首屏可操作。 可复制提示/验收：提示词：为 320px 起步的移动内容 H5 生成单 CSS 方案，禁止用 overflow-x:hidden 掩盖溢出；主侧栏用 flex-wrap，主栏 600px/侧栏 300px 且两者 min-width:0；卡片用 repeat(auto-fill,minmax(min(100%,330px),1fr))；图片显式 width/height 或 aspect-ratio；系统字体；按钮命中区至少 44px。只允许两个断点：一个改变标题/搜索/hero named grid areas，一个隐藏次要分页信息。输出 320/360/768 验收清单。 适用边界与实测状态：高；原文已打开并核验绝对 UTC 日期；属于作者案例经验，未对其生产站或全部浏览器矩阵独立复测。"
+        },
+        {
+          "title": "用 320px 截图对照和状态回归修正移动首要动作、焦点与失败态",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。可直接借鉴的移动 H5 迭代与交付流程：先用 320/360 截图找层级与溢出问题，再把菜单、焦点、动效、剪贴板拒绝等状态写成回归测试；核心设计决策是保留首要动作、把非核心统计移出狭窄首屏，而非盲目压缩所有内容。 方法：让 ChatGPT 先输出 before/after 状态表，再按 320、360、768、1440px 生成实现和 Playwright 用例：首要 CTA 是否可见、菜单能否以 Escape/tab-out 退出、焦点是否可见、剪贴板拒绝是否仍可继续、长命令和多语言是否横溢出、减少动效是否真的移除延迟。将截图路径、测试结果和未覆盖项作为交付物。 可复制提示/验收：提示词：以 320px 为最窄目标，保留唯一首要 CTA Install 在 header；次要统计移到 demo 后；菜单支持 Escape、tab-out、outside click 和 breakpoint resize 关闭并归还焦点；独立控件 >=44px；焦点中的流程暂停动画，prefers-reduced-motion 移除 reveal delay；navigator.clipboard 拒绝时选中纯命令并显示可继续操作状态，绝不显示 copied 假成功。输出 320/360/768/1440 的 before/after 截图清单和 Playwright 回归用例。 适用边界与实测状态：高；GitHub 原文提供精确创建/更新时间、代码位置、截图尺寸和 QA 结果；社区 PR 经验，部分对比度/离线恢复明确未覆盖，未独立复跑全部测试。"
         }
       ],
       "prompt": "你是移动 Web / H5 设计评审专家。项目页面：[填写]；用户和网络场景：[填写]；目标浏览器（iOS Safari、Android Chrome、微信 WebView 等）及版本：[填写]；页面线框 / 截图 / 代码：[粘贴]；品牌、性能和无障碍约束：[填写]。\n请输出：1）移动端默认布局与扩展规则；2）viewport、横向溢出、图片和横竖屏检查；至少在 320 CSS px 验证普通内容重排，确需二维浏览的内容限制在自身容器；3）刘海 / 底部手势区 / 地址栏安全区策略；4）触控目标、焦点顺序、输入方式与软键盘出现后的布局；若 Android 原生宿主嵌入 WebView，另记录宿主的 IME 可见性与 bottom inset（WindowInsetsCompat），不要把原生 API 当作纯 H5 通用接口；5）首屏、局部加载、慢请求和失败 / 重试状态；6）分别针对 iOS Safari、Android Chrome 和 [内嵌浏览器] 的适配风险、降级方案与实机测试步骤；7）8 条按优先级排序的 QA（前置条件、操作、预期结果、严重度）。把官方规范、项目偏好和待实测能力分开；不要猜测浏览器支持。\n【iOS 独立 PWA 键盘分支】\n若目标包含 iOS 独立 PWA，请单独在真机比较 innerHeight、documentElement.clientHeight、visualViewport.height / offsetTop；验证键盘打开时输入框与提交区是否可见、收起后是否留空。把 100dvh / interactive-widget 作为待测分支，不默认保证；避免未经验证的 scrollIntoView 或 fixed 键盘偏移。\n【环境变量与 fallback 矩阵】\n先列 safe-area-inset、keyboard-inset、preferred-text-scale 等可能的 CSS env() 输入及浏览器支持风险；每项都给不支持时的 fallback，不假设固定栏会自动避开键盘。输出可重排布局和测试矩阵：320 CSS px、200% 文本、横竖屏、键盘打开/关闭、触控、Tab/Shift+Tab；至少记录 iOS Safari、Android Chrome、Firefox/目标 WebView 的实测与降级。把 WCAG 3.0 Developing 草案和现行规范分开。\n【复杂手势的替代路径】\n列出页面中的 swipe/drag/double-tap/pinch/多指手势；每项保留原交互并给出无需速度、压力或多指的替代路径，优先单指 tap 或连续 tap。为两种路径分别写触控、键盘/辅助技术、取消/失败和可见反馈验收；说明 W3C WCAG 3.0 是 Working Draft/Developing，哪些还需目标设备实测。\n【IME 安全的自定义 Enter 提交】\n为这个 H5 聊天/搜索/快速重命名输入框实现 IME 安全提交：保留原生 form 提交和显式“发送”按钮；textarea 中 Enter 发送、Shift+Enter 换行；keydown 时先 preventDefault，再检查 event.isComposing；为 Safari 兼容同时检查 event.keyCode === 229，命中任一条件只结束本次处理、不提交；否则调用 form.requestSubmit()。给输入框加匹配 label。请输出 HTML/JS 和中文、日文、韩文 IME 的 Android Chrome、iOS Safari、桌面浏览器测试步骤，并标出 keyCode 已废弃及待实测项。\n\n【短信验证码 WebOTP 渐进增强】\n请将验证码页实现为语义化 form 和一个 type=text 输入框：inputmode=numeric、autocomplete=one-time-code、pattern=\\d{6}、maxlength=6、required，并保留显式“验证”按钮。短信最后一行使用 @example.com #123456。支持时用 AbortController 管理 OTPCredential；手动提交、重发、路由离开或卸载时 abort；自动取得验证码后调用 form.requestSubmit()，不要调用 form.submit() 绕过校验。提示和格式说明放在输入框上方。输出 HTTPS/跨源 iframe 权限说明，以及 Android Chrome、iOS Safari、桌面和目标 WebView 的降级矩阵与真机测试步骤；不得假设所有浏览器支持 WebOTP。\n\n【Scroll Snap 单动作滑动删除】\n请把【列表】改造成 H5 单动作滑动删除：每行采用“左占位｜内容｜右占位”横向 track，使用 CSS Scroll Snap 与 overscroll-behavior-x:none，不用 pointermove 手写 transform。用 IntersectionObserver 管理反馈/提交阈值，仅初始化视口附近行；动态新增行用 MutationObserver 接入。保留带行名的删除按钮，按钮、键盘 Enter、滑动共用同一 commit；提供 role=status 播报和撤销。加入 prefers-reduced-motion、forced-colors，并给出 Android Chrome、iOS Safari、目标 WebView 在 320 CSS px、横竖屏、键盘开关和过度滚动下的实机验收步骤；注明原指南发布日期未显示，不要声称所有浏览器行为相同。\n\n【H5 地址栏/键盘/safe-area 分层】请先分清浏览器地址栏、软键盘、safe-area、必须保持可见的 composer。不要用 100dvh 解决软键盘；safe-area 用 env(safe-area-inset-bottom)。只有确需悬浮在键盘上的 composer 才在 visualViewport resize/scroll 中计算 `Math.max(0, window.innerHeight - visualViewport.height - visualViewport.offsetTop)` 写入 `--keyboard-inset`，bottom 使用该变量；文档主区优先自然滚动，避免全页双重偏移。若 visualViewport 不可用，降级自然滚动/显式提交。列出 iOS Safari、Android Chrome、目标微信 WebView 的实机步骤，未测试标 PENDING。\n\n【H5：IME-safe 回车提交与 Safari 回退】\n为【聊天/搜索/重命名】输入流程先写行为契约：中文/日文/韩文输入法合成中按 Enter、合成结束按 Enter、Shift+Enter、点击提交按钮、空值、重复提交和网络失败分别发生什么。使用语义 form、与 input/textarea 匹配的 label、button type=submit 和 form.requestSubmit()。若必须自定义 Enter：先 preventDefault，再检查 key=Enter、textarea 的 !shiftKey 与 !event.isComposing；对 Safari 目标环境补 keyCode===229，或若项目禁用废弃 API，则用 compositionend 的 event.timeStamp 建立 50ms 保护窗。保留显式按钮，不对已由 IME 正常处理的原生隐式提交重复加逻辑。输出代码与逐项测试矩阵；未在目标浏览器/WebView/设备运行的测试标 PENDING。\n\n【H5 语义导航按内容宽度适配】\n保持一棵语义化 <nav> 与普通链接：在容器实际宽度能容纳所有导航项时显示行内导航，否则用按钮折叠到可键盘操作的列表。用 ResizeObserver 观察容器并比较 scrollWidth/clientWidth；字体加载、翻译文案和旋转/resize 后重测。不要按手机/桌面角色猜宽度，也不要给普通导航链接加 menu/menuitem 语义。说明无 ResizeObserver/Popover 时的回退和测试矩阵；未在目标浏览器/WebView测试的项标 PENDING。\n\n【移动 H5 原生 dialog 覆盖层｜2026-11-22】\n先区分 modal、非 modal、菜单与 tooltip，不要把菜单做成 dialog。对阻断页面的 modal 使用语义化 <dialog> 与 showModal()（或注明 command=show-modal 的兼容性）；不要手写 role=dialog、aria-modal、焦点陷阱、inert 切换、Esc 监听或 html/body 锁滚动。提供 aria-labelledby 标题和有名称的操作按钮，对 dialog:modal 与 ::backdrop 设置 overscroll-behavior:contain。列出 Tab/Shift+Tab、读屏、Esc、Android 返回手势、背景不可操作、滚动隔离、短屏/软键盘及焦点返回测试；说明 closedby 不支持时的安全降级。iOS Safari、Android Chrome 和目标 WebView 未实测项标 PENDING。\n【H5：Baseline 浏览器支持与渐进增强交付闸门｜2026-11-24】\n先写明目标浏览器、最低支持版本及 Baseline 年份；逐项列出新 CSS / HTML / Web API 的支持状态、无支持时的具体破坏、回退类型（无代码增强、@supports、轻量零依赖 JS、按需 polyfill）和最小验收步骤。分别输出支持与不支持浏览器的手测路径，再提出一次只改一个变量的迭代。不要声称 ChatGPT 能自动读取最新 Baseline 或已运行兼容性测试；未核实来源、未运行的代码、浏览器、WebView 和设备均标 PENDING。\n\n【ChatGPT Sites：移动 H5 私有预览与发布闸门｜2026-11-26】\n@Sites 创建一个面向手机的活动报名 H5。目标用户：首次参加活动的人；首屏只突出活动名称、日期地点和“立即报名”CTA；议程、嘉宾、交通、FAQ 用短分组呈现。先生成私有预览，不要部署。按手机任务检查：窄屏不横向滚动即可看到活动信息和 CTA；从首屏到报名不超过 3 个明确步骤；长内容分组清楚且有导航/返回入口；保留已实现表单校验。每轮只改一项并重新看预览；指出所有未验证项。完成后先 Save a version；只有确认内容、交互和访问范围后再 Deploy/Share。Sites 是否可用取决于计划、地区和工作区；本提示未在真实账号/手机/浏览器运行，所有实测均为 PENDING。\n\n【响应式媒体资源与移动端裁切】\n针对【H5 页面】的主图，按窄屏/宽屏设计 picture/source 与 srcset/sizes 资源策略；说明移动端裁切焦点、需要独立构图的条件和预期资源尺寸，不要只把桌面大图缩小。结合真实内容找出布局开始变差的临界宽度；输出 320 CSS px、内容临界宽度、宽屏三档检查表：文字、溢出、主体可辨、实际加载的图片候选与资源大小。只把实际浏览器验证项标 PASS，其余标 PENDING。\n\n【ChatGPT Sites H5 发布闸门】先生成私有移动预览，不要发布；逐轮只改一个变量并记录固定项、待测项。检查 320 CSS px、目标浏览器、键盘/表单错误、完整 URL 与横向溢出。发布前单列 Share 受众、owner/editor/viewer 权限，区分保存版本与发布；若有数据库或上传文件，先导出代码并说明独立备份/回滚方案。未在真实账号测试的权限与功能标 PENDING。\n\n【ChatGPT Sites：角色、数据与连接账户权限矩阵】\n先不要发布这个 H5。请按 owner/editor/viewer 与 connected-app 访客逐项列出：谁能预览/发布/恢复代码、谁可访问 live database/secrets/storage、访客以哪个已连接账户和权限访问外部数据；标记每项来源和未知配置。另将代码、数据库记录、上传文件分开规划备份，并列出发布失败后检查步骤。输出 PASS/FAIL/PENDING；未在真实工作区和目标账号实测不得声称通过。",
@@ -1040,6 +1346,31 @@
           "title": "MDN：Responsive web design — Learn web development",
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
           "supports": "MDN 响应式设计指南，页面明确最后修改于 2026-11-30。建议断点由内容开始变差的位置决定，而非设备型号；使用弹性布局/相对单位，并用 picture、srcset、sizes 为不同视口提供适合的媒体资源，避免统一下载大图再缩小。它是通用 Web 指南，具体断点与裁切仍需目标浏览器验收。"
+        },
+        {
+          "title": "Responsive tables — Chrome Modern Web Guidance",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/responsive-table",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。保留原生 table/thead/tbody/th 语义；宽屏使用 sticky 表头/行头，窄容器用 @container 将行重排为卡片，并通过 CSS 伪元素显示列标签。 证据：官方正文要求标准 table/thead/tbody/th，wrapper 使用 tabindex=0、role=region 和 aria-label/aria-labelledby，宽屏 sticky；窄容器用 @container (width < 600px) 隐藏 thead、元素 display:block 和伪元素列标签。"
+        },
+        {
+          "title": "Pull to Reveal — Chrome Modern Web Guidance",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/pull-to-reveal",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。把搜索、筛选或刷新控件放在滚动区域顶部，初始隐藏在视口上方；用 scroll-initial-target: nearest、scroll-snap 和 scroll-snap-align 实现下拉揭示，并提供按钮操作和渐进增强回退。 证据：官方正文给出滚动容器、首个隐藏元素、主内容、scroll-initial-target: nearest、scroll-snap-type/align 五步流程；要求每个 pull action 有按钮或菜单项，给出 CSS.supports 和 scrollIntoView instant 回退，并说明不移动键盘焦点。"
+        },
+        {
+          "title": "Viewport-Aware Dropdowns — Chrome Modern Web Guidance",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/viewport-aware-dropdowns",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-07（官方 Modern Web Guidance 目录 Published；单项指南页未注明独立日期）。非模态更多操作或筛选面板使用 popover=auto 与隐式锚定；用 position-area 和 position-try-fallbacks 处理视口边缘溢出，并提供特性检测和 fixed bottom-sheet 回退。 证据：官方正文建议 popovertarget + popover=auto、position-area 的 3×3 网格和 position-try-fallbacks 的多方向翻转；区分普通 button group 与 ARIA menu，并给出 popover/anchor-name 检测、polyfill 和 fixed bottom bar 回退。"
+        },
+        {
+          "title": "Adapt to the form factor | Modern Web Guidance",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/user-experience/form-factor-adaptation",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-07（所属指南目录发布日期；单项指南页面未注明独立发布日期）。Chrome 指南把 safe-area、固定底栏和焦点可见性放进同一验收链路：边缘固定 UI 用 safe-area-inset 补内边距；滚动容器设置至少覆盖底栏及安全区高度的 scroll-padding-bottom，使键盘或辅助技术聚焦控件不会躲到固定栏后；不要用 html/body overflow-x:hidden 掩盖横溢出。 证据：官方原文给出 viewport-fit=cover、fixed bottom bar 的 safe-area padding，并明确固定栏可能遮住焦点元素，要求滚动容器设置包含栏高和安全区的 scroll-padding-bottom；同时明确不要在 html/body 使用 overflow-x:hidden 或 clip 掩盖过宽内容。日期按目录发布日期标注。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "Form Fields Automatically Fit Contents | Modern Web Guidance",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/forms/form-fields-automatically-fit-contents",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-07（所属指南目录发布日期；单项指南页面未注明独立发布日期）。Chrome 指南说明 field-sizing: content 可让 input、select、textarea 随输入或选项变化；需设置最小/最大尺寸避免空输入塌缩或长内容撑破，textarea 需显式宽度，旧浏览器可固定尺寸回退。 证据：官方原文说明 field-sizing: content 使 input/select/textarea 随内容伸缩；要求 text input 设置 min-inline-size 与 max-inline-size，textarea 设置显式 width，select 设置 max-inline-size；给出 CSS.supports 与镜像伪元素回退，并建议不支持时接受固定尺寸回退。日期按目录发布日期标注。 官方资料；适用性与未实测边界见对应原则。"
         }
       ],
       "community_sources": [
@@ -1062,6 +1393,21 @@
           "title": "Flavio Copes：A deep dive into ChatGPT Sites",
           "url": "https://flaviocopes.com/chatgpt-sites/",
           "supports": "开发者社区实操文章（2026-11-17）：提供可复用 @Sites 流程，建议先看预览并在手机上检查首屏 RSVP CTA，再逐轮修改；发布前先 Save a version，再 deploy。属于作者经验，不是规范或我们独立完成的设备测试。"
+        },
+        {
+          "title": "The six checks before you call an iOS Safari fix done",
+          "url": "https://dev.to/driftstack/the-six-checks-before-you-call-an-ios-safari-fix-done-2aoh",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。社区实操型的 iOS 发布验收清单，可将移动 H5 设计稿/实现直接转为六个可复现的状态测试，补足视频失败态、下拉刷新和 200% 缩放等交付门槛。 原文证据：DEV 原文 time 元数据显示 2026-12-12T02:03:22Z。作者要求在真实 iPhone Safari 上逐项检查：底部输入框聚焦时 visualViewport 缩小且 fixed footer 不遮挡；固定栏高度使用 calc(56px + env(safe-area-inset-bottom))；控件计算字号低于 16px 会触发自动缩放，不要用 maximum-scale=1 牺牲 pinch zoom，而应保持 16px 后视觉缩放并复测；视频使用 muted、playsinline 并处理 play() rejected promise；滚动容器设置 overscroll-behavior-y 并在真机测试顶部橡皮筋；最后在 100% 与 200% 缩放下检查布局和文字。原文明确说模拟器不能提供 rubber band 体验。 来源类别：社区经验。适用边界/未实测状态：高；原文已打开，发布日期由页面 time 元数据核验为绝对 UTC 日期；属于社区经验，未独立在实体 iPhone 上复测。"
+        },
+        {
+          "title": "A six-page music site UI in 14 KB of CSS and two media queries",
+          "url": "https://dev.to/satnambuilds/a-six-page-music-site-ui-in-14-kb-of-css-and-two-media-queries-3i9g",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。适合 ChatGPT 生成 H5 初版与迭代的先内在布局、后少量断点方法：用 flex/grid 的容器宽度决定结构，用断点只做编辑性取舍，并把低端 Android、慢网、图片未到位作为设计约束。 原文证据：DEV 原文 time 元数据显示 2026-12-12T08:53:17Z。作者给出可复用 CSS：.cols 使用 flex-wrap/gap，主栏 flex:999 1 600px、侧栏 flex:1 1 300px 且均 min-width:0；卡片用 repeat(auto-fill,minmax(min(100%,330px),1fr)) 避免 320px 手机横溢出；图片预先给尺寸或 aspect-ratio:1 防止加载位移；系统字体；交互元素最小 44px。只有两处媒体查询用于真正的内容/层级决定：移动端标题缩小、搜索框换行、hero 用 named grid areas 重排、分页隐藏次要页码；作者明确区分让布局根据空间自适应和决定移动端不显示什么。 来源类别：社区经验。适用边界/未实测状态：高；原文已打开并核验绝对 UTC 日期；属于作者案例经验，未对其生产站或全部浏览器矩阵独立复测。"
+        },
+        {
+          "title": "fix(web): keep Install and the workflow usable on small screens (Pull Request #16649)",
+          "url": "https://github.com/code-yeongyu/oh-my-openagent/pull/16649",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。可直接借鉴的移动 H5 迭代与交付流程：先用 320/360 截图找层级与溢出问题，再把菜单、焦点、动效、剪贴板拒绝等状态写成回归测试；核心设计决策是保留首要动作、把非核心统计移出狭窄首屏，而非盲目压缩所有内容。 原文证据：GitHub PR 原文记录 Created 2026-12-12T18:24:54Z、Updated 2026-12-12T19:03:13Z。具体改动：320px 仍保留 Install；移动菜单在 Escape、tab-out、outside click 和跨断点 resize 时关闭；独立触控目标至少 44px；workflow 焦点保持且聚焦时暂停 replay；prefers-reduced-motion 去掉 reveal delay；clipboard 被拒绝时选择当前命令（不含 shell prompt）并清除假成功；安装指南命令/表格换行。PR 给出 360/768/1440 对照截图、320px/多语言/主题切换测试，并报告 403 单测、75 个 Chromium 测试、WebKit 320/360/768/1440 检查；同时明确对比度部分颜色和离线恢复仍未完全覆盖。 来源类别：社区经验。适用边界/未实测状态：高；GitHub 原文提供精确创建/更新时间、代码位置、截图尺寸和 QA 结果；社区 PR 经验，部分对比度/离线恢复明确未覆盖，未独立复跑全部测试。"
         }
       ],
       "caveat": "iOS Safari、Android Chrome、微信内嵌浏览器和其他 WebView 的视口、键盘与固定定位行为可能不同。Chrome 的 VirtualKeyboard API 不是所有浏览器通用能力；关键路径要在目标设备上实测。\n\n11/19 社区来源给出 visualViewport 实现示例；VirtualKeyboard API limited availability/experimental/secure context，不能外推到 Safari 或微信 WebView。视觉视口在键盘动画/缩放/PWA 中可能为近似值，需实机验证。\n11/21 更新：新增导航宽度测量方法尚未在 iOS Safari、Android Chrome 或目标 WebView 实测；PENDING。\n2026-11-22 更新：原生 dialog、返回手势、焦点回返、滚动隔离和 closedby 浏览器兼容均未运行验证，PENDING；Chrome 指南不等于本项目测试结果。\n2026-11-24 更新：Baseline 浏览器支持策略来自 Chrome 官方指导；未验证 ChatGPT 是否可读取 Baseline 数据，代码、浏览器兼容性、WebView 与设备回归均未运行，PENDING。\n2026-11-26 更新：ChatGPT Sites 的计划/地区/工作区可用性需按账号确认；本次未运行模型、Sites 预览、生成代码、手机/浏览器/视觉/可访问性/性能/表单后端或发布权限测试，均为 PENDING。没有通过筛选的当日社媒帖；本条社区方法来自 2026-11-17 开发者社区文章，官方产品发布时间与操作说明分列。\n2026-12-09 新增：根据 OpenAI Sites 帮助页更新（12/07）；真实账号、工作区权限、发布与数据恢复未实测。代码版本回滚不等于数据回滚。"
@@ -1147,6 +1493,50 @@
         {
           "title": "Android 18 Beta：回归系统键盘焦点快捷键与真实字体度量",
           "body": "2026-12-10 整理（Android 官方行为变更页；搜索结果显示约 12/08 更新，正文未标绝对更新时间，属近似日期）。针对 Android 18/API 38，检查 Meta+Back、Meta+F1、Meta+Shift+Back、Meta+Shift+F1 与 App 自定义快捷键冲突及跨窗口焦点切换；用真实 Urdu/Nastaliq 和项目本地化长文本在大字号下检查裁切、重叠、行高与容器增长，优先动态高度。此为 Beta 行为；未在目标模拟器/实机验证标 PENDING。"
+        },
+        {
+          "title": "把 Compose Accessibility Test Framework 检查接入组件测试",
+          "body": "Compose 1.8.0 起，在 AndroidComposeTestRule 中启用 Accessibility Test Framework，把缺少标签、对比度、触控目标和遍历顺序问题作为组件测试失败条件，再结合 TalkBack/Switch Access 人工复核。 操作：androidTest 引入 ui-test-junit4-accessibility；调用 enableAccessibilityChecks()，在关键动作后或测试末尾调用 onRoot().tryPerformAccessibilityChecks()；需要更严格时配置 AccessibilityValidator。仅适用于 Android Jetpack Compose。 可复制示例：@get:Rule val composeTestRule = createAndroidComposeRule<ComponentActivity>()\n@Test fun accessibilityGate() { composeTestRule.setContent { MyScreen() }; composeTestRule.enableAccessibilityChecks(); composeTestRule.onRoot().tryPerformAccessibilityChecks() } 来源日期：2026-12-09。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用 Compose Multipreview 先做多尺寸、字号、主题的设计回归",
+          "body": "用 @PreviewScreenSizes、@PreviewFontScales、@PreviewLightDark 和 @PreviewDynamicColors 并列查看尺寸、字号、主题和动态配色；用交互预览和 LocalInspectionMode 样例数据做设计阶段检查。 操作：在预览组件上组合 Multipreview 注解；项目特定矩阵可定义组合注解；用 Interactive mode 检查点击、输入、状态和手势；用 LocalInspectionMode 替换网络样例。预览不能替代模拟器/真机。 可复制示例：@PreviewScreenSizes\n@PreviewFontScales\n@PreviewLightDark\n@Composable\nfun ProfilePreview() { MaterialTheme { ProfileScreen(name = \"超长中文用户名示例\", isLoading = false) } } 来源日期：2026-12-09。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用 Espresso Device API 同步回归旋转与折叠状态",
+          "body": "在 Android 虚拟设备测试中编程触发竖横屏、折叠和展开，并立即断言 Compose 节点的导航栏/底部栏和状态；用 RequiresDeviceMode 自动跳过不支持设备。 操作：启用 emulatorControl，配置 testOptions emulatorControl，加入 espresso-device；Android 17/API 37+ 按文档配置 ACCESS_LOCAL_NETWORK；使用 ScreenOrientationRule、onDevice().setScreenOrientation、setClosedMode/setFlatMode 和 Compose 断言。仅是虚拟设备测试，不是真机保证。 可复制示例：@Test fun rotationChangesNavigation() { onDevice().setScreenOrientation(ScreenOrientation.LANDSCAPE); composeTestRule.onNodeWithTag(\"NavRail\").assertIsDisplayed(); composeTestRule.onNodeWithTag(\"BottomBar\").assertDoesNotExist() }\n@Test @RequiresDeviceMode(mode = FLAT) fun unfoldChangesLayout() { onDevice().setClosedMode(); onDevice().setFlatMode(); composeTestRule.onNodeWithTag(\"NavRail\").assertIsDisplayed() } 来源日期：2026-12-08。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "把 Views→Compose 迁移做成“先计划、再视觉审计、再灰度”的可回滚闭环",
+          "body": "整理日：2026-12-12；来源日期：2026-12-09。Android Developers 于 2026-12-09 发布 Android Studio Rabbit 3 的 Views to Compose migration：分析布局及代码、适配测试、迁移主题和交互，并用迁移前后截图生成 visual audit report；agent 先写计划等待批准，可用 feature flag 保留 XML fallback。 实操：先选 2–3 个自包含页面；在 Android Studio Rabbit 3 中执行单 XML 或整项目迁移，让 agent 输出并等待批准 migration plan。准备或生成截图测试；迁移后核对前后截图和 visual audit report，差异存在时不得标记完成；用 feature flag 灰度发布并保留 XML 回退，继续 code review、CI 和测试。 可复制提示：请只规划，不改代码：把登录、设置和详情三个 XML 页面迁移到 Jetpack Compose。先列布局/主题/状态/交互/动画/现有测试依赖，生成逐页迁移计划和风险；为每页定义迁移前后截图比较、语义/交互回归与 visual audit 验收。未经我批准不要修改；上线用现有 feature flag，保留 XML fallback。 来源证据：官方原文日期为 09 Dec 2026；明确给出单 XML 与整项目入口，覆盖 layouts/styles/themes、Activity/Fragment/RecyclerView/custom View 周边代码、unit/UI tests 和 build setup；迁移前后截图由截图测试或 agent 生成测试提供，Android Studio 记录 visual audit report，存在差异不得报告完成；agent 先写计划并等待批准，可用 feature flag 保留 XML fallback。"
+        },
+        {
+          "title": "用 Material 3 主题契约生成 Android 原生视觉方案，并显式处理动态色与实验 API",
+          "body": "整理日：2026-12-12；来源日期：2026-12-09。Android Developers 的 Material 3 in Compose 页面于 2026-12-09 更新，说明 Material 3 Expressive，并将主题拆为 color scheme、typography、shapes；支持 Android 12+ 动态色及低版本自定义色板回退，部分 API 需 ExperimentalMaterial3Api。 实操：输出品牌源色、语义色角色、明暗主题、动态色可用/不可用回退、Typography 和 Shapes；用 Material Theme Builder 生成主题代码，组件只引用 MaterialTheme，不散落原始色值。记录实验 API opt-in、库版本和替代方案，在 Android 12+ 与低版本验收动态色、对比度、深色和字号。 可复制提示：请为 Android Jetpack Compose 设计主题契约：输出品牌源色到语义色角色的映射、light/dark ColorScheme、Android 12+ 动态色和低版本 fallback、Typography 及 Shapes。所有组件只能引用 MaterialTheme，不得写屏幕级原始颜色。列出实验 API、库版本、opt-in 项，并给出默认/深色/动态色/最大字号验收；未运行标 PENDING。 来源证据：官方页面元数据标为 Last updated 2026-12-09 UTC；正文说明 Compose 支持 Material 3 Expressive，主题包含 color scheme、typography、shapes；给出 MaterialTheme、Material Theme Builder、明暗选择、Android 12+ dynamicLightColorScheme/dynamicDarkColorScheme 及不可用时回退到自定义色板，并说明部分 API 需 ExperimentalMaterial3Api。"
+        },
+        {
+          "title": "用一条回归命令扫 RTL、伪本地化和 200% 字号，再叠加视觉与无障碍闸门",
+          "body": "整理日：2026-12-12；来源日期：2026-12-08。Luis Peixoto 于 2026-12-08 展示 EmuLabZip：用 Android 伪本地化 en-XA/ar-XB、字号比例和 layout heuristics 检查文字溢出、裁切、RTL 未镜像，再以 sweep、PNG 视觉回归和基础无障碍检查接入 CI。 实操：安装 MIT 开源 CLI；切换 en-XA、ar-XB 和字号，运行 i18n check；用 i18n sweep 组合语言与 100/130/200 比例并用 --fail-on-worse 让变差退出 1；通过后保存 visual capture/compare 基线，用 a11y --fail-on error 检查标签、触控目标和对比度。保留人工复核，自绘文字、图标字体和游戏画布不视为覆盖；本次未安装或运行。 可复制提示：emulabzip control locale en-XA --app com.example.shop\nemulabzip control locale ar-XB --app com.example.shop\nemulabzip control font-scale 200\nemulabzip i18n sweep --app com.example.shop --locales en-XA,ar-XB --scales 100,130,200 --fail-on-worse\nemulabzip visual compare home --status-bar\nemulabzip a11y --fail-on error 来源证据：DEV 原帖显示 Posted on Dec 8、Edited on Dec 8；正文给出 locale、font-scale、text-off-screen、text-clipped-by-parent、text-cut-off、rtl-not-mirrored、i18n sweep、--fail-on-worse、恢复设备设置、visual capture/compare/update、a11y --fail-on error 等命令，并明确 heuristics 看 views 而非 glyphs。作者 GitHub 项目页已打开，确认 MIT 开源并支持 Android emulator/iOS simulator。"
+        },
+        {
+          "title": "把移动 App 设计系统写成 token—组件状态—平台差异—CI 的可核验契约",
+          "body": "整理日：2026-12-12；来源日期：2026-12-08。Mosmox 原始文章于 2026-12-08 发布，给出 iOS/Android 设计系统落地流程：primitive/semantic/component 三层 token、Figma Variables 的 light/dark modes、token JSON 入 Git 生成平台资源、组件 variant/size/state 对齐，以及每种模式的对比度 CI。 实操：逐屏盘点颜色、字体、间距和状态，归并为三层 token；让 Figma collection 镜像层级并使用 Light/Dark modes；token JSON 入 Git，由 Style Dictionary 或等价工具生成 iOS 与 Android 资源，禁止手改生成文件；统一组件 variant/size/state，跑各主题对比度 CI，同时保留平台返回、switch、date picker、context menu 等原生差异。 可复制提示：请为【App】先输出设计系统契约，不画高保真：A. primitive/semantic/component token JSON 命名；B. Figma Variables 的 Light/Dark modes；C. Button/Input/List/Navigation/Feedback 的 variant、size、state 矩阵；D. iOS 与 Android 各自生成资源的边界；E. 每种主题模式的对比度 CI 规则与 PENDING 项。组件代码不得直接引用 primitive；生成文件不得手改；保留平台返回和系统控件差异。 来源证据：作者原始页页首标注 Mosmox journal 08.12.2026；正文定义 primitive→semantic→component 三层 token，要求 Figma Variables collection 镜像层级、Light/Dark modes 和代码同名；列出同步方式、token JSON 入 Git、生成文件禁止手改、统一 variant/size/state、逐屏 audit、CI 对比度、渐进迁移、owner/changelog，并明确共享系统不等于两平台完全同形。"
+        },
+        {
+          "title": "把车载搜索的“输入—反馈—状态”契约转成原生 App 搜索验收模板",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。这是一个可直接套用到原生移动搜索/筛选页的状态契约：输入变化、加载阈值、空首屏、键盘可见性和设备约束都被拆成可验收规则，而不是只描述视觉样式。 方法：先让 ChatGPT 输出 SearchScreen 的状态机，再按 compact/expanded、键盘显示/隐藏和 slow query 三组构图；把每条 MUST/SHOULD 变成测试用例。对非车载 App，只保留输入—结果—loading—空态契约，不照搬驾驶限制。 可复制提示/验收：提示词：‘为原生移动端搜索页设计状态机与 Compose/SwiftUI 伪代码：输入每次变化更新结果；查询预计>1秒显示loading；无初始结果时立即打开键盘；有历史结果时先展示内容；分别给出键盘可见、无结果、慢查询、结果列表超出容器限制四张状态构图，并输出逐项验收清单。’ 验收：输入后列表更新；慢查询有 loading；首次打开不是空白死屏；键盘不遮挡输入；列表数量遵守宿主窗口约束。 适用边界与实测状态：高：原文已实际打开，绝对更新日由搜索结果页和页面元信息核验；未在真实车机或具体 App 中实测，ConstraintManager 行数限制不能直接推断为手机端规则。"
+        },
+        {
+          "title": "共享屏幕逻辑，但把导航栏、返回手势和窗口 chrome 交给原生壳",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。社区实作给出一条可落地的跨平台构图边界：共享内容、状态和屏幕视觉，平台原生负责用户强预期的导航与系统 chrome。这样能避免用一套跨平台控件抹平 iPhone 返回手势或 Mac 窗口体验。 方法：在 ChatGPT 设计任务中先声明 shared screen contract，再列出每个平台的 native-owned surface；要求输出 Android、iOS、macOS 三张同内容不同 chrome 的线框，并为每个原生壳生成 title/back/actions/visibility 接口。交付时先审 shared screen，再单独做平台视觉审计。 可复制提示/验收：提示词：‘设计一个 Compose Multiplatform 原生 App。共享：screen content、navigation intent、state、strings；iOS 原生拥有 tab bar、navigation stack、back swipe、navigation bar；Android 原生拥有系统返回和 edge-to-edge；macOS 原生拥有窗口菜单。请输出 commonMain 接口、iOS composition-local 注入点、三平台线框，以及每个平台必须单独验收的 chrome 行为。禁止在 shared screen 内硬编码平台导航栏。’ 验收：iOS 侧滑返回由 UIKit；导航标题/返回/动作可由 screen 声明但由壳渲染；共享层不依赖 UIKit/AppKit；新增一个 bar 行为能明确列出各平台改动。 适用边界与实测状态：高：全文已打开并核验原句、目录和代码架构；这是单个作者的社区经验，不是 Apple/Google 规范；未独立编译或验证作者约 230 行成本。"
+        },
+        {
+          "title": "用进程级 replay 快照消除 Home 首帧空白，再把异常空列表延迟重试",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。这是一套面向高频打开 Home/首页的‘首帧优先’状态策略：把加载从每个屏幕各自重复执行改为进程级共享，并用快照填充初始 UI，同时防止瞬时 binder 空读污染缓存。 方法：让 ChatGPT 先画数据状态时序图，再生成 repository/ViewModel/UI 三层实现；明确区分 cached content、refreshing、empty、error，要求缓存命中时不显示空骨架，只有真正无缓存才显示占位。对高频入口做冷启动、进程温启动、权限/系统服务瞬时空读三轮验收。 可复制提示/验收：提示词：‘为 Android Compose Home 设计首帧状态方案：进程级共享数据流 replay=1；ViewModel 初值读取 replayCache；首次系统扫描为空时延迟400ms只重试一次，非空才发布；缓存命中时显示旧内容并标记 refreshing，不显示空白；请生成 Kotlin 伪代码、状态图和测试矩阵。’ 验收：温启动第一帧有上次内容；刷新不闪空；瞬时空读不会覆盖非空缓存；无缓存时仍有明确 empty/loading/error；必须记录真实冷启动耗时，不能把作者的400ms当作通用常数。 适用边界与实测状态：中高：全文已打开，代码片段和作者未实测声明均可核验；属于社区项目经验，作者明确没有设备实测、基准数据和完整测试，400ms及进程常驻 scope 需在目标产品中重新测量。"
+        },
+        {
+          "title": "用实时字号变化与极端内容矩阵守住 Home 首屏和共享卡片",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-13（正文记录 Updated 2026-12-13T03:09:23Z；合并时间同日；创建时间为2026-12-12，不将创建日作为本期日期依据）。这是一套可直接转成 ChatGPT 设计审查/实现任务的“极端内容 + 实时变化”方法：不要只看默认静态截图，而是让首屏在系统字号实时改变、最长文案、空数据、三位数数值、深色模式和跨端状态下重新布局。关键不是把文字缩小，而是把会冲突的元素拆行、把状态值与其几何容器绑定、让 CTA 和共享卡片允许多行/增高，并检查下一个屏幕是否仍有独立溢出风险。 方法：把下面提示词直接交给 ChatGPT（再附上首屏截图、组件代码或设计稿）：\n\"请按原生 iOS/Android 设计审计 Home 首屏和共享内容卡片，不得用缩小字号或截断作为修复。先列出 greeting、日期、tab、进度 gauge、百分比、CTA、卡片标题/时长/按钮在默认字号与最大无障碍字号下的几何约束。然后模拟系统字号实时从默认切换到最大：所有依赖字号/行高的容器必须重新测量，必要时将 greeting 独立成行；日期和 tab 不得互相覆盖；多位数百分比与 line-height 一起适配；CTA 允许多行但保留原生按钮样式；卡片标题、时长、Start 标签可增高而不截断。生成状态矩阵：正常/最大字号、浅色/深色、空状态、0%/100%、最长 greeting、三位数 streak、最短文案、跨 iOS/Android。输出逐项改动、具体约束/断点、截图检查清单和未覆盖的后续屏幕。\"\n执行验证时至少覆盖：iPhone SE 最大字号；实时改字号后滚动；空状态；浅色/深色；0%/100% 进度；最长 greeting；三位数 streak；从 CTA 导航；Android 对应完成目标。若有条件，再运行 typecheck/test；不能把静态预览或未运行的检查写成已验证。 可复制提示/验收：可复制的设计交付示例：\n- Home header：最大字号时 greeting 独占一行；日期单元格允许增高，tab 标签不与日期重叠。\n- Daily goal：最大字号时 caption 移到 gauge 上方；百分比文本和 line-height 绑定同一容器，100% 或三位数 streak 不越出刻度。\n- 首个 CTA：Start Practicing 使用可换行的原生按钮样式，空 gauge 与按钮在深色模式仍保持清晰层级。\n- PassageCard：标题、时长、Start 作为可增长内容，卡片高度随内容增长，不使用 lineLimit 截断。\n- 交付表：截图分别标注 iPhone SE/最大字号/浅色/深色/空状态/0%/100%/最长 greeting/三位数 streak，并单独列出后续 Practice 屏幕仍可能溢出的未覆盖项。 适用边界与实测状态：中高。正文日期、改动、截图链接和验证步骤均已打开核验；方法适用于原生 iOS/Android 首屏、卡片和跨端设计审查，也可用于让 ChatGPT 生成实现任务。未实测该仓库、未运行其 Bun 命令、未独立验证截图或设备行为；PR 自身明确后续 Practice 屏幕仍可能在最大字号溢出。具体 API/布局实现（SwiftUI、Compose 或 Views）需按项目改写，不能据此声称所有平台已通过。"
         }
       ],
       "prompt": "你是原生 App 设计评审员。平台【iOS / Android / 双平台：[填写]】；技术栈：[填写]；产品场景和核心任务：[填写]；现有页面树 / 线框：[粘贴]；数据、网络、权限、登录情况：[填写]；用户与无障碍要求：[填写]。\n请输出：1）导航层级、返回、深链和状态保留，并区分 iOS / Android 惯例；2）各页面状态矩阵，覆盖初始加载、刷新、成功、首次为空、无搜索结果、错误、权限不足、离线；每个状态写触发条件、文案、操作、是否保留内容；3）控件名称 / 角色 / 状态、阅读顺序、动态字体、对比度、触控区域、非颜色提示和 VoiceOver / TalkBack 播报建议；按实际可用尺寸类而非设备名规划布局，并检查最大辅助文字尺寸下并排内容是否需要改为堆叠；4）5 条可执行 QA，至少覆盖返回、深链、重复重试、断网、空结果、读屏和大字体；5）风险和待查证平台规则。不要编造 API 或规范数字。分别依据 iOS size class 与 Android window width class 给出 compact / medium / expanded 布局；说明 reflow / reveal / presentation change 与旋转、折叠、分屏后的状态保持。\n【Android 17 自定义输入】\n若页面使用自定义 Android InputConnection，补充 Android 17 CJKV 组合输入与 TalkBack 验收：候选组合阶段与最终提交阶段是否能被读屏区分？若使用标准 TextView，标注“默认支持、无需额外适配”；不要将此 API 假设为 iOS 规则。\n【动态字号压力测试交付单】\n为每个关键组件输出默认、iOS small/medium/large/extra large（含 AX3/AX5）与 Android 系统放大/最大字号矩阵；标注哪些文字可换行、并排元素何时转纵向、什么信息不可截断、读屏名称与失败回退。若 Compose Material 3 支持 Text autoSize，可列为实现选项并注明库版本；不可用缩小正文来掩盖布局问题。每个状态给截图/录屏和可观察验收。\n【Compose 缩放策略决策卡】\n仅针对 Android Jetpack Compose。根据页面是阅读密集还是视觉结构化，在 density scaling 与 font scaling 中二选一并说明理由，不要叠加；说明 Modifier.transformable 只检测手势而非自动缩放。交付最小/默认/最大比例、非手势调节与重置入口、设置保存、组件重排规则；分别测试应用内缩放与系统 font/display scale，并记录横移、截断、重叠、焦点与 TalkBack。\n【Compose PlaceholderSpan 字体缩放回归】\n请为 Jetpack Compose 生成“非线性字体缩放回归矩阵”，分别覆盖 Compose UI 1.12.1 与 1.13.0-rc01。测试普通 Text、AnnotatedString、InlineTextContent/PlaceholderSpan、按钮标签、长中文、英文和 CJKV 混排；系统字体比例至少默认、200%、最大无障碍档。用 Compose UI test 或截图测试验收：占位符尺寸随字体规则变化、无重叠/裁切、换行可读、按钮可操作、TalkBack 节点名称与顺序不变。不要把 RC 行为写成稳定平台保证。\n\n【Compose Material 3 组件无障碍版本回归】\n只针对 Android Jetpack Compose Material 3，为 ExposedDropdownMenuBox（editable field）、带 prefix/suffix 的 TextField/OutlinedTextField、ScrollField、RichTooltip/PlainTooltip 生成升级前后回归用例。分别使用 TalkBack 与 Switch Access，列出最小状态、操作步骤、期望焦点/播报/可激活动作；在小屏和最大系统字体下检查 Tooltip 是否裁切。记录 Material3/Compose、Android、字体比例与窗口尺寸；只有项目版本包含对应修复时才期待通过，不外推到 iOS、原生 Views 或其他框架。\n\n【原生 App 扫描漏屏 CI 闸门】\n平台：【Android Compose/Android Views/iOS XCUITest】；关键路径：【登录、首页、搜索、详情、编辑、错误、空状态】；字号：【默认、最大系统/辅助字号】。逐屏运行无障碍扫描并输出 screen_id、路径、扫描状态、规则失败、截图与 HTML 报告。iOS 若报告提供 skippedScanCount，CI 在其大于 0 时失败；Android Compose 列出预期 screen_id 并与实际扫描结果对照，漏屏或结果为空时失败；不要假定各平台都有同名覆盖字段。对每个失败给出原生控件/语义树定位、复现步骤和修复后重跑方式；标明哪些仍需 TalkBack/VoiceOver、Switch Access 或真实设备人工验证。固定库版本，不要声称自动扫描覆盖全部问题。\n\n【macOS beta 权限 onboarding 状态矩阵】只针对 macOS 27.3 beta 2。先按功能列出实际需要控制的 App/文件夹，区分 System & App Protection Override、Accessibility、Full Disk Access 的必需与可选；只请求当前任务最小范围。分别设计首次解释、部分授权、ask each time、取消、拒绝、撤销后的状态，保证无权限的无关功能仍可用，并为跨 App 控制显示对象、范围、失败原因和重试入口。标明 beta/系统版本，不声称已获权或实测。\n\n【macOS 触控屏：悬停隐藏控件状态矩阵】\n目标：【macOS 版本、设备是否有触控显示屏、AppKit/SwiftUI、页面与用户任务】。扫描仅在 pointer hover 出现的控件，表格列出区域、作用、是否 essential、已有触控等价路径、selection/焦点影响、是否放入 context menu。对 essential 隐藏控件设计状态：默认隐藏→触摸大致区域只显现不执行→再次触摸执行→操作后或数秒后隐藏→touch-and-hold 提供短 context menu；定义取消、点外、切回键盘/指针行为。侧栏标题/行和标签页关闭按钮分别规定显现与执行规则。保持当前选择，不让控件显现改变 selection；键盘、trackpad、touch 三条路径结果等价，鼠标/键盘控件密度不变。输出线框标注、状态转移和可观察验收项；未在目标 macOS 触控设备运行的项目标 PENDING。\n\n【Android 16 / API 36 UI 适配矩阵】\n先问清 targetSdk、Views/Compose、导航栈和目标设备；逐屏列出状态栏/导航栏/IME Insets、系统返回 Start/Progress/Cancel/Commit、旋转/折叠/分屏/窗口缩放与状态恢复。分别给出适用的 WindowInsets 与预测性返回 API，并标出需移除的旧式返回拦截；不要在未确认项目架构时直接替换代码。输出可执行验收矩阵；未在 Android 16/API 36 模拟器或目标设备跑过的项全部标 PENDING。\n\n【Google Play 折叠屏 Tier 3 发布闸门｜2026-11-22】\n仅针对 Android 原生/Jetpack Compose。按 Adaptive app quality Tier 3 列出逐项 PASS/FAIL/PENDING：在 1:1 与 4:3 折叠设备/模拟器覆盖旋转、折叠/展开、分屏调整、桌面窗口最小化/恢复；检查内容不留 letterbox/溢出，滚动位置、文本输入、键盘和媒体播放状态保持，多窗口/multi-resume 可用，非焦点窗口更新且摄像头/麦克风正确让渡。另规划手机及折叠屏商店截图，明确 1:1、4:3 内屏和 10:16 外屏所需展示的适配能力。标注新要求 2027 年 4 月生效；不要声称已跑模拟器、真机或上传 Play Console。\n【原生 App：Home—专属入口—Explore 导航分层｜2026-11-24】\n为【App / 用户任务】设计底部导航：Home 负责新建和继续任务；第二个独立 tab 只承载【一个高频、持续会话型核心对象】；Explore 作为工具/功能目录。先只输出各 tab 职责、页面层级、进入/返回路径和空状态，不改变配色、图标、卡片或动效。下一轮再只测试“长按目录项→固定到 tab bar”与“长按已固定项→取消/替换”，列出可发现性、可逆性和返回路径验收项。区分官方已发布的 ChatGPT 移动端操作与本项目设计建议；不声称所有账号、地区、设备都可用，未运行的原生代码、真机、读屏和发布测试标 PENDING。\n\n【Android 原生逐屏布局契约】按 portrait/landscape × compact/medium/expanded 检查该页面；对含输入页面列出键盘隐藏/出现/聚焦/错误状态，确保输入不被 IME、系统栏或刘海遮挡。标注 containment、对齐、间距、操作数、图片 content-fit/裁切及 alignment/constraints/gravity。输出 PASS/FAIL/PENDING；未在目标设备运行的项目标 PENDING。\n\n【Android 18 Beta 原生 App 回归】仅针对 Android 18 API 38 Beta 1。为页面树输出三组矩阵：A. 默认字体由厂商替换时，检查标题/正文/按钮的换行、容器增长、截断与重叠，不假设 Roboto 度量或固定行数；B. 桌面窗口旋转时检查可见边界、左右平铺、导航、滚动与输入状态保持；C. 自定义硬件键盘列出已知/未知 keycode 的焦点、提交和快捷操作结果。每项给复现步骤、证据和 PASS/FAIL/PENDING；未在 Beta 设备运行不标 PASS。\n\n【Android 18 Beta：系统快捷键与本地化文字回归】\n仅针对 Android 18/API 38，列出 App 自定义快捷键并与 Meta+Back、Meta+F1、Meta+Shift+Back、Meta+Shift+F1 做冲突矩阵；覆盖应用窗口、系统栏、浮窗/PiP 间焦点切换。再用真实中文、英文和 Urdu/Nastaliq 文案在默认、200%及最大字号检查裁切、重叠、换行、行高、容器增长和读屏焦点，禁止用英文假文本代替本地化测量。优先动态高度；未在 Android 18 Beta 设备实测全部标 PENDING。",
@@ -1314,6 +1704,36 @@
           "title": "Android Developers：Android 18 features and behavior changes",
           "url": "https://developer.android.com/about/versions/18/features-and-changes",
           "supports": "Android Developers 的 Android 18/API 38 行为变更文档：全局键盘焦点切换快捷键可能先于应用拦截自定义键盘事件；Minikin/StaticLayout 的垂直度量变化和 Urdu Nastaliq 字形可能暴露固定高度裁切/重叠，建议用真实本地化文本并优先动态高度。搜索结果在 2026-12-10 显示约 2 天前更新，正文无绝对更新时间；按 Android 18 Beta 处理。"
+        },
+        {
+          "title": "Testing in Jetpack Compose",
+          "url": "https://developer.android.com/develop/ui/compose/accessibility/testing",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-09。Compose 1.8.0 起，在 AndroidComposeTestRule 中启用 Accessibility Test Framework，把缺少标签、对比度、触控目标和遍历顺序问题作为组件测试失败条件，再结合 TalkBack/Switch Access 人工复核。 证据：页面可打开并明确说明 Compose 1.8.0 起可用；要求添加 ui-test-junit4-accessibility、调用 enableAccessibilityChecks() 和 tryPerformAccessibilityChecks()，并列出标签、对比度、触控目标、遍历顺序检查及手工测试边界。"
+        },
+        {
+          "title": "Preview your UI with composable previews",
+          "url": "https://developer.android.com/develop/ui/compose/tooling/previews",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-09。用 @PreviewScreenSizes、@PreviewFontScales、@PreviewLightDark 和 @PreviewDynamicColors 并列查看尺寸、字号、主题和动态配色；用交互预览和 LocalInspectionMode 样例数据做设计阶段检查。 证据：页面可打开并标注 Last updated 2026-12-09 UTC；正文列出四种 Multipreview 模板、Interactive mode 和 LocalInspectionMode，并说明无网络及 Android framework 限制。"
+        },
+        {
+          "title": "Test against screen configuration changes with the Espresso Device API",
+          "url": "https://developer.android.com/studio/test/espresso-api",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-08。在 Android 虚拟设备测试中编程触发竖横屏、折叠和展开，并立即断言 Compose 节点的导航栏/底部栏和状态；用 RequiresDeviceMode 自动跳过不支持设备。 证据：页面可打开，元数据核验到 2026-12-08；正文给出依赖/config、ScreenOrientationRule、旋转和折叠 API、Compose 断言以及 RequiresDeviceMode 条件跳过。"
+        },
+        {
+          "title": "Migrate your Views UI to Jetpack Compose with Android Studio",
+          "url": "https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-09。Android Developers 于 2026-12-09 发布 Android Studio Rabbit 3 的 Views to Compose migration：分析布局及代码、适配测试、迁移主题和交互，并用迁移前后截图生成 visual audit report；agent 先写计划等待批准，可用 feature flag 保留 XML fallback。 证据：官方原文日期为 09 Dec 2026；明确给出单 XML 与整项目入口，覆盖 layouts/styles/themes、Activity/Fragment/RecyclerView/custom View 周边代码、unit/UI tests 和 build setup；迁移前后截图由截图测试或 agent 生成测试提供，Android Studio 记录 visual audit report，存在差异不得报告完成；agent 先写计划并等待批准，可用 feature flag 保留 XML fallback。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "Material Design 3 in Compose",
+          "url": "https://developer.android.com/develop/ui/compose/designsystems/material3",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-09。Android Developers 的 Material 3 in Compose 页面于 2026-12-09 更新，说明 Material 3 Expressive，并将主题拆为 color scheme、typography、shapes；支持 Android 12+ 动态色及低版本自定义色板回退，部分 API 需 ExperimentalMaterial3Api。 证据：官方页面元数据标为 Last updated 2026-12-09 UTC；正文说明 Compose 支持 Material 3 Expressive，主题包含 color scheme、typography、shapes；给出 MaterialTheme、Material Theme Builder、明暗选择、Android 12+ dynamicLightColorScheme/dynamicDarkColorScheme 及不可用时回退到自定义色板，并说明部分 API 需 ExperimentalMaterial3Api。 官方资料；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "Search template",
+          "url": "https://developer.android.com/design/ui/cars/guides/templates/search-template",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。这是一个可直接套用到原生移动搜索/筛选页的状态契约：输入变化、加载阈值、空首屏、键盘可见性和设备约束都被拆成可验收规则，而不是只描述视觉样式。 原文证据：Android Developers 页面标注 Last updated 2026-12-12 UTC。原文规定搜索模板由搜索栏、结果行和停车时可用的键盘组成；MUST 在用户输入关键词时更新列表；SHOULD 只在输入期间刷新动态内容；预计超过 1 秒的搜索 SHOULD 显示 loading；打开模板时若无内容应启动键盘，否则应展示内容；行数须通过 ConstraintManager 按车辆限制取得。原文还区分停车状态可键入与驾驶状态不可用键盘、可改用语音输入。 来源类别：官方资料。适用边界/未实测状态：高：原文已实际打开，绝对更新日由搜索结果页和页面元信息核验；未在真实车机或具体 App 中实测，ConstraintManager 行数限制不能直接推断为手机端规则。"
         }
       ],
       "community_sources": [
@@ -1351,6 +1771,31 @@
           "title": "Android Authority：OpenAI’s ChatGPT app redesign adds a dedicated Dots tab",
           "url": "https://www.androidauthority.com/chatgpt-app-redesign-rollout-3737931/",
           "supports": "媒体原文日期 2026-11-20，记录 Home / Dot / Explore 底部导航与长按工具重新排序或固定的观察；属第三方媒体报道，不是平台规范。"
+        },
+        {
+          "title": "Test your app in German, Arabic and 200% text, automatically",
+          "url": "https://dev.to/luispeixoto/test-your-app-in-german-arabic-and-200-text-automatically-13ja",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-08。Luis Peixoto 于 2026-12-08 展示 EmuLabZip：用 Android 伪本地化 en-XA/ar-XB、字号比例和 layout heuristics 检查文字溢出、裁切、RTL 未镜像，再以 sweep、PNG 视觉回归和基础无障碍检查接入 CI。 证据：DEV 原帖显示 Posted on Dec 8、Edited on Dec 8；正文给出 locale、font-scale、text-off-screen、text-clipped-by-parent、text-cut-off、rtl-not-mirrored、i18n sweep、--fail-on-worse、恢复设备设置、visual capture/compare/update、a11y --fail-on error 等命令，并明确 heuristics 看 views 而非 glyphs。作者 GitHub 项目页已打开，确认 MIT 开源并支持 Android emulator/iOS simulator。 社区经验；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "A design system for a mobile product: tokens, components and syncing Figma with code",
+          "url": "https://mosmox.com/en/posts/dyzain-systema-mobilnoho-produktu-tokeny",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-08。Mosmox 原始文章于 2026-12-08 发布，给出 iOS/Android 设计系统落地流程：primitive/semantic/component 三层 token、Figma Variables 的 light/dark modes、token JSON 入 Git 生成平台资源、组件 variant/size/state 对齐，以及每种模式的对比度 CI。 证据：作者原始页页首标注 Mosmox journal 08.12.2026；正文定义 primitive→semantic→component 三层 token，要求 Figma Variables collection 镜像层级、Light/Dark modes 和代码同名；列出同步方式、token JSON 入 Git、生成文件禁止手改、统一 variant/size/state、逐屏 audit、CI 对比度、渐进迁移、owner/changelog，并明确共享系统不等于两平台完全同形。 社区经验；适用性与未实测边界见对应原则。"
+        },
+        {
+          "title": "One touch UI for Android, iPhone and Mac with Compose Multiplatform, and a native shell around it",
+          "url": "https://dev.to/yonto/one-touch-ui-for-android-iphone-and-mac-with-compose-multiplatform-and-a-native-shell-around-it-2kmk",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。社区实作给出一条可落地的跨平台构图边界：共享内容、状态和屏幕视觉，平台原生负责用户强预期的导航与系统 chrome。这样能避免用一套跨平台控件抹平 iPhone 返回手势或 Mac 窗口体验。 原文证据：DEV 原文显示 Posted on Dec 12。作者将触控 UI 放在 :app:touch/commonMain；Android 和 Mac 由共享 PhoneApp 绘制，iPhone 以 framework 暴露给 Swift host。关键取舍是 iOS 让 UIKit 负责 tab bar、navigation stack、back swipe 和 navigation bar，每个 Compose screen 嵌入自己的 view controller；共享层通过 composition locals 只声明标题、返回按钮、actions、visibility。作者明确记录代价：iOS shell 约 230 行 Swift 加一个 Kotlin object，每个新增 bar 行为都要两端实现。 来源类别：社区经验。适用边界/未实测状态：高：全文已打开并核验原句、目录和代码架构；这是单个作者的社区经验，不是 Apple/Google 规范；未独立编译或验证作者约 230 行成本。"
+        },
+        {
+          "title": "Painting an Android launcher's Home screen from memory: one shared app scan, seeded StateFlows, and an icon cache that hands out copies",
+          "url": "https://dev.to/tryreclaim/painting-an-android-launchers-home-screen-from-memory-one-shared-app-scan-seeded-stateflows-and-46on",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。这是一套面向高频打开 Home/首页的‘首帧优先’状态策略：把加载从每个屏幕各自重复执行改为进程级共享，并用快照填充初始 UI，同时防止瞬时 binder 空读污染缓存。 原文证据：DEV 原文显示 Posted on Dec 12，并明确声明代码未在设备上编译/运行、没有 timing numbers。作者的具体做法是将冷流以 shareIn(appScope, SharingStarted.Eagerly, replay = 1) 变成进程级热流；当首次 PackageManager 读取为空时等待 400ms，仅重试一次且只有非空才发送，避免空值覆盖真实回调；ViewModel 用 replayCache.firstOrNull().orEmpty() 作为 StateFlow 初值，让 Compose 首帧直接画上次列表；allApps、folders、hiddenApps、homeItems 都复用同一缓存链。 来源类别：社区经验。适用边界/未实测状态：中高：全文已打开，代码片段和作者未实测声明均可核验；属于社区项目经验，作者明确没有设备实测、基准数据和完整测试，400ms及进程常驻 scope 需在目标产品中重新测量。"
+        },
+        {
+          "title": "Keep the first Home screen readable at large text sizes（GitHub PR #38）",
+          "url": "https://github.com/SchroederNathan/clarity/pull/38",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-13（正文记录 Updated 2026-12-13T03:09:23Z；合并时间同日；创建时间为2026-12-12，不将创建日作为本期日期依据）。这是一套可直接转成 ChatGPT 设计审查/实现任务的“极端内容 + 实时变化”方法：不要只看默认静态截图，而是让首屏在系统字号实时改变、最长文案、空数据、三位数数值、深色模式和跨端状态下重新布局。关键不是把文字缩小，而是把会冲突的元素拆行、把状态值与其几何容器绑定、让 CTA 和共享卡片允许多行/增高，并检查下一个屏幕是否仍有独立溢出风险。 原文证据：正文明确列出 Updated 2026-12-13T03:09:23Z，并说明：字号系统变化时重新测量 Home；必要时把 greeting 独立成行；将日期/标签限制在固定 tab 与日历几何内；无障碍字号下把 daily goal caption 移到 gauge 上方；让三位数百分比与行高一起缩放；允许 Start Practicing 使用与 onboarding 相同的多行按钮处理；字号增大时让 passage card 的标题、时长和 Start 标签共同增加卡片高度。正文还给出 iPhone SE 最大字号、iOS 深色新账户、Android 完成目标等截图证据，以及实时改字号、滑动 passage、空状态、明暗外观、0%/100% 目标、最长 greeting、三位数 streak、跨端导航的验证步骤。 来源类别：社区经验。适用边界/未实测状态：中高。正文日期、改动、截图链接和验证步骤均已打开核验；方法适用于原生 iOS/Android 首屏、卡片和跨端设计审查，也可用于让 ChatGPT 生成实现任务。未实测该仓库、未运行其 Bun 命令、未独立验证截图或设备行为；PR 自身明确后续 Practice 屏幕仍可能在最大字号溢出。具体 API/布局实现（SwiftUI、Compose 或 Views）需按项目改写，不能据此声称所有平台已通过。"
         }
       ],
       "caveat": "Apple、Android 文档针对各自平台；WCAG 移动应用说明页面包含解释性指导。控件与读屏播报仍要在目标系统版本、组件库和真实设备上复核。\n\n仅针对 macOS 27.3 beta 2 权限 onboarding；不是 iOS/Android 设计规范或稳定版承诺。\n隐藏控件触控规则仅针对 macOS 触控显示屏，需按目标设备和 macOS 版本实测；不外推至 iOS/Android。\n11/21 更新：Android API 36 新增验收矩阵未运行模拟器或真机；目标设备行为=PENDING。\n2026-11-22 更新：Google Play Tier 3 模拟器/真机验收和商店截图准备均未执行，PENDING；新自适应质量要求公告称 2027 年 4 月生效。\n2026-11-24 更新：ChatGPT 移动端新导航仅作 IA 案例参考；官方说明存在分批开放及地区/设备限制。未运行原生编译、真机、VoiceOver/TalkBack、深链、返回、性能或发布测试，均 PENDING。\n2026-12-05 补录：该来源是 Android 官方布局指导，不直接视为 iOS 规范；IME、安全区域和不同窗口尺寸的行为需在目标设备复测，PENDING。\n2026-12-09 新增：Android 18 Beta 1 为开发中版本；字体映射、窗口旋转和硬件 keycode 需要目标 Beta 设备复测，不能作为稳定版平台保证。"
@@ -1428,6 +1873,54 @@
         {
           "title": "Unity 低层动画路径要显式管理状态并做同场景对照",
           "body": "2026-12-10 整理（Unity 官方员工发表于开发者社区，社区经验，日期 12/09）。仅在 Unity 7000.0.0a23+ 评估 Unity.Animations/Burst/ECS 低层路径，并与 Animator 回退并列；低层 API 需要自己管理状态、取消、重启和终态。用相同场景、实体数、时长和目标设备测功能、确定性、CPU/内存与帧时序；原帖明确 API 仍迭代、不建议生产使用，性能表述不作保证。"
+        },
+        {
+          "title": "用 IntersectionObserver 暂停视口外动画，避免不可见动效持续消耗",
+          "body": "给 CSS 动画默认设置 animation-play-state: paused，仅在 IntersectionObserver 判断元素进入视口后加 in-view 恢复；离开视口再次暂停，并配合 prefers-reduced-motion 取消动画。 操作：给元素加 data-anim；CSS 用 animation-play-state 控制暂停/运行；IntersectionObserver threshold 示例为 0.2，回调只切换 class；长元素需调整 threshold。暂停保留当前进度，移除 animation 则再次进入可从零开始。 可复制示例：[data-anim]{animation-play-state:paused}[data-anim].in-view{animation-play-state:running}@media (prefers-reduced-motion:reduce){[data-anim]{animation:none!important}} const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in-view',e.isIntersecting)),{threshold:.2}); document.querySelectorAll('[data-anim]').forEach(el=>io.observe(el)); 来源日期：页面显示 Dec 9；年份页面未显示/无法核实。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "用单一阶段状态同步 React 动效的形变、内容、进度和暂停",
+          "body": "React + Motion 教程用 active stage 作为唯一状态，统一驱动标签、容器形状、场景内容和说明；layout spring 处理尺寸变化，AnimatePresence 处理 cross-fade，进度动画完成时推进阶段，悬停暂停，reducedMotion 时停止 autoplay。 操作：用 active 状态驱动所有子系统；容器使用 layout + spring；切换使用 AnimatePresence mode=popLayout 和 layout=position；进度 span 以 key=active 重启并在 onAnimationComplete 中 advance；悬停停止播放，MotionConfig reducedMotion=user 关闭 transform autoplay。 可复制示例：const [active,setActive]=useState(0); const advance=()=>setActive(v=>(v+1)%stages.length); <motion.div layout transition={{type:'spring',stiffness:240,damping:30}}/> <AnimatePresence mode='popLayout'><motion.div key={active} layout='position' initial={{opacity:0,filter:'blur(8px)',scale:.96}} animate={{opacity:1,filter:'blur(0)',scale:1}} exit={{opacity:0,filter:'blur(8px)',scale:1.02}}/></AnimatePresence> 来源日期：页面显示 Dec 8；年份页面未显示/无法核实。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "React Three Fiber 的 glTF 动画用交叉淡化、一次性动作与骨骼克隆管理",
+          "body": "React Three Fiber 使用 drei useAnimations 获取 actions 和 mixer；切换动作时 reset/fadeIn/fadeOut 或 crossFadeTo，有限动作用 LoopOnce、clampWhenFinished 和 finished 回 idle，步行/跑步可按权重混合，蒙皮角色用 SkeletonUtils.clone。 操作：适用于 React Three Fiber 9、drei 10、three.js r186。把 ref 放在模型或父组；在 effect 中切换 action；frameloop=demand 时调用 invalidate；每个 SkeletonUtils.clone 副本单独使用动画 hook。 可复制示例：const {scene,animations}=useGLTF('/models/character.glb'); const {actions,mixer}=useAnimations(animations,group); useEffect(()=>{actions[next]?.reset().fadeIn(.3).play(); return ()=>actions[next]?.fadeOut(.3)},[next,actions]); current?.crossFadeTo(actions[next],.4,true); wave?.setLoop(LoopOnce,1); wave.clampWhenFinished=true; const copy=useMemo(()=>SkeletonUtils.clone(scene),[scene]); 来源日期：2026-12-08。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "让 Popover 从触发控件的相邻角点展开，并用声明式触发与特性降级",
+          "body": "整理日：2026-12-12；来源日期：2026-12-04。Chrome 官方 2026-12-04 更新的 Modern Web Guidance 规定 popover 从触发控件相邻角点缩放或从一侧滑出，使用 position-area 与 transform-origin 对齐，使用 popovertarget 获得原生点击、键盘和 light-dismiss 行为，并给出旧浏览器 polyfill 降级。 实操：为 dialog/popover 定义触发控件、锚定和翻转方向；用 position-area: bottom span-right 与 transform-origin: top left，从接触角点进入；普通模式使用 150ms fade，仅 no-preference 下叠加约 300ms linear() 轻微过冲，只动画 scale/opacity。检测 popover 能力后条件加载 polyfill，同时覆盖原生 :popover-open 与 polyfill 的 .\\:popover-open 类。 可复制提示：.dropdown { position-area: bottom span-right; inset: auto; transform-origin: top left; }\n.dropdown:is(:popover-open, .\\:popover-open) { animation: fade-in 150ms ease-out both; }\n@media (prefers-reduced-motion: no-preference) { .dropdown:is(:popover-open, .\\:popover-open) { animation: grow 300ms linear(0, .45 15%, 1.08 35%, .97 55%, 1.01 75%, 1) both, fade-in 150ms ease-out both; } } 来源证据：页面末尾明确 Last updated 2026-12-04 UTC；Open disclosures from their trigger 小节要求从触发控件相邻角点缩放或从侧面滑出，给出 position-area、transform-origin、150ms fade、no-preference 下 300ms linear() 过冲和 popovertarget；Fallback strategies 小节给出 HTMLElement.prototype 特性检测、polyfill 条件加载及双选择器写法。"
+        },
+        {
+          "title": "用FLIP让多布局切换保持同一对象连续运动",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。把列表、卡片、表格、时间线和masonry视为同一批DOM对象的不同几何排布，避免重建DOM和跨布局跳变。 方法：先为设计稿定义同一内容的多种布局class，再要求ChatGPT只写一个setMode(m, anim)入口：切换class前后测量矩形，动画只使用transform和opacity；验收时逐个切换六种布局，检查元素身份、焦点、滚动位置和内容没有重建或闪烁，并在系统开启reduced motion时确认只换布局、不移动。 可复制提示/验收：提示词：‘为同一组卡片实现list/grid/table/timeline/masonry五种视图。不要重建DOM或引入动画库；切换前后用getBoundingClientRect做FLIP，element.animate仅动画transform和opacity，duration 320ms，cubic-bezier(.2,.8,.2,1)，masonry为columns:2、gap:12px；prefers-reduced-motion时跳过动画；输出可运行HTML/CSS/JS和逐项验收清单。’ 适用边界与实测状态：高：原文可直接打开，日期和代码均已核验；未在本环境实际运行代码。"
+        },
+        {
+          "title": "只让可等待的React更新进入ViewTransition，按触发原因分配进出场方向",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。把‘是否值得等待’作为动效门槛：紧急点击立即更新，可等待的内容交换才过渡；同时让同一状态根据next/previous原因使用不同方向，减少无意义的全局交叉淡化。 方法：在ChatGPT生成React原型时先列出更新分类：urgent、transition、Suspense update。只给transition和update绑定ViewTransition；组件层级上直接包住要进出的DOM，避免中间再套div导致enter/exit失效；再用transition type区分方向。验收包括直接setState无动画、startTransition有动画、骨架出现不延迟、骨架到内容有动画、reduced motion无空间位移。 可复制提示/验收：提示词：‘React 19.3实现详情展开和轮播：紧急按钮状态直接setState不动画；可等待内容必须startTransition；用<ViewTransition default=\"none\" update=\"auto\">只动画Suspense fallback到内容；轮播用addTransitionType区分next/previous，enter 200ms ease-out、exit 150ms ease-in；提供prefers-reduced-motion关闭::view-transition-group/old/new的CSS；不要在ViewTransition和DOM之间插入包装div；附测试矩阵。’ 适用边界与实测状态：高：原文可直接打开，日期、代码和边界均已核验；React 19.3/API兼容性及示例未在本环境实测。"
+        },
+        {
+          "title": "把产品演示动效交付成可暂停、可逐步检查的确定性状态机",
+          "body": "整理日期：2026-12-13；来源日期：2026-12-12。把动效从‘一段自动播放的视觉效果’改成交付可核验的状态序列：每个状态有数据结构、手动跳转和暂停控制，便于设计评审、录GIF和让用户理解流程。 方法：先把演示拆为有限的TerminalStep或Scene数组，明确每一步的命令、输出、状态徽标和持续时间；默认可播放但始终提供暂停和逐步按钮；手动导航立即停止自动播放；对每个状态做截图/GIF帧验收，检查状态文本、按钮反馈和循环边界。ChatGPT生成代码时要求单文件、无外部动效依赖，并同时输出状态表和交互验收清单。 可复制提示/验收：提示词：‘用React + Tailwind写一个可交付的产品演示TerminalReplay。用TerminalStep[]描述cmd、output[]、可选badge；自动播放间隔3200ms；必须有Play/Pause、Step 1..N、Copy；用户点击任一步立即暂停并显示该状态；禁止盲目循环、禁止把关键状态只放在动画里；输出单文件组件、状态转移表、reduced-motion静态模式和GIF评审验收清单。’ 适用边界与实测状态：高：原文可直接打开，日期、3200ms参数、状态接口和控制逻辑均已核验；未实测其外链StageBlocks安装命令，且文章含推广性外链，本文仅采用可核验的开源模式。"
+        },
+        {
+          "title": "用“工具链分层 + 一条完整Brief”让Codex生成可交付动效短片",
+          "body": "整理日期：2026-12-14；来源日期：2026-12-14。新增价值不在某个单独动效库，而在把动效制作拆成“skill（时序/缓动）→ scene（素材/场景）→ motion（动画）→ sound（旁白/字幕）→ final cut（编码交付）”五段，并要求模型自行选一个渲染器、记录实际使用工具和失败项。这样能把ChatGPT/Codex的动效输出从一次性视觉草图推进到可复核、可交付的短片流水线。 方法：1）在可用环境安装插件：`codex plugin add remotion@openai-api-curated`、`codex plugin add hyperframes@openai-api-curated`、`codex plugin add game-studio@openai-api-curated`；2）加入LottieFiles的motion-design skill，明确它负责timing/easing；3）把Brief写成硬参数：总时长、分辨率、fps、主题链路、字幕、旁白、渲染器选择、输出路径；4）要求模型写NOTES.md，列出实际使用的工具、skill和失败项；5）用FFmpeg编码并核对最终MP4。注意Sora sample app条目已失效，正文建议跳过；Remotion商业许可需另行核查。 可复制提示/验收：可复制Brief：`Make a 15 second, 1920x1080, 30 fps motion video called \"From idea to final cut\" that explains the chain: skill, scene, motion, sound, final cut. Use the tools you have installed: the remotion and hyperframes plugins, $imagegen for scene art, the motion-design skill for timing and easing, and $speech for a short voiceover. Add captions timed to the voiceover. Pick one renderer and render with it, encode the final MP4 with FFmpeg to /home/user/motion-run/out/final.mp4, and write /home/user/motion-run/out/NOTES.md listing which tools and skills you actually used and anything that failed. Do not ask me questions.` 中文改写时保留同等硬约束：`制作15秒、1920×1080、30fps的动效短片《从想法到成片》，用“skill→scene→motion→sound→final cut”讲清流程；使用已安装的Remotion/HyperFrames、motion-design skill控制时序与缓动、speech生成短旁白；字幕与旁白对齐；自行选择一个渲染器；用FFmpeg输出指定MP4；写NOTES.md记录实际使用和失败项；不要反问。` 适用边界与实测状态：中高。日期和步骤已打开正文核验；作者报告了实际运行，但本条未由本次任务再次实测。适用边界是Codex CLI/API-key插件市场与GPT-6.3 Astra工作流，不等同于ChatGPT普通网页UI内置能力；$imagegen、$speech是否可用取决于登录方式和环境，正文明确API-key会话中imagegen未运行；Remotion许可、插件可用性和路径需在目标机器复核。"
+        },
+        {
+          "title": "用画面短边和渲染帧实际测量移动端动效文字与关键线条",
+          "body": "整理日期：2026-12-15；来源日期：2026-12-14。把动效视频的可读性从代码字号改成成片像素验收：横竖视频统一按画面短边换算，文字在镜头推远/倾转后的最小落位帧仍须可读，关键结构线也要以渲染帧实际线宽检查。它补充基线已有的状态、时序和交付检查，新增了面向动效视频手机播放的量化闸门。 方法：为每个含说明字、角标、图例或关键线条的镜头先指定信息落位帧；若有推远或倾转，再取信息仍需被读但尺寸最小的一帧。以短边1080px为基准，叙事字幕有效字高至少56px（推荐60px），要读的辅助文字至少32px；其他分辨率按min(width,height)/1080等比换算，并把透视与父层缩放计入。关键卡片轮廓/状态描边先试4px，示意图主线/关键连接线先试8–9px；再将横、竖版本等比缩到480px宽模拟手机小窗，逐帧确认文字、边界和路径仍可辨。不可读文字应重排、放大或删除，而不是保留“想让人读但读不清”的中间态。 可复制提示/验收：请为每个动效镜头建立移动端可读性表：记录横/竖成片尺寸、信息落位帧、推远/倾转后的最小尺寸帧；按scale=min(width,height)/1080换算，字幕目标≥56×scale px（推荐60×scale），辅助文字/URL/图例≥32×scale px，关键描边先试4×scale px、主连接线先试8–9×scale px。用Remotion导出这些帧并缩到480px宽复查；若文字或线条在最小帧读不清，标FAIL并只允许放大、加对比/scrim、加粗、简化或删除。 适用边界与实测状态：高：作者通过GitHub社区项目提交了可复核的规则、换算公式、帧级检查和实际案例；本轮直接打开并核验了2026-12-14提交差异，未在本环境重新渲染或实测，不能声称本轮已通过。适用Remotion/代码生成的视频工作流与手机/内嵌小窗验收；阈值是该项目的起始规则，不应外推为所有平台的硬标准。"
+        },
+        {
+          "title": "把剪点转场限制在同轨相邻片段，并按可用帧窗口做局部覆盖与回归测试",
+          "body": "整理日期：2026-12-15；来源日期：2026-12-14。为代码化视频/动效工作台建立可预测的剪点转场合同：只作用于同轨、无空隙且精确相接的两个视觉片段；转场时长按两侧可用帧数限制，覆盖只绘制参与转场的片段而不遮挡下层轨道；将转场拆成片段本地进出阶段，并用测试验证首尾帧、白/黑叠化、黑场擦除、移动片段和撤销重做。 方法：先识别同轨相邻视觉片段，拒绝跨轨、空隙、重叠冲突或任一片段少于4帧的剪点。默认转场时长为max(4, round(fps×0.4))帧；剪点两侧各最多占对应片段一半，且两侧至少各2帧。把转场窗口写成{start:cutFrame-before,before,after,duration}，再把效果拆到from片段末段与to片段开段的本地phase，保留首尾原画；白/黑叠化仅改变参与片段的亮度/不透明度，wipe用clip-path，不能盖住下层轨道。为每种效果写帧级单元测试，并测试拆分、移动、删除、选择切换、撤销/重做后关系与时长仍正确。 可复制提示/验收：请为Remotion时间线实现同轨相邻视觉片段的seam transition：只接受精确相接且两片段均至少4帧的剪点；默认duration=max(4,round(fps*0.4))，before=floor(duration/2)，after=ceil(duration/2)，且两侧不超过各自片段一半。只在参与转场的片段本地阶段绘制fade-black、fade-white或wipe-black，不改变工程总时长、音频剪点和下层轨道。输出cut detection、window、phase函数及测试：首尾帧保持原画、6帧转场覆盖为3+3、wipe只影响参与片段；再测移动/拆分/删除/undo/redo和reduced-motion硬切回退。 适用边界与实测状态：高：GitHub提交页提供了完整实现差异与测试代码，含MIN_CUT_TRANSITION_FRAMES=4、fps×0.4默认值、两侧半片段上限、本地phase、参与片段隔离和多项断言；本轮已直接核验提交历史日期与正文，未在本环境运行测试或渲染，不能声称本轮已实测。适用于Remotion/React代码化视频时间线；不应直接外推到剪辑软件或原生App。"
+        },
+        {
+          "title": "先锁定视觉骨架，再用每个镜头前 20% 的节奏检查驱动动效迭代",
+          "body": "整理日期：2026-12-16；来源日期：2026-12-15。社区作者基于受控动画任务比较和 3 个完整视频制作日志，提出先确定每个概念对应的核心视觉对象及其状态变化，再检查每个镜头前 20%，确认对象先进入、观众先识别，再发生旁白/关键词驱动的变化。相对 baseline 的新增是前置 visual skeleton 与 hardest segment 短样片，以及把脚本硬检查和节奏检查分离，避免把“每 0.5 秒都变化”误当节奏规则。 方法：把动效协作拆成三步：1）让 ChatGPT 输出 visual skeleton 表，每个概念只指定一个核心对象、进入时机、变化时机、停留/阅读窗口和最难镜头；2）完整编码前只渲染 opening 与 hardest segment 短样片；3）脚本检查 overflow、occlusion、black frames、silence，视觉评审只检查每个镜头前 20%，逐镜回答主体是否先出现、观众是否有时间识别、关键词前是否已有上下文。每轮只修一个缺陷，与上一版并排；若变拥挤、碎裂或评价不升，回滚最佳版本。 可复制提示/验收：先不要写完整动效代码。请为这段旁白/脚本建立 visual skeleton 表：每个概念只指定一个核心视觉对象，写出对象首次进入帧、状态变化帧、变化前的阅读停留和结束状态；标出 opening 与 hardest segment。先输出这两段短样片方案。验收分两层：脚本检查 overflow、occlusion、black frame、silence；视觉节奏只检查每个镜头前 20%，确认主体先进入再发生关键词驱动变化。每轮只修一个问题，与上一版并排比较；若新版本更拥挤或评价未提升，回滚最佳版本。 适用边界与实测状态：社区作者复盘，原始页面明确 Published December 15, 2026；本轮未重现其模型、渲染器或视频实验，严禁视为已实测。适用边界是代码化 HTML/SVG/Remotion 等视频或网页动效工作流，不能外推为所有原生 App 或任何模型的性能保证。"
+        },
+        {
+          "title": "先冻结动效规则合同，再让AI生成组件并做小步迭代",
+          "body": "整理日期：2026-12-17；来源日期：2026-12-16。作者复盘使用 v0、Google Stitch 和 Claude 的界面设计经验：当AI只收到“modern/minimal/clean”等审美词时，会自行决定交互与动效；先建立颜色、字阶、间距和动效规则，再提供参考网站/截图，AI生成结果更接近目标。生成后不要反复要求AI整页重做，而是导出组件到Figma，自己做间距、布局和一致性的小改动。相对基线新增的是把“动效规则”前置为设计系统合同，并把迭代单位从整页重生成改为受控组件变更。 方法：在向ChatGPT/Codex提出页面或动效任务前，先单独写一份不可随意改写的motion contract：列出触发器、进入/退出方向、允许动画的属性、时长/缓动、连续动画禁用规则、reduced-motion替代和禁止项；再给参考网站或截图并明确各自只参考什么。要求模型先按合同生成一个组件/一个状态，而非整页；每轮只改一个组件或一个规则，并输出变更清单。通过后再导出/复制到目标设计工具或代码库做局部调整，避免整页重生成造成动效漂移。 可复制提示/验收：可复制提示：先不要生成整页。请把以下设计系统当作不可擅自修改的 motion contract：点击反馈只允许 transform/opacity；进入 180ms ease-out，退出 140ms ease-in；不得使用无限循环、视差或装饰性位移；prefers-reduced-motion: reduce 时取消位移和缩放，直接呈现最终状态；组件状态必须可取消且不阻塞操作。参考图A只参考导航层级，参考图B只参考过渡方向，不复制版式。先输出一个按钮 loading→success 的状态表和最小可运行组件；每轮只改一个变量，报告保持项与变更项。通过后再扩展到其他组件。检查步骤：逐组件核对是否仍遵守contract、是否出现模型自行新增的持续动画/不同缓动，并比较局部迭代前后而不是只看整页观感。 适用边界与实测状态：社区作者报告的真实项目经验与做法，不是官方规范或平台保证；原文日期和正文已在本轮直接打开核验，未重现作者的 v0/Stitch/Claude 工作流，也未在本轮运行代码或视觉回归。适用边界为AI辅助网页/产品界面设计，具体时长和工具导出能力仍需按目标设备、框架和设计工具复核。"
         }
       ],
       "prompt": "你是交互动效设计师。项目 / 页面：[填写]；用户任务和使用频率：[填写]；平台、框架和组件约束：[填写]；触发场景：[点击 / 拖拽 / 滚动 / 加载等]；起始状态：[填写]；目标状态：[填写]；动效目的：[反馈 / 状态 / 空间导航 / 确认]；品牌规范和减少动态要求：[填写]。\n请输出：1）动效目的以及不应使用动效的理由；2）触发→进行中→成功 / 失败 / 取消 / 超时的状态机；3）动效规格（元素、起点、终点、时长、延迟、缓动、方向、触发 / 中断和结束状态）；4）普通动态与低动态两套方案；5）设计标注、开发参数与验收边界；6）若生成 GIF sprite sheet，说明帧数、等尺寸网格、固定机位、连续动作与首尾循环关系（Images 2.6 示例为 6 帧，不是跨项目硬规范）；7）QA 清单。缺少信息时标为待确认；每个时长说明选择理由，优先短、克制、可取消。\n【Web 动效交付分层】\n若目标是 Web，请同时交付可运行 HTML/CSS 和只供评审的短 GIF / 帧表；在 HTML/CSS 中实现 prefers-reduced-motion，真实文字做成命名槽位，报告翻译溢出、性能、可访问名称及状态链接。不要把 GIF 当作线上减少动态方案。\n【CSS 与 JS 动效双通道审计】\n请审计代码中的 CSS 动画、Web Animations/JS 和第三方 motion 库。逐项列出触发状态、是否循环、reduce 下是否停止/替换、是否绕过 prefers-reduced-motion、是否触发 layout/paint、依赖包对首屏包体的影响。若使用 Motion/Framer Motion，核对并显式设置 reducedMotion=user，审计 repeat:Infinity；为每个效果输出 normal/reduced 两套实现，并给出 DevTools Rendering 与 Performance 验收。不要把一个库的默认行为外推到其他库或原生 App。\n\n【动效四轴性能诊断】\n请审计这个 Web/React 动效：【粘贴组件与 CSS】。分开检查：1）帧间隔稳定性；2）输入事件到视觉更新的延迟；3）每帧是否触发 React 重渲染、layout/paint；4）duration/easing/插值是否造成主观拖沓。requestAnimationFrame 必须用 callback timestamp/elapsed time 计算进度，不按固定帧数推进。对指针/拖拽等瞬态值给出 ref + transform 或等价实现，并说明何时仍应使用 React state。请在正常设备与 CPU slowdown 下给出 Performance 录制步骤，记录 INP、长任务、Main track、帧时序和 layout/paint；再 A/B 缩短 duration/平滑系数，区分代码瓶颈和动效参数。另列 prefers-reduced-motion 验收。注明 React/Web/浏览器范围，不声称已经运行测试。\n\n【动效状态与轨迹双轨回归】\n请把这个 Web/React 动效交付成双轨回归包。先列出可见状态和不可丢失的语义反馈，再标注起始帧、关键状态帧、结束帧。轨道 A：逐帧核对文字、布局、focus/press、loading/success/error/cancel/timeout 和 prefers-reduced-motion 替代。轨道 B：对每个运动组件记录归一化位置、宽高、方向/速度、外观，并标出偏差发生的时间段；不能只写“看起来顺滑”。同时报告 INP 的 inputDelay、processingDuration、presentationDelay 与 Long Animation Frames 的 script/style/layout 归因；优先只动画 transform/opacity。列出浏览器/设备、采样率、重现步骤和已知边界，不要把论文分数当产品阈值或声称未运行测试已通过。\n\n【CSS View Timeline entry/exit】请先区分滚动轴 block/inline，输出 `@keyframes`、`animation-timeline:view([轴])`、`animation-range:entry, exit`；用 @supports 同时检测 timeline/range，优先 transform/opacity；默认内容静态可见，只在 prefers-reduced-motion:no-preference 启用；不支持时给 IntersectionObserver fallback，且 reduce 下不执行装饰动效。说明浏览器实测矩阵，不要声称已运行测试。\n\n【实验性 CSS Animation Triggers】把滚动设计成触发器而非进度条：稳定测量元素 `.card`，动画子元素 `.card-content`；用 `timeline-trigger` 的 entry/exit activation range 触发 400ms 时间动画，使用 play-forwards/play-backwards 或 play-once；通过 @supports feature-detect，非支持浏览器保持内容可见并给渐进增强降级。加 prefers-reduced-motion、键盘焦点和重复进入测试。明确 W3C 是草案、社区报告 Chromium-only；不要把它写成跨浏览器标准或声称已测试。\n\n【Web 动效：现代 reduced-motion 漏项回归】\n为【组件/页面】列出 smooth scrolling、scroll-driven animation、View Transition、轮播、CSS transition/keyframes、JS/动画库和无限循环装饰。为 prefers-reduced-motion: reduce 写具体降级：移除非必要位移/缩放/连续滚动/循环，内容直接到可理解的最终状态；必要状态反馈单独说明。不要只删轮播 duration 而保留会跳变的 transform，不用全局 0.01ms，不使用 transition: all。CSS 与 JS 共用项目的 reduce 策略。输出 no-preference/reduce 差异表和验收矩阵，逐项记录 PASS/FAIL/PENDING；未运行的浏览器/Playwright/Storybook 测试标 PENDING。\n\n【reduced-motion 终态与事件检查】\n逐个检查动画/过渡是否有 JS 逻辑等待 animationend/transitionend。为 reduce 分支确保内容直接到可理解的静态终态；如果 getAnimations() 为空，立即完成状态切换，不等永远不会发出的事件。监听时 feature-detect event.animation；否则用 animationName/propertyName 过滤并处理多个同名动画、WAAPI、伪元素。输出 no-preference/reduce 的可操作状态与焦点验收表；未跑浏览器/Playwright 的项目标 PENDING。\n\n【顶层元素声明式进出场｜2026-11-22】\n把这个 Web dialog/popover 的进出场从手写 JS 状态机改为声明式 CSS。先列可见、进入、退出、取消关闭、移除五个状态及焦点规则；用 @starting-style 定义进入起点，用 transition-behavior:allow-discrete 处理 display，并将 overlay 纳入顶层 transition；transition-behavior 单独声明。退出时先进入隐藏态，再等待 getAnimations().map(a=>a.finished) 并加超时兜底后移除；无动画时直接完成终态。按 prefers-reduced-motion 去掉位移/缩放，提供 display 离散过渡不支持时的 data-closing/hidden 降级。输出浏览器兼容矩阵与可观察验收表；未运行 Chrome/Edge/Safari/Firefox 测试项标 PENDING。\n【Web 动效：内容高度不固定时使用 intrinsic size 插值｜2026-11-25】\n为【FAQ / Show More / 可展开卡片】设计展开收起动效。只改 block-size 从 0 到 auto 的插值；优先评估 `interpolate-size: allow-keywords`，需要尺寸计算时再评估 `calc-size()`。不要使用 `max-height:9999px`、JS 测量 `scrollHeight`，也不要同时改 opacity、位移、色彩或 easing。输出状态表、最小 CSS、短/长内容验收、键盘焦点与旧浏览器回退；明确至少一端须为固定长度/百分比。未运行的代码、浏览器、设备、读屏、性能与发布步骤全部标 PENDING。\n\n【Compose 动效版本回归】仅针对 androidx.compose.animation 1.14.0-alpha02，审计 AnimationSpec、状态输入、label/typeConverter 变化、取消/重启和最终状态。设计纳秒精度开启/关闭对照，记录目标值、实际 duration、velocity、关键帧及 UI 更新；未实测的项目全部标 PENDING，不将框架更新当作视觉或无障碍通过。\n\n【Unity 7.0：双动画路径与状态回归】\n为 Unity 7000.0.0a23+ 的【动画场景】先列状态、触发、取消、重启、成功/失败终态和低动态替代；并列 Animator 回退与 Unity.Animations+Burst+ECS 两条路径，说明低层 API 不提供完整 Animator 状态机。验收覆盖功能、取消/重启、确定性、目标设备帧时序、CPU/内存和实体规模；用相同场景对照，不把原帖性能数字当保证。未编译、真机或性能测试标 PENDING；原文仍迭代且不建议生产使用。",
@@ -1512,7 +2005,7 @@
         {
           "title": "Chrome Developers：Implement natural interactions",
           "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/user-experience/natural-interactions",
-          "supports": "Chrome 官方指南建议区分 hover/press/focus、优先 transform/opacity、支持键盘，并在 prefers-reduced-motion 下禁用或降级；打开正文未显示绝对发布日期，作为当前实现参考而非近期发布。"
+          "supports": "Chrome 官方指南建议区分 hover/press/focus、优先 transform/opacity、支持键盘，并在 prefers-reduced-motion 下禁用或降级；打开正文未显示绝对发布日期，作为当前实现参考而非近期发布。 整理日：2026-12-12；来源日期：2026-12-04。Chrome 官方 2026-12-04 更新的 Modern Web Guidance 规定 popover 从触发控件相邻角点缩放或从一侧滑出，使用 position-area 与 transform-origin 对齐，使用 popovertarget 获得原生点击、键盘和 light-dismiss 行为，并给出旧浏览器 polyfill 降级。 证据：页面末尾明确 Last updated 2026-12-04 UTC；Open disclosures from their trigger 小节要求从触发控件相邻角点缩放或从侧面滑出，给出 position-area、transform-origin、150ms fade、no-preference 下 300ms linear() 过冲和 popovertarget；Fallback strategies 小节给出 HTMLElement.prototype 特性检测、polyfill 条件加载及双选择器写法。 官方资料；适用性与未实测边界见对应原则。"
         },
         {
           "title": "Chrome Developers：Add entry and exit effects to elements as they enter or exit the scrollport",
@@ -1625,6 +2118,61 @@
           "title": "Unity 官方开发者社区：New Unity Animation low level API in 7.0",
           "url": "https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/1",
           "supports": "Unity Staff 社区帖发布于 2026-12-09，说明 7000.0.0a23+ 的低层 Bursted C# Animation API、ECS 兼容及 Transform/Sprite/Property 支持；同时明确需脚本 opt-in、仍在迭代且不建议生产使用。性能描述须在目标场景自行对照，归入社区经验而非稳定官方规范。"
+        },
+        {
+          "title": "Your CSS animations keep running after they scroll away",
+          "url": "https://dev.to/shadyalieg/your-css-animations-keep-running-after-they-scroll-away-b3m",
+          "supports": "整理日：2026-12-11；来源日期：页面显示 Dec 9；年份页面未显示/无法核实。给 CSS 动画默认设置 animation-play-state: paused，仅在 IntersectionObserver 判断元素进入视口后加 in-view 恢复；离开视口再次暂停，并配合 prefers-reduced-motion 取消动画。 证据：原文页面可打开，正文给出 paused/running 两条 CSS 规则、IntersectionObserver 完整代码、threshold:0.2，以及暂停保留进度和 reduced-motion 取消动画的说明。 社区文章/帖子为经验参考，不是平台规范；未在目标项目运行。"
+        },
+        {
+          "title": "One Frame That Morphs From a Chat to a Phone: a Process Section in React + Motion",
+          "url": "https://dev.to/deliverui/one-frame-that-morphs-from-a-chat-to-a-phone-a-process-section-in-react-motion-1h2n",
+          "supports": "整理日：2026-12-11；来源日期：页面显示 Dec 8；年份页面未显示/无法核实。React + Motion 教程用 active stage 作为唯一状态，统一驱动标签、容器形状、场景内容和说明；layout spring 处理尺寸变化，AnimatePresence 处理 cross-fade，进度动画完成时推进阶段，悬停暂停，reducedMotion 时停止 autoplay。 证据：正文页面可打开并给出 active 单状态、layout spring、popLayout、layout=position、progress key/onAnimationComplete、hover 暂停和 MotionConfig reducedMotion=user 的代码与行为说明。 社区文章/帖子为经验参考，不是平台规范；未在目标项目运行。"
+        },
+        {
+          "title": "glTF Animations in React Three Fiber: useAnimations, Crossfades and Clones",
+          "url": "https://threejsresources.com/blog/react-three-fiber-gltf-animations",
+          "supports": "整理日：2026-12-11；来源日期：2026-12-08。React Three Fiber 使用 drei useAnimations 获取 actions 和 mixer；切换动作时 reset/fadeIn/fadeOut 或 crossFadeTo，有限动作用 LoopOnce、clampWhenFinished 和 finished 回 idle，步行/跑步可按权重混合，蒙皮角色用 SkeletonUtils.clone。 证据：页面可打开，标题下明确标注作者和 December 8, 2026，并写明按 three.js r186、@react-three/fiber 9、@react-three/drei 10 核对；正文提供 useAnimations、crossFadeTo、LoopOnce、clampWhenFinished、finished、setEffectiveWeight、SkeletonUtils.clone 和 frameloop=demand 注意事项。 社区文章/帖子为经验参考，不是平台规范；未在目标项目运行。"
+        },
+        {
+          "title": "What I learned making a list and grid switch",
+          "url": "https://dev.to/uimotion/what-i-learned-making-a-list-and-grid-switch-2a26",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。把列表、卡片、表格、时间线和masonry视为同一批DOM对象的不同几何排布，避免重建DOM和跨布局跳变。 原文证据：原文明确写明“Posted on Dec 12”。实现步骤是：先对每个元素调用getBoundingClientRect保存旧矩形；切换容器class为目标布局；再次测量新矩形；用旧/新left、top差值生成translate，并以element.animate从opacity .4、位移差过渡到transform:none、opacity 1。参数为duration:DUR，easing:'cubic-bezier(.2,.8,.2,1)'。masonry使用columns:2、column-gap:12px、break-inside:avoid；prefers-reduced-motion时直接跳过动画。 来源类别：社区经验。适用边界/未实测状态：高：原文可直接打开，日期和代码均已核验；未在本环境实际运行代码。"
+        },
+        {
+          "title": "React ViewTransition: Animate Only the Updates That Can Wait",
+          "url": "https://dev.to/grimicorn/react-viewtransition-animate-only-the-updates-that-can-wait-122d",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。把‘是否值得等待’作为动效门槛：紧急点击立即更新，可等待的内容交换才过渡；同时让同一状态根据next/previous原因使用不同方向，减少无意义的全局交叉淡化。 原文证据：原文明确写明“Posted on Dec 12”。示例要求把状态更新放进startTransition，否则不会动画；用<ViewTransition>包裹内容，并区分enter、exit、update、share。通过enter=\"slide-in\"、exit=\"slide-out\"和::view-transition-new/old类设置200ms ease-out进场、150ms ease-in退场。轮播用addTransitionType('next'/'previous')按触发方向选择from-right、from-left等；Suspense示例用<ViewTransition update=\"auto\" default=\"none\">，只动画骨架到真实内容的更新。原文还明确给出prefers-reduced-motion下关闭所有view-transition伪元素动画的CSS。 来源类别：社区经验。适用边界/未实测状态：高：原文可直接打开，日期、代码和边界均已核验；React 19.3/API兼容性及示例未在本环境实测。"
+        },
+        {
+          "title": "Stop Using Static Screenshots for SaaS Hero Demos: Interactive React 19 Patterns (MIT)",
+          "url": "https://dev.to/setzer_2306d74e718a9514ee/stop-using-static-screenshots-for-saas-hero-demos-interactive-react-19-patterns-mit-147n",
+          "supports": "整理日：2026-12-13；来源日期：2026-12-12。把动效从‘一段自动播放的视觉效果’改成交付可核验的状态序列：每个状态有数据结构、手动跳转和暂停控制，便于设计评审、录GIF和让用户理解流程。 原文证据：原文明确写明“Posted on Dec 12”。TerminalReplay示例定义TerminalStep[]，每步包含cmd、output[]和可选badge；用active和playing状态控制当前步骤与播放；playing时每3200ms循环切换；提供明确Play/Pause、手动Step 1..N和Copy按钮，手动点步骤会setPlaying(false)。原文强调不要让终端无控制地盲目循环，并提供React 19 + Tailwind v4、零外部动画依赖、单文件交付形式。 来源类别：社区经验。适用边界/未实测状态：高：原文可直接打开，日期、3200ms参数、状态接口和控制逻辑均已核验；未实测其外链StageBlocks安装命令，且文章含推广性外链，本文仅采用可核验的开源模式。"
+        },
+        {
+          "title": "A 20-repo motion studio stack for GPT-6.3 Astra",
+          "url": "https://news.sulat.com/2026/12/14/motion-studio-stack/",
+          "supports": "整理日：2026-12-14；来源日期：2026-12-14。新增价值不在某个单独动效库，而在把动效制作拆成“skill（时序/缓动）→ scene（素材/场景）→ motion（动画）→ sound（旁白/字幕）→ final cut（编码交付）”五段，并要求模型自行选一个渲染器、记录实际使用工具和失败项。这样能把ChatGPT/Codex的动效输出从一次性视觉草图推进到可复核、可交付的短片流水线。 原文证据：正文页眉标注“Agent Engineering / 14 December 2026”，署名JP Caparas；正文明确写出作者在Codex CLI 0.177.4、gpt-6.3-astra、高推理强度、4核/15GB Ubuntu环境中实际运行，并给出插件安装命令与完整15秒视频Brief。正文报告产出为1920×1080、30fps、15秒MP4，并说明Remotion渲染450帧、HyperFrames提供字幕、motion-design skill负责缓动/时序、FFmpeg混音编码；同时明确imagegen在API-key登录下未运行。 来源类别：社区经验。适用边界/未实测状态：中高。日期和步骤已打开正文核验；作者报告了实际运行，但本条未由本次任务再次实测。适用边界是Codex CLI/API-key插件市场与GPT-6.3 Astra工作流，不等同于ChatGPT普通网页UI内置能力；$imagegen、$speech是否可用取决于登录方式和环境，正文明确API-key会话中imagegen未运行；Remotion许可、插件可用性和路径需在目标机器复核。"
+        },
+        {
+          "title": "video-shotcraft commit 65a10e2: docs: define mobile readability checks for text and strokes",
+          "url": "https://github.com/Vincentwei1021/video-shotcraft/commit/65a10e265f6590538f7bc1da109eb8eca88a5aab",
+          "supports": "整理日：2026-12-15；来源日期：2026-12-14。把动效视频的可读性从代码字号改成成片像素验收：横竖视频统一按画面短边换算，文字在镜头推远/倾转后的最小落位帧仍须可读，关键结构线也要以渲染帧实际线宽检查。它补充基线已有的状态、时序和交付检查，新增了面向动效视频手机播放的量化闸门。 原文证据：GitHub提交历史页https://github.com/Vincentwei1021/video-shotcraft/commits/main/明确将该提交归在“Commits on Dec 14, 2026”。提交页显示作者codex、标题“docs: define mobile readability checks for text and strokes”，并展示references/aesthetic-rules.md与references/pipeline.md差异：短边1080基准、字幕≥56px/推荐60px、辅助文字≥32px、关键线条4px与8–9px、按min(width,height)/1080换算、取最小落位帧、缩至480px宽复查，以及用npx remotion still生成QA帧。 来源类别：社区经验。适用边界/未实测状态：高：作者通过GitHub社区项目提交了可复核的规则、换算公式、帧级检查和实际案例；本轮直接打开并核验了2026-12-14提交差异，未在本环境重新渲染或实测，不能声称本轮已通过。适用Remotion/代码生成的视频工作流与手机/内嵌小窗验收；阈值是该项目的起始规则，不应外推为所有平台的硬标准。"
+        },
+        {
+          "title": "video-shotcraft commit 3ba1cc3: feat(workbench): add transitions at clip cuts",
+          "url": "https://github.com/Vincentwei1021/video-shotcraft/commit/3ba1cc300398589c9e57b7224d7fc2f428ccd513",
+          "supports": "整理日：2026-12-15；来源日期：2026-12-14。为代码化视频/动效工作台建立可预测的剪点转场合同：只作用于同轨、无空隙且精确相接的两个视觉片段；转场时长按两侧可用帧数限制，覆盖只绘制参与转场的片段而不遮挡下层轨道；将转场拆成片段本地进出阶段，并用测试验证首尾帧、白/黑叠化、黑场擦除、移动片段和撤销重做。 原文证据：GitHub提交历史页https://github.com/Vincentwei1021/video-shotcraft/commits/main/明确将该提交归在“Commits on Dec 14, 2026”。提交差异新增workbench/src/cutTransitions.ts与test-cut-transitions.mjs：MIN_CUT_TRANSITION_FRAMES=4、default duration=max(4,round(fps*0.4))、相邻剪点识别、两侧最多半片段且至少2帧、cutTransitionWindow、cutTransitionCoverage/cutTransitionPaint，以及对fade-black/fade-white/wipe-black、首尾帧、遮挡隔离和合法窗口的断言；README还明确转场不移动片段、不改总时长或音频剪点。 来源类别：社区经验。适用边界/未实测状态：高：GitHub提交页提供了完整实现差异与测试代码，含MIN_CUT_TRANSITION_FRAMES=4、fps×0.4默认值、两侧半片段上限、本地phase、参与片段隔离和多项断言；本轮已直接核验提交历史日期与正文，未在本环境运行测试或渲染，不能声称本轮已实测。适用于Remotion/React代码化视频时间线；不应直接外推到剪辑软件或原生App。"
+        },
+        {
+          "title": "Why Claude Fable 5.2's Visual Taste Is a Generation Ahead — Training, Harnesses, and Scaling",
+          "url": "https://huggingface.co/blog/x32/why-claude-fable-52s-visual-taste-is-a-generation",
+          "supports": "整理日：2026-12-16；来源日期：2026-12-15。社区作者基于受控动画任务比较和 3 个完整视频制作日志，提出先确定每个概念对应的核心视觉对象及其状态变化，再检查每个镜头前 20%，确认对象先进入、观众先识别，再发生旁白/关键词驱动的变化。相对 baseline 的新增是前置 visual skeleton 与 hardest segment 短样片，以及把脚本硬检查和节奏检查分离，避免把“每 0.5 秒都变化”误当节奏规则。 原文证据：原始页面明确显示 Published December 15, 2026。正文 5.2 节说明抽查约 60% 会漏掉镜头开头空窗，改查每个镜头前 20% 后发现主体进入太晚；5.4–5.5 节要求先锁 visual skeleton、先做开头和最难片段短样片，将 overflow/occlusion/black frames/silence 做确定性脚本检查，每轮一个缺陷并在评分不升或画面拥挤时回滚。 来源类别：社区经验。适用边界/未实测状态：社区作者复盘，原始页面明确 Published December 15, 2026；本轮未重现其模型、渲染器或视频实验，严禁视为已实测。适用边界是代码化 HTML/SVG/Remotion 等视频或网页动效工作流，不能外推为所有原生 App 或任何模型的性能保证。"
+        },
+        {
+          "title": "AI Can Copy My Style. It Can't Design for Me.",
+          "url": "https://dev.to/lexxmodelo/ai-can-copy-my-style-it-cant-design-for-me-pei",
+          "supports": "整理日：2026-12-17；来源日期：2026-12-16。作者复盘使用 v0、Google Stitch 和 Claude 的界面设计经验：当AI只收到“modern/minimal/clean”等审美词时，会自行决定交互与动效；先建立颜色、字阶、间距和动效规则，再提供参考网站/截图，AI生成结果更接近目标。生成后不要反复要求AI整页重做，而是导出组件到Figma，自己做间距、布局和一致性的小改动。相对基线新增的是把“动效规则”前置为设计系统合同，并把迭代单位从整页重生成改为受控组件变更。 原文证据：原始 DEV 页面明确显示 Posted on Dec 16；正文写明作者在让 Claude 构建界面前，已先建立 colors、type scale 和 rules for motion，并提供参考网站和截图；正文随后说明AI在明确 design system 后能按颜色、标题样式、间距和动画规则构建新组件，且作者仍需 review。正文还记录了将生成组件导出到 Figma 后自行处理 spacing、layout、consistency，并认为局部修改比反复要求AI整体重设计更可控。 来源类别：社区经验。适用边界/未实测状态：社区作者报告的真实项目经验与做法，不是官方规范或平台保证；原文日期和正文已在本轮直接打开核验，未重现作者的 v0/Stitch/Claude 工作流，也未在本轮运行代码或视觉回归。适用边界为AI辅助网页/产品界面设计，具体时长和工具导出能力仍需按目标设备、框架和设计工具复核。"
         }
       ],
       "caveat": "没有适用于所有平台的统一时长或缓动。Material 的数值是平台实践并处于更新中；项目应按目标组件、频率和设备测试，减少动态需求不可只靠静态说明。\n\nView Timeline 页面无原文发布日期，来源日期不称近期；Animation Triggers 是 W3C First Public Working Draft（2026-10-20），社区文章指 Chromium-only；不得外推到原生 App，也不要声称已运行代码测试。\n2026-11-11 Chrome 文章提示的是常见实现漏项，不等于运行时测试结果；需在目标浏览器实测 reduce 与 no-preference。\n11/21 更新：新增事件生命周期建议尚未在目标浏览器或组件状态中运行验证；PENDING。\n2026-11-22 更新：CSS 声明式进出场、顶层保持、Firefox/Safari 降级与 reduced-motion 行为未在目标浏览器验证，PENDING；示例时长不是通用标准。\n2026-11-25 更新：intrinsic-size 动画依赖浏览器 CSS 支持；指南和单站社区扫描不是跨浏览器验证。目标浏览器、fallback、reduced-motion、键盘/读屏、性能、视觉和真机回归均未运行，PENDING。\n2026-12-05 补录：此项仅针对 Jetpack Compose Animation 1.14.0-alpha02；不外推至 Web 或其他动效框架，纳秒精度和 bug 修复不等同视觉、性能或无障碍验收。代码与设备未运行，PENDING。"
@@ -1682,6 +2230,18 @@
         {
           "title": "图表用单变量迭代并同步验证交互、无障碍和快照边界",
           "body": "先锁定数据口径和来源，再一次只改一个 control/filter/comparison/annotation；每轮同步更新图表、文本摘要与等价数据表。失败时按等待/重载、简化或聚合/分箱/采样、移除失效控件、核验数值与来源的顺序处理；交付前检查语义控件、可见焦点、键盘、非颜色线索与 reduced motion。分享通常是创建时快照，不是自动更新的数据源。"
+        },
+        {
+          "title": "先按宿主核对 Visualize 可用性，CLI/IDE 不把渲染当作已支持",
+          "body": "OpenAI Visualizations 文档给出 web、desktop、mobile、Codex CLI/IDE 的宿主边界；交互图表前先检查 target_surface、账号/工作区和 Visualize 是否出现；CLI/IDE 不支持渲染时回退到静态图、数据表和可复制规格。 操作：交付清单最前面填写 target_surface、account/workspace、Visualize 是否出现；仅在网页或可用客户端执行交互图表；CLI/IDE 改交付静态图、数据表或转到支持渲染的网页端，并把未验证交互标 PENDING。 可复制示例：目标入口：ChatGPT 网页端；账号/工作区：待确认；先确认输入框的 @Visualize 可见。若入口为 Codex CLI/IDE：不要声称已生成交互图，改为输出等价数据表、静态图和可复制图表规格；交互验收=PENDING。 来源日期：2026-12-08（官方文档页面 Last-Modified；北京时间核验为 12/09 04:53）。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "连接数据的图表把访客权限、缓存重载、手动刷新与分页取数写进验收",
+          "body": "Sites 页面加载时使用每位访客自己的连接和权限；平台管理缓存与重载，必要时需显式 Refresh；连接器返回 cursor 时使用 Load more，并核对图表、摘要、明细表来自同一已加载结果集。 操作：图表规格分别写 visitor identity/allowed connection、cache/reload、Refresh、分页字段与 Load more、无连接/无权限/空结果状态；用至少两个权限不同账号预览，分别核对首次加载、刷新和 Load more 后的数据一致性；分享站点不等于共享连接权限。 可复制示例：请构建按访客权限读取的项目图表：按优先级分组，提供项目筛选和 Refresh；连接器有 cursor 时显示 Load more，并让图表、摘要和明细表只使用已加载数据；无连接/无权限/空结果分别显示可重试提示。用账号 A/B 检查结果，未执行的权限与分页测试标 PENDING。 来源日期：页面未注明/无法核实。未实际运行的验证标为 PENDING。"
+        },
+        {
+          "title": "先打印图表编码表并断言，断言失败就停在绘图前",
+          "body": "整理日：2026-12-12；来源日期：2026-12-06。ReviewRamble 文章把编码代理图表任务固定为 Data in、Aggregation、Mark、Styling、Check 五段：先构建并打印图表实际编码的聚合表，再执行行数、总计、缺失单元格等断言；失败时展示失败表并停止，不为让测试通过而修改数据。 实操：新增绘图前闸门：明确每个 mark 的含义及聚合/权重；先输出最终绘制表；对行数、类别数、总计、无缺失/无重复等不变量执行断言；失败只返回失败表和原因，禁止自动修数或继续渲染；通过后再按确认的图表类型、排序、零基线、轴标题、单位、来源和导出依赖渲染。外部库和 Python 执行能力需在实际环境确认。 可复制提示：请先不要绘图。对输入数据声明行数、字段类型、每个 mark 的聚合含义和权重；先生成并打印最终绘图表。断言：行数/类别数/总计/无缺失/无重复均符合预期。任一断言失败就停止，展示失败表，不得改数据迎合断言。全部通过后再按已确认的图表类型、排序、零基线、轴标题与单位渲染，并输出数据表与来源。 来源证据：原文署名区显示 By ReviewRamble editors · Dec 6, 2026；The prompt recipe 明确要求 Data in、Aggregation、Mark、Styling、Check 五段，先打印 exact table，再断言 row counts、totals、no missing cells；明确断言失败应停止展示失败表，Never change the data to make an assert pass。示例给出 len(df)==1704、country.nunique()==142、年份序列和 no null 断言。"
         }
       ],
       "prompt": "请基于我提供的结构化数据制作一张可交付中文图表。数据来源 / 文件：[填写]；数据日期：[填写]；统计口径和单位：[填写]；要回答的问题 / 主结论：[填写]；比较维度、指标、筛选和计算方法：[填写]。\n阶段一只审计、不出图：核验每列数据类型、缺失值、重复行、异常值、重复计数与合计关系，输出问题、影响和处理建议；未获确认不要擅自修数。待我确认口径后再进入阶段二，比较趋势、条形、散点、构成等候选并说明所选图表为何合适；不得为了美观改变比例或用截断坐标轴误导比较。\n图表应有表达主结论与时间范围的标题、完整轴标题 / 单位 / 时间粒度 / 标签 / 图例 / 舍入规则；颜色不能是唯一编码，关键图形与邻近颜色对比目标至少 3:1。最后附数据摘要、关键计算、方法 / 代码、假设、限制和逐项 QA，并列出 3 个可回查的原表单元格/数值。来源无法验证时明确写“无法确认”，不要猜。\n【筛选与等价数据同步】\n若有筛选器，请让图、指标卡、文字摘要和数据表读取同一筛选结果并同步更新。列出总计、一个分组值、筛选后总计三个可手算样例；约 375px 窄屏检查标签可读与无整页横向溢出。\n【图表证据包】\n只使用我给的原始数据。交付一个中心结论的图表（类别/系列按需要控制），并同时提供来源 URL、更新时间、可下载 CSV/Excel、等价数据表、纯文本摘要和不超过 250 字的 alt text（图表类型/范围/主结论）。做 360px 窄屏截图，检查标题/轴/标签不重叠；从原数据抽查至少 5 个点，核对摘要与表格；用键盘操作并人工检查屏幕阅读器语境。无法验证项标为未验证。标清 CFPB/USWDS 的设计建议与 WCAG 适用要求。\n\n【交互图表三层信息架构】请把【真实数据/图表需求】先设计为 Overview（首屏主结论、单位、时间范围、比较基准、必要标签）→ zoom/filter（列出控件影响哪些图形、摘要和字段）→ details on demand（明细、上下文、方法和来源）。无操作时就必须能读懂主结论；不能把关键信息藏在 hover/click/filter 后。同步每个筛选状态的摘要、指标卡和等价可读数据表；另给无交互静态导出方案。\n\n【图表：规则规格→生成→独立审计】\n先不要出图。阶段1只返回 JSON：chart_type、sort_order、color_scheme、highlight、zero_baseline、rule_ids、reason、assumptions，并写清数据来源、更新时间、字段定义、单位和样本量；针对自然顺序类别保留顺序，条形图显式指定零基线和轴类别次序。阶段2根据我确认的规格生成图表和等价数据表，标题回答真实问题，颜色不作为唯一线索，提供来源与文字摘要。阶段3独立比较“模型声称的规则”和“最终绘制的数据/编码”，逐项输出 PASS/FAIL/NOT_APPLICABLE/NOT_CHECKED：排序、自然顺序、图表/类别数、零基线、diverging 中点、highlight、源数据对账、时间序列缺期/重复和 caption。标题叙事准确、标签重叠、视觉杂乱和完整无障碍标人工待验。不要声称已运行代码；无执行证据的项标 NOT_CHECKED。\n\n【图表交付：聊天快照还是 Site】\n先选择交付形态：一次性分析用 ChatGPT 对话可视化，标注来源/时间范围/单位并附摘要和等价表；若需要持久 URL、访客权限或跨会话记录，才设计 Site。Site 需求写清数据源、复制或刷新、更新频率和负责人、最后更新时间、认证/权限、存储、空/错误状态；除非刷新已实现并实测，不称为 live dashboard。给出更新与权限验收步骤；未部署或未验证的项标 PENDING。\n\n【交互图表动效关系闸门｜2026-11-22】\n为【真实数据/图表】设计动效，不改变数据、排序、单位或主结论。先输出每个动画的 trigger、before_state、after_state、intended_relationship、duration、reduced_motion_fallback、static_export_behavior。仅在真实数据/筛选/坐标变化时动画，帮助追踪系列对应、轴方向与变化原因；禁止制造趋势、因果或排名。分别审查静态首帧、过渡中帧、终帧与无动效版本，逐项输出 PASS/FAIL/PENDING：轴与单位、系列对应、排序/重点、筛选上下文、标签可读性、键盘操作及等价数据表。不要声称已运行浏览器或读屏测试；未验证行为均标 PENDING。\n\n【ChatGPT 图表交互与静态双检】\n先检查上传表格的列名、行结构、缺失值与分析范围，并复述你将使用的字段、分组和计算；若不确定先提问。生成图表后，对支持的 bar/line/pie/scatter 交互图悬停抽查 3 个关键值，再用 Chart options → View as table 核对全部值；同时给出静态等价表、文字摘要、轴标题和单位。解释生成代码与假设，检查图表是否回答问题；未核验项标 PENDING，不称为通过。\n\n【ChatGPT 交互图表单变量迭代】@Visualize 先用附上的真实数据回答【问题】；复述字段、单位、范围、缺失值与假设，不造数据。筛选后同步更新图表、纯文本摘要和等价数据表。下一轮只改【一个变量】。交付前核对 semantic controls、键盘操作、visible focus、非颜色系列区分、reduced motion、轴单位、5 个数值抽查和来源。失败按等待/重载→简化或聚合/分箱/采样→移除失效控件/库→复核数值与来源；说明共享结果是快照而非 live dashboard。",
@@ -1757,6 +2317,11 @@
           "title": "OpenAI Developers：Visualizations",
           "url": "https://developers.openai.com/codex/visualizations",
           "supports": "官方文档相关段落 Last-Modified 为 2026-12-08 20:53:44 UTC（北京时间 12/09 04:53）。补充自然语言修改 control/filter/comparison/annotation、纠正来源/单位/标签/假设、生成 text summary/data table、失败恢复顺序、semantic controls/visible focus/reduced motion 检查，以及分享结果通常是快照的边界。功能按账号/平台逐步开放，结果仍需人工检查。"
+        },
+        {
+          "title": "Data and connections",
+          "url": "https://developers.openai.com/codex/sites/data-and-connections",
+          "supports": "整理日：2026-12-11；来源日期：页面未注明/无法核实。Sites 页面加载时使用每位访客自己的连接和权限；平台管理缓存与重载，必要时需显式 Refresh；连接器返回 cursor 时使用 Load more，并核对图表、摘要、明细表来自同一已加载结果集。 证据：官方页面可打开；Data loading 段落说明按 visitor connection and permissions 读取数据，Sites 管理 caching/reloading，必要时加入 manual refresh action；connector 返回 cursor 时默认使用 Load more；分享站点不会授予创建者连接权限。"
         }
       ],
       "community_sources": [
@@ -1774,6 +2339,11 @@
           "title": "Snowflake Developer Blog：What I Learned Teaching an AI Agent the Best Practices of Data Visualization",
           "url": "https://www.snowflake.com/en/developers/blog/streamlit-chart-agents-data-viz/",
           "supports": "Snowflake 技术实践页脚标注 Updated Nov 5, 2026；公开 companion repository、15 条规则、机器可读 chart_type/sort_order/color_scheme/highlight/rule_ids 等字段及渲染后 Evaluation。文章展示模型声称降序但 Vega-Lite 实际按字母序的错误，建议先 stable-sort 数据，再显式设置轴类别顺序和零基线。评估覆盖排序、图表结构、类别数、基线、色标中点、重点系列、源数据对账及时间序列缺期/重复；不能证明标题、标签重叠和完整无障碍。本次未运行仓库代码或测试。"
+        },
+        {
+          "title": "Ten unusual charts to build with a coding agent, and when a bar chart still wins",
+          "url": "https://www.reviewramble.com/unusual-charts-with-a-coding-agent/",
+          "supports": "整理日：2026-12-12；来源日期：2026-12-06。ReviewRamble 文章把编码代理图表任务固定为 Data in、Aggregation、Mark、Styling、Check 五段：先构建并打印图表实际编码的聚合表，再执行行数、总计、缺失单元格等断言；失败时展示失败表并停止，不为让测试通过而修改数据。 证据：原文署名区显示 By ReviewRamble editors · Dec 6, 2026；The prompt recipe 明确要求 Data in、Aggregation、Mark、Styling、Check 五段，先打印 exact table，再断言 row counts、totals、no missing cells；明确断言失败应停止展示失败表，Never change the data to make an assert pass。示例给出 len(df)==1704、country.nunique()==142、年份序列和 no null 断言。 社区经验；适用性与未实测边界见对应原则。"
         }
       ],
       "caveat": "ChatGPT 可能选错图表、推断不完整或无法准确读取扫描表格。W3C 的 Understanding 页面是解释性指导；关键数据和计算必须回到原始来源人工核对。\n\n适用于网页仪表盘、交互式报告和可探索图表；静态印刷图不能依赖交互。IBM Design Language/Carbon 是官方设计指导，不是跨平台强制规范。\nSnowflake 方法属于社区技术实践，不是跨平台强制规范；ChatGPT Visualizations 页面未显示发布日期；评估脚本只能检查明确编码规则，无法自动证明标题准确、排版清晰或完整无障碍。\n11/21 更新：对话快照、Site 与数据刷新边界已补充；本次未部署站点或连接实时数据，更新/权限=PENDING。\n2026-11-22 更新：图表过渡中的系列对应、静态导出与减少动效行为未测试，PENDING。IBM 页面为设计指导，不是强制标准或项目验收结果。\n2026-12-09 新增：官方 Visualizations 文档更新时间为 12/08 UTC（北京时间 12/09）；功能按账号/平台/工作区变化，真实数据与交互未运行，PENDING。共享结果不可默认视为实时同步。"
@@ -1866,6 +2436,34 @@
       {
         "date": "2026-12-10",
         "text": "补录此前已整理但未发布的 12/03–12/09 内容，并新增本轮方法：海报补 Templates/移动端 Sketch/Resize（OpenAI Help 页相对更新时间约 12/02，日期不确定）；网页 UI 补 Storybook 11（官方 12/04）与 focusgroup（Chrome 官方 12/08）；Icon 补 WordPress 字体图标转 inline SVG 的无障碍回归（官方 12/08）；小程序补微信会员状态/回调约束（官方 12/09）；H5 细化 Editor 与 connected-app 权限；App 补 Android 18 Beta 快捷键焦点和 Urdu/Nastaliq 字体度量；动效收录 Unity 低层动画 API（Unity 员工社区 12/09，仍迭代且不建议生产）；图表无新项。官方来源与社区经验分栏；未实测项均 PENDING。"
+      },
+      {
+        "date": "2026-12-11",
+        "text": "12/11整理：海报补充结构草稿→受限精修→真实容器验收；网页 UI 增加 Modern Web Guidance 专项化、Forced Colors 与渐进增强表单；小程序 AI 增加 SKILL/原子接口、调试和 Intent 评测；H5 增加语义表格重排、Pull-to-Reveal 与锚定面板；App 增加 Compose 无障碍/多预览/折叠回归；动效增加视口外暂停、单状态 React 动效及 glTF 交叉淡化；图表补 ChatGPT Visualize 宿主与连接权限/分页。Icon 无去重后新增。官方与社区分栏；未运行项按 PENDING 标注。"
+      },
+      {
+        "date": "2026-12-12",
+        "text": "12/12整理：海报补照片上半部保真、下半部抽象为专属符号，以及按印刷传统编写网格/限色/材质合同；网页 UI 增加 Firefox 162 计算标题层级契约与按图片角色验收 alt；Icon 无合格增量；小程序 AI 增加真机协同轨迹及四项评分/性能/schema 闸门；H5 增加固定底栏焦点可见性与 field-sizing 内容自适应；App 增加 Views→Compose 计划/视觉审计/回退闭环、Material 3 主题契约、RTL/伪本地化/大字号自动回归与 token—组件—CI 设计系统；动效补 Popover 邻近角点展开与渐进降级；图表增加先输出绘图表并执行断言、失败即停止。官方建议与社区经验分栏；未在目标模型、浏览器、工具或真机执行的项目标 PENDING。"
+      },
+      {
+        "date": "2026-12-13",
+        "text": "12/13整理：海报新增静态海报分层、背景修补到可编辑透明图层与克制2.5D动效的出口；网页UI补充“四文件抗漂移”规则/tokens/参考HTML/linter组合，以及唯一主行动、真实内容、反向约束和逐区块迭代的艺术指导提示；Icon加入内部语义路径对照与隐藏标签/实际尺寸的点击前理解测试；小程序与图表无合格新项；H5新增iOS Safari六项真机发布闸门、低端手机优先的内在布局与少量内容决策断点，以及320px截图对照下的焦点/失败态回归；原生App补充Android Automotive搜索状态模板（仅车载规范，手机端只借状态链）、Compose Multiplatform共享内容/原生导航壳边界，以及Home首帧共享快照与空列表恢复；动效新增FLIP多布局连续切换、React ViewTransition按可等待更新和触发原因选择动效，以及可暂停/逐步检查的确定性演示状态机。本期新增13项：官方资料1项、社区经验12项；跨主题复核未发现完全重复。未执行的真机、浏览器、代码和识别率测试保留为待验证，不视作通过。"
+      },
+      {
+        "date": "2026-12-14",
+        "text": "12/14整理：网页 UI 新增“必须同屏信息/下一状态/视觉方向”提示合同，并用断点临界值、长文案、200%文本和键盘输入做针对性复核；另补充多模态对话中图片局部指代、流式回答、A/B版本比较与成本就近呈现的线框评审练习。Icon 增加24×24画布、20×20 live area、固定描边/圆角和16px出货尺寸检查的数值契约；小程序新增入口—页面—状态—权限—隐私—真机验收的结构化提示模板（WorkBuddy原流程仅作迁移经验，平台行为需复核）。原生 App 增加实时字号变化下的极端内容矩阵；动效增加Codex CLI视频生产工具链分层、确定性渲染和失败记录Brief（不等同ChatGPT网页UI能力）。海报、H5、图表无符合日期、来源、非推广及去重条件的新项。本期6项均为社区经验；未独立实测项与平台适用边界在条目中标注。"
+      },
+      {
+        "date": "2026-12-15",
+        "text": "12/15整理：网页 UI 增加 OpenAI Dots 的反馈监测→小范围修复→测试→视频证据→人工审批闭环；微信 AI 小程序增加 SKILL 中间件统一登录/调用埋点/异常恢复契约，以及按 AppID/SKILL、3天周期、问题率、真实会话和评测分数设计上线防离场闸门；动效新增短边换算的手机端字幕/辅助文字/描边实像素检查与 Remotion 剪点转场帧级约束。本期保留5项，其中官方资料3项、社区经验2项；平面海报、Icon、H5、原生 App、图表无通过日期、正文证据、非推广和去重门槛的新项。所有条目均明确未在本轮运行 Dots、微信真机或 Remotion 环境复测。"
+      },
+      {
+        "date": "2026-12-16",
+        "text": "12/16整理：网页 UI 新增将 before/after、桌面/移动截图、性能与交互式 HTML 绑定到同一 commit 的 PR Artifacts 证据包。图标新增 Figma agent 的文件级偏好记忆→顺序排队→评论验收流程，以及社区工具的先读现有 SVG/邻居、再做线宽审计与亮暗画廊对比。小程序新增未注册旅程空白账号同意/拒绝授权矩阵，避免公有数据强制授权并优先用微信官方组件。动效新增 visual skeleton、先做开头/最难片段，并检查每个镜头前20%的主体进入与识别节奏。共5项：官方3、社区2；海报、H5、原生 App、图表无独立新增。GitHub PR Artifacts 同一证据包亦适用于 H5，但按跨主题去重只收录一次于网页 UI。所有平台操作未在本轮实际执行，条目中标明适用边界与待实测状态。"
+      },
+      {
+        "date": "2026-12-17",
+        "text": "12/17整理：网页 UI 新增数据密集型 Web Component 的内联 JSON 首屏数据契约（undefined=缺失、[] =真实空态，避免升级后多余请求与 spinner），以及仅适用于 Chrome 扩展的商店 API v2 指标/评论/版本回滚协同迭代。Icon 增加从真实16px判定候选、再回推矢量并验收多尺寸 favicon.ico 的交付流程。动效增加先冻结 motion contract、按单组件/单变量迭代并检查 reduced-motion 的社区经验。本期保留4项：官方1、社区3；海报、小程序、H5、原生 App、图表无通过日期、原文证据、非推广及去重门槛的新增。作者报告的性能数字、favicon 打包/HTTP 检查及具体 motion-contract 时长均未在本轮复测；其中 180/140ms 只是提示词示例，不是来源通用标准。"
       },
       {
         "date": "持续更新",
