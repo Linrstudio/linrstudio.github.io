@@ -4,7 +4,7 @@
     "kicker": "ChatGPT 设计实操知识库",
     "lead": "把模糊的审美要求，变成清楚的任务、视觉约束和验收标准。覆盖海报、网页 UI、图标、小程序、H5、App、动效与图表。",
     "note": "这里整理的是可复用的设计工作方法，不是灵感词堆叠。规范和经验会分开标注；涉及平台版本或设备差异的建议，需要按目标环境复核。",
-    "updated": "2026-12-20",
+    "updated": "2026-12-21",
     "badges": [
       "8 个设计主题",
       "每节含可复制提示词",
@@ -1952,6 +1952,10 @@
         {
           "title": "先冻结动效规则合同，再让AI生成组件并做小步迭代",
           "body": "整理日期：2026-12-17；来源日期：2026-12-16。作者复盘使用 v0、Google Stitch 和 Claude 的界面设计经验：当AI只收到“modern/minimal/clean”等审美词时，会自行决定交互与动效；先建立颜色、字阶、间距和动效规则，再提供参考网站/截图，AI生成结果更接近目标。生成后不要反复要求AI整页重做，而是导出组件到Figma，自己做间距、布局和一致性的小改动。相对基线新增的是把“动效规则”前置为设计系统合同，并把迭代单位从整页重生成改为受控组件变更。 方法：在向ChatGPT/Codex提出页面或动效任务前，先单独写一份不可随意改写的motion contract：列出触发器、进入/退出方向、允许动画的属性、时长/缓动、连续动画禁用规则、reduced-motion替代和禁止项；再给参考网站或截图并明确各自只参考什么。要求模型先按合同生成一个组件/一个状态，而非整页；每轮只改一个组件或一个规则，并输出变更清单。通过后再导出/复制到目标设计工具或代码库做局部调整，避免整页重生成造成动效漂移。 可复制提示/验收：可复制提示：先不要生成整页。请把以下设计系统当作不可擅自修改的 motion contract：点击反馈只允许 transform/opacity；进入 180ms ease-out，退出 140ms ease-in；不得使用无限循环、视差或装饰性位移；prefers-reduced-motion: reduce 时取消位移和缩放，直接呈现最终状态；组件状态必须可取消且不阻塞操作。参考图A只参考导航层级，参考图B只参考过渡方向，不复制版式。先输出一个按钮 loading→success 的状态表和最小可运行组件；每轮只改一个变量，报告保持项与变更项。通过后再扩展到其他组件。检查步骤：逐组件核对是否仍遵守contract、是否出现模型自行新增的持续动画/不同缓动，并比较局部迭代前后而不是只看整页观感。 适用边界与实测状态：社区作者报告的真实项目经验与做法，不是官方规范或平台保证；原文日期和正文已在本轮直接打开核验，未重现作者的 v0/Stitch/Claude 工作流，也未在本轮运行代码或视觉回归。适用边界为AI辅助网页/产品界面设计，具体时长和工具导出能力仍需按目标设备、框架和设计工具复核。"
+        },
+        {
+          "title": "把连续镜头先规划成可行的相机路线，再按同一运动的时间阶段提示与局部回归",
+          "body": "整理日期：2026-12-21；来源日期：2026-12-20。社区作者提出连续 tracking shot 先做“相机路径可行性”规划：用纸面模拟主体与相机路线，确认镜头不会穿过人物、门框或墙体；把整段镜头写成同一运动的时间阶段，并保留地毯、衣着等连续视觉锚点。\n方法：让 ChatGPT 先给出主体路径、相机路径、不可穿越物、空间锚点和最难转折。用硬币代表主体、铅笔尖代表相机，纸面模拟狭窄通道与门洞；等主体完全过门后，相机再从侧面超越。提示词声明单次不间断 tracking shot、无隐藏切、相机沿物理可行路线移动；按时间段分解同一运动，同时说明角度变化后仍要保留的识别锚点。先只生成约20秒的困难片段，再逐帧检查门铰链、地面引导线和衣服是否跳变；失败时延长原角度，或改成有意剪切，不继续堆叠形容词。\n可复制提示：请为【场景】规划20秒、16:9、单次不间断 tracking shot，无隐藏切。先输出主体路线、相机路线、不可穿越物、视觉锚点和最难转折；相机不得穿过主体、墙体或门框。把整段运动分为时间阶段但保持同一镜头，并指出每段必须保留的锚点。先做480p、无音频的困难片段；逐帧检查门槛前后门铰链、地面引导线和服装是否跳变。若不连续，先延长原角度或改为有意剪切。\n适用边界与实测状态：社区作者经验，不是通用动效规范；来源页面同时包含产品/价格链接，本条只采纳可独立复用的纸面路线规划和逐帧验收方法，不采纳产品效果或成本结论。本轮未生成视频、调用模型或复现实验；必须在目标模型与镜头上复核。"
         }
       ],
       "prompt": "你是交互动效设计师。项目 / 页面：[填写]；用户任务和使用频率：[填写]；平台、框架和组件约束：[填写]；触发场景：[点击 / 拖拽 / 滚动 / 加载等]；起始状态：[填写]；目标状态：[填写]；动效目的：[反馈 / 状态 / 空间导航 / 确认]；品牌规范和减少动态要求：[填写]。\n请输出：1）动效目的以及不应使用动效的理由；2）触发→进行中→成功 / 失败 / 取消 / 超时的状态机；3）动效规格（元素、起点、终点、时长、延迟、缓动、方向、触发 / 中断和结束状态）；4）普通动态与低动态两套方案；5）设计标注、开发参数与验收边界；6）若生成 GIF sprite sheet，说明帧数、等尺寸网格、固定机位、连续动作与首尾循环关系（Images 2.6 示例为 6 帧，不是跨项目硬规范）；7）QA 清单。缺少信息时标为待确认；每个时长说明选择理由，优先短、克制、可取消。\n【Web 动效交付分层】\n若目标是 Web，请同时交付可运行 HTML/CSS 和只供评审的短 GIF / 帧表；在 HTML/CSS 中实现 prefers-reduced-motion，真实文字做成命名槽位，报告翻译溢出、性能、可访问名称及状态链接。不要把 GIF 当作线上减少动态方案。\n【CSS 与 JS 动效双通道审计】\n请审计代码中的 CSS 动画、Web Animations/JS 和第三方 motion 库。逐项列出触发状态、是否循环、reduce 下是否停止/替换、是否绕过 prefers-reduced-motion、是否触发 layout/paint、依赖包对首屏包体的影响。若使用 Motion/Framer Motion，核对并显式设置 reducedMotion=user，审计 repeat:Infinity；为每个效果输出 normal/reduced 两套实现，并给出 DevTools Rendering 与 Performance 验收。不要把一个库的默认行为外推到其他库或原生 App。\n\n【动效四轴性能诊断】\n请审计这个 Web/React 动效：【粘贴组件与 CSS】。分开检查：1）帧间隔稳定性；2）输入事件到视觉更新的延迟；3）每帧是否触发 React 重渲染、layout/paint；4）duration/easing/插值是否造成主观拖沓。requestAnimationFrame 必须用 callback timestamp/elapsed time 计算进度，不按固定帧数推进。对指针/拖拽等瞬态值给出 ref + transform 或等价实现，并说明何时仍应使用 React state。请在正常设备与 CPU slowdown 下给出 Performance 录制步骤，记录 INP、长任务、Main track、帧时序和 layout/paint；再 A/B 缩短 duration/平滑系数，区分代码瓶颈和动效参数。另列 prefers-reduced-motion 验收。注明 React/Web/浏览器范围，不声称已经运行测试。\n\n【动效状态与轨迹双轨回归】\n请把这个 Web/React 动效交付成双轨回归包。先列出可见状态和不可丢失的语义反馈，再标注起始帧、关键状态帧、结束帧。轨道 A：逐帧核对文字、布局、focus/press、loading/success/error/cancel/timeout 和 prefers-reduced-motion 替代。轨道 B：对每个运动组件记录归一化位置、宽高、方向/速度、外观，并标出偏差发生的时间段；不能只写“看起来顺滑”。同时报告 INP 的 inputDelay、processingDuration、presentationDelay 与 Long Animation Frames 的 script/style/layout 归因；优先只动画 transform/opacity。列出浏览器/设备、采样率、重现步骤和已知边界，不要把论文分数当产品阈值或声称未运行测试已通过。\n\n【CSS View Timeline entry/exit】请先区分滚动轴 block/inline，输出 `@keyframes`、`animation-timeline:view([轴])`、`animation-range:entry, exit`；用 @supports 同时检测 timeline/range，优先 transform/opacity；默认内容静态可见，只在 prefers-reduced-motion:no-preference 启用；不支持时给 IntersectionObserver fallback，且 reduce 下不执行装饰动效。说明浏览器实测矩阵，不要声称已运行测试。\n\n【实验性 CSS Animation Triggers】把滚动设计成触发器而非进度条：稳定测量元素 `.card`，动画子元素 `.card-content`；用 `timeline-trigger` 的 entry/exit activation range 触发 400ms 时间动画，使用 play-forwards/play-backwards 或 play-once；通过 @supports feature-detect，非支持浏览器保持内容可见并给渐进增强降级。加 prefers-reduced-motion、键盘焦点和重复进入测试。明确 W3C 是草案、社区报告 Chromium-only；不要把它写成跨浏览器标准或声称已测试。\n\n【Web 动效：现代 reduced-motion 漏项回归】\n为【组件/页面】列出 smooth scrolling、scroll-driven animation、View Transition、轮播、CSS transition/keyframes、JS/动画库和无限循环装饰。为 prefers-reduced-motion: reduce 写具体降级：移除非必要位移/缩放/连续滚动/循环，内容直接到可理解的最终状态；必要状态反馈单独说明。不要只删轮播 duration 而保留会跳变的 transform，不用全局 0.01ms，不使用 transition: all。CSS 与 JS 共用项目的 reduce 策略。输出 no-preference/reduce 差异表和验收矩阵，逐项记录 PASS/FAIL/PENDING；未运行的浏览器/Playwright/Storybook 测试标 PENDING。\n\n【reduced-motion 终态与事件检查】\n逐个检查动画/过渡是否有 JS 逻辑等待 animationend/transitionend。为 reduce 分支确保内容直接到可理解的静态终态；如果 getAnimations() 为空，立即完成状态切换，不等永远不会发出的事件。监听时 feature-detect event.animation；否则用 animationName/propertyName 过滤并处理多个同名动画、WAAPI、伪元素。输出 no-preference/reduce 的可操作状态与焦点验收表；未跑浏览器/Playwright 的项目标 PENDING。\n\n【顶层元素声明式进出场｜2026-11-22】\n把这个 Web dialog/popover 的进出场从手写 JS 状态机改为声明式 CSS。先列可见、进入、退出、取消关闭、移除五个状态及焦点规则；用 @starting-style 定义进入起点，用 transition-behavior:allow-discrete 处理 display，并将 overlay 纳入顶层 transition；transition-behavior 单独声明。退出时先进入隐藏态，再等待 getAnimations().map(a=>a.finished) 并加超时兜底后移除；无动画时直接完成终态。按 prefers-reduced-motion 去掉位移/缩放，提供 display 离散过渡不支持时的 data-closing/hidden 降级。输出浏览器兼容矩阵与可观察验收表；未运行 Chrome/Edge/Safari/Firefox 测试项标 PENDING。\n【Web 动效：内容高度不固定时使用 intrinsic size 插值｜2026-11-25】\n为【FAQ / Show More / 可展开卡片】设计展开收起动效。只改 block-size 从 0 到 auto 的插值；优先评估 `interpolate-size: allow-keywords`，需要尺寸计算时再评估 `calc-size()`。不要使用 `max-height:9999px`、JS 测量 `scrollHeight`，也不要同时改 opacity、位移、色彩或 easing。输出状态表、最小 CSS、短/长内容验收、键盘焦点与旧浏览器回退；明确至少一端须为固定长度/百分比。未运行的代码、浏览器、设备、读屏、性能与发布步骤全部标 PENDING。\n\n【Compose 动效版本回归】仅针对 androidx.compose.animation 1.14.0-alpha02，审计 AnimationSpec、状态输入、label/typeConverter 变化、取消/重启和最终状态。设计纳秒精度开启/关闭对照，记录目标值、实际 duration、velocity、关键帧及 UI 更新；未实测的项目全部标 PENDING，不将框架更新当作视觉或无障碍通过。\n\n【Unity 7.0：双动画路径与状态回归】\n为 Unity 7000.0.0a23+ 的【动画场景】先列状态、触发、取消、重启、成功/失败终态和低动态替代；并列 Animator 回退与 Unity.Animations+Burst+ECS 两条路径，说明低层 API 不提供完整 Animator 状态机。验收覆盖功能、取消/重启、确定性、目标设备帧时序、CPU/内存和实体规模；用相同场景对照，不把原帖性能数字当保证。未编译、真机或性能测试标 PENDING；原文仍迭代且不建议生产使用。",
@@ -1970,7 +1974,8 @@
         "区分 activation range 与 active range；触发器/测量元素不随动画移动；快速滚动不改变时间动画 duration；测试首次进入、离开反向、再次进入、play-once、reduce、键盘焦点；Chrome/Edge/Firefox/Safari 分别记录；W3C 草案与 Chromium-only 边界必须注明。",
         "reduced-motion 逐项覆盖 smooth scrolling、scroll-driven animation、View Transition、轮播 transform、循环装饰及 CSS/JS 动画；拒绝 transition:all、全局 0.01ms、仅移除 duration 却保留 transform 的方案。分别实测 no-preference 与 reduce；保留的状态反馈须可解释，未运行的浏览器/自动化检查标 PENDING。",
         "对短/中/长内容分别测试展开与收起、连续开关、无裁切和焦点保持；不支持 intrinsic size 插值时内容仍可打开，允许瞬时跳变。核对 prefers-reduced-motion、键盘与读屏；浏览器/设备支持矩阵、性能和视觉回归未运行时标 PENDING。",
-        "仅在 Compose Animation 1.14.0-alpha02 核对 AnimationSpec 时间/速度/关键帧、取消重启及 label/typeConverter 改变后的读取更新；记录版本与对照结果，未运行标 PENDING。"
+        "仅在 Compose Animation 1.14.0-alpha02 核对 AnimationSpec 时间/速度/关键帧、取消重启及 label/typeConverter 改变后的读取更新；记录版本与对照结果，未运行标 PENDING。",
+        "连续镜头前先画主体/相机路线，检查门框、墙体与人物碰撞和空间锚点；时间段必须描述同一运动。先测试约20秒困难段，在门槛前后逐帧查背景与服装跳变；未生成目标视频的结果标 PENDING。"
       ],
       "official_sources": [
         {
@@ -2204,6 +2209,11 @@
           "title": "AI Can Copy My Style. It Can't Design for Me.",
           "url": "https://dev.to/lexxmodelo/ai-can-copy-my-style-it-cant-design-for-me-pei",
           "supports": "整理日：2026-12-17；来源日期：2026-12-16。作者复盘使用 v0、Google Stitch 和 Claude 的界面设计经验：当AI只收到“modern/minimal/clean”等审美词时，会自行决定交互与动效；先建立颜色、字阶、间距和动效规则，再提供参考网站/截图，AI生成结果更接近目标。生成后不要反复要求AI整页重做，而是导出组件到Figma，自己做间距、布局和一致性的小改动。相对基线新增的是把“动效规则”前置为设计系统合同，并把迭代单位从整页重生成改为受控组件变更。 原文证据：原始 DEV 页面明确显示 Posted on Dec 16；正文写明作者在让 Claude 构建界面前，已先建立 colors、type scale 和 rules for motion，并提供参考网站和截图；正文随后说明AI在明确 design system 后能按颜色、标题样式、间距和动画规则构建新组件，且作者仍需 review。正文还记录了将生成组件导出到 Figma 后自行处理 spacing、layout、consistency，并认为局部修改比反复要求AI整体重设计更可控。 来源类别：社区经验。适用边界/未实测状态：社区作者报告的真实项目经验与做法，不是官方规范或平台保证；原文日期和正文已在本轮直接打开核验，未重现作者的 v0/Stitch/Claude 工作流，也未在本轮运行代码或视觉回归。适用边界为AI辅助网页/产品界面设计，具体时长和工具导出能力仍需按目标设备、框架和设计工具复核。"
+        },
+        {
+          "title": "Plan a PixVerse V7 tracking shot that can get through a doorway",
+          "url": "https://veylgrain.com/blog/pixverse-v7-continuous-tracking-shot",
+          "supports": "整理日：2026-12-21；来源日期：2026-12-20。Veylgrain 社区文章建议先用硬币代表主体、铅笔尖代表相机做纸面路线模拟；主体完全出门后相机才超越，并用红色地毯作连续视觉锚点。随后把20秒镜头按时间阶段写为一个连续 camera path，给出480p/16:9/无音频测试参数，并在门槛前逐帧检查铰链、地面引导线和条纹衣服是否跳变。本条只整理可迁移的路线规划与验收做法；本轮未生成视频或复测，非官方规范。"
         }
       ],
       "caveat": "没有适用于所有平台的统一时长或缓动。Material 的数值是平台实践并处于更新中；项目应按目标组件、频率和设备测试，减少动态需求不可只靠静态说明。\n\nView Timeline 页面无原文发布日期，来源日期不称近期；Animation Triggers 是 W3C First Public Working Draft（2026-10-20），社区文章指 Chromium-only；不得外推到原生 App，也不要声称已运行代码测试。\n2026-11-11 Chrome 文章提示的是常见实现漏项，不等于运行时测试结果；需在目标浏览器实测 reduce 与 no-preference。\n11/21 更新：新增事件生命周期建议尚未在目标浏览器或组件状态中运行验证；PENDING。\n2026-11-22 更新：CSS 声明式进出场、顶层保持、Firefox/Safari 降级与 reduced-motion 行为未在目标浏览器验证，PENDING；示例时长不是通用标准。\n2026-11-25 更新：intrinsic-size 动画依赖浏览器 CSS 支持；指南和单站社区扫描不是跨浏览器验证。目标浏览器、fallback、reduced-motion、键盘/读屏、性能、视觉和真机回归均未运行，PENDING。\n2026-12-05 补录：此项仅针对 Jetpack Compose Animation 1.14.0-alpha02；不外推至 Web 或其他动效框架，纳秒精度和 bug 修复不等同视觉、性能或无障碍验收。代码与设备未运行，PENDING。"
@@ -2513,6 +2523,10 @@
       {
         "date": "2026-12-20",
         "text": "12/20整理：H5 新增问卷/测验的逐屏交互方法：每次只显示一道题，选择后先显式高亮，约250ms后自动推进并允许改选；结果页优先呈现标题、短说明和重启入口。来源为12/19 DEV社区作者复盘，属于可试验参数而非平台标准；本轮未运行代码或设备测试。海报、网页UI、Icon、小程序、原生App、动效、图表无满足日期、正文证据、非推广和去重门槛的新增。"
+      },
+      {
+        "date": "2026-12-21",
+        "text": "12/21整理：动效新增连续镜头的可行相机路线规划——先用纸面/硬币与铅笔模拟主体和相机通过门洞的路径，再把同一镜头按时间阶段提示，保留空间锚点并在困难门槛前后逐帧回归。来源为12/20社区文章；只采纳可独立复用的规划和验收方法，不采纳产品效果/成本结论；本轮未生成视频。平面海报、网页UI、Icon、小程序、H5、原生App与图表无满足日期、证据、非推广及去重要求的新增。"
       },
       {
         "date": "持续更新",
