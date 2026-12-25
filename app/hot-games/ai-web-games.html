@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 产出 Web 爆火游戏 · Claude / GPT 专题</title>
+<meta name="description" content="Claude、GPT 做出的最新爆火 Web 游戏：Lagos Life、Aftershock、Danfo Run 等，真有玩家与帖子爆款分开标，数字附来源与 caveat。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#131f24;color:#e5f2e9;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;padding:0 0 48px}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  header{padding:28px 0 8px;text-align:center}
+  .kicker{display:inline-block;background:#58cc02;color:#131f24;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;letter-spacing:1px}
+  h1{font-size:30px;font-weight:900;line-height:1.25;margin:14px 0 8px;color:#fff}
+  h1 .g{color:#58cc02}
+  .sub{color:#a8c3b2;font-size:14px}
+  .sub b{color:#d7ffe0}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 6px}
+  .filters button{border:2px solid #2f4a3a;background:#1c2f26;color:#cfe8d8;font-weight:800;font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer}
+  .filters button.on{background:#58cc02;border-color:#58cc02;color:#131f24}
+  .count{text-align:center;color:#8fae9c;font-size:13px;margin:4px 0 18px}
+  section.region{margin-top:26px}
+  section.region h2{font-size:21px;font-weight:900;color:#fff;display:flex;align-items:center;gap:10px}
+  section.region h2 .dot{width:12px;height:12px;border-radius:50%;background:#58cc02;flex:none}
+  section.region .note{color:#a8c3b2;font-size:13px;margin:6px 0 14px}
+  .card{background:#1e2f38;border:1px solid #2a424e;border-radius:20px;overflow:hidden;margin-bottom:18px}
+  .card img.cover{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f1a1f}
+  .card .body{padding:16px 18px 18px}
+  .card h3{font-size:20px;font-weight:900;color:#fff;line-height:1.3}
+  .card h3 .en{color:#8fd14f;font-size:15px;font-weight:800}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .badge{background:#58cc02;color:#131f24;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px}
+  .badge.gray{background:#2a424e;color:#cfe8d8}
+  .row{margin:9px 0;font-size:14.5px}
+  .row .k{font-weight:900;color:#8fd14f}
+  .row .k::after{content:" "}
+  .row p{display:inline}
+  .tag-analysis{color:#ffc800;font-weight:900}
+  .src{margin-top:12px;border-top:1px dashed #33505c;padding-top:10px;font-size:12.5px;color:#8fae9c}
+  .src a{color:#7dd3a8;word-break:break-all}
+  footer{margin-top:30px;background:#1e2f38;border:1px solid #2a424e;border-radius:20px;padding:18px}
+  footer h2{font-size:18px;font-weight:900;color:#fff;margin-bottom:10px}
+  footer p{font-size:14.5px;margin:7px 0}
+  footer .k{font-weight:900;color:#8fd14f}
+  .fine{color:#8fae9c;font-size:12.5px;margin-top:16px;text-align:center;line-height:1.6}
+  .hidden{display:none!important}
+</style><style id="readability-v2">
+.wrap{max-width:680px}
+.filters{position:sticky;top:0;z-index:5;background:rgba(19,31,36,.95);padding:10px 0;backdrop-filter:blur(6px)}
+.card{border-radius:22px;margin-bottom:22px}
+.card img.cover{width:100%;height:250px;aspect-ratio:auto;object-fit:cover;object-position:center;display:block}
+.card .body{padding:18px 20px 16px}
+.card h3{font-size:22px;line-height:1.35}
+.badges{margin:10px 0 4px}
+.row{margin:14px 0;font-size:15px;line-height:1.78;color:#dcefe2}
+.row .k{display:block;font-size:12.5px;letter-spacing:.06em;margin-bottom:3px}
+.row p{display:block}
+.row.hook-row{background:rgba(88,204,2,.10);border-left:4px solid #58cc02;border-radius:0 12px 12px 0;padding:10px 14px}
+details.more,details.src-details{border-top:1px dashed #33505c;margin-top:14px;padding-top:11px}
+details.more summary,details.src-details summary{cursor:pointer;color:#8fd14f;font-weight:800;font-size:14px;list-style:none}
+details.more summary::-webkit-details-marker,details.src-details summary::-webkit-details-marker{display:none}
+details.more summary::after,details.src-details summary::after{content:" ＋"}
+details.more[open] summary::after,details.src-details[open] summary::after{content:" －"}
+details.more .row{font-size:14.5px}
+.src{border-top:none;margin-top:8px;padding-top:0;line-height:1.75}
+section.region{margin-top:32px}
+section.region .note{font-size:13.5px;line-height:1.65;margin-bottom:16px}
+footer p{line-height:1.75}
+@media(max-width:560px){.card img.cover{height:205px}.card .body{padding:16px 16px 14px}h1{font-size:26px}.row{font-size:15px}}
+</style></head><body><div class="wrap">
+<div style="padding:16px 0 0"><a href="./" style="display:inline-block;color:#58cc02;font-weight:900;text-decoration:none;font-size:15px">← 爆款游戏榜单 · 全部期数</a></div>
+<header><span class="kicker">专题 · 2026-12-25 更新</span>
+<h1>Claude / GPT 做出的<br><span class="g">爆火 Web 游戏</span></h1>
+<p class="sub">真有玩家、真收到钱的，和帖子爆了的演示，分开标<br>玩家/收入数字多为作者自报，caveat 写在每张卡的展开里</p></header>
+<section class="region"><h2><span class="dot"></span>先说结论</h2>
+<p class="note">真爆的只有第一梯队：Lagos Life、Danfo Run 是本地题材 + 一条链接免下载 + 游戏内卖广告牌，和四区周报的公式完全一致，只是生产方式换成了 Claude；Aftershock 有平台计数的百万级游玩，但「one-shot」背后是 900 个版本。其余多是模型发布日演示——帖子百万级浏览，游玩次数未查到。别把浏览量当玩家数。</p></section>
+<article class="card"><img class="cover" loading="lazy" src="https://charge.africa/wp-content/uploads/2026/11/lagos-life-screenshot.jpg" alt="Lagos Life 实机截图（Charge Africa）"><div class="body">
+<h3>Lagos Life <span class="en">Claude · 尼日利亚模拟人生</span></h3>
+<div class="badges"><span class="badge">🔥 真有玩家 · 真收到钱</span><span class="badge gray">2026-10-01 上线 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>随机出身在拉各斯讨生活：找工作、交房租、买发电机应付停电、坐 danfo 公交，在共享 3D 城市里和真人聊天。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>把模拟人生本地化到家门口——真实地名、本地音乐、停电买发电机，一眼认出是自己的生活。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>游戏内广告牌出租、卖地、俱乐部歌曲付费播放、游戏币充值；作者称头 4 天赚超 4.6 万美元（自报）。</p></div>
+<p style="margin:14px 0 2px"><a href="https://lagoslife.app" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>作者 Shalom Rayhamen 自述第一版一夜用 Claude 做完（2026-12-04 X 自述，型号未公开）。3 天破 100 万、9 天 470 万玩家为作者/公司自报、未经独立核实，且口径有争议（访问几分钟也算玩家，公司数字前后不一致）；独立信号是 Google Trends 尼日利亚搜索一周涨超 5,000%，且为尼日利亚 2026 年 Google 年度上升搜索第 1（2026-12-16 公布）。公司称已赚+已签超 17 万美元（签约≠到账），10-09 宣布 50 万美元天使轮。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://charge.africa/lagos-life-game-vatar/">Charge Africa 报道（2026-11-12）</a> · 图片来源：Charge Africa 实机截图</div></details>
+</div></article><article class="card"><img class="cover" loading="lazy" src="https://framesgames.com/wp-content/uploads/2026/12/games-made-with-astra-aftershock-en.jpg.webp" alt="Aftershock 截图（FramesGames）"><div class="body">
+<h3>Aftershock <span class="en">GPT-6.3 Astra · 拆楼破坏游戏</span></h3>
+<div class="badges"><span class="badge">🔥 平台计数百万级游玩</span><span class="badge gray">2026-12-11 发帖 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>站街口拿火箭筒，5 分钟内尽量拆掉对面酒店大楼计分；后加僵尸模式、10 人联机、64 关剧情。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>一句话拆一栋楼，5 秒看懂、适合录屏传播。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>免费，内购/广告收入未查到。</p></div>
+<p style="margin:14px 0 2px"><a href="https://www.spawn.co/@mattshumer/aftershock" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>Matt Shumer 称 GPT-6.3 Astra one-shot 做出；但 Spawn 页显示是与 Spawn 自家助手 Savi 对话做的、计 900 个版本，后续更新谁做未说清，作者还投资了 Spawn。证据：发帖至 2026-12-21 读数 786 万浏览；Spawn 页 2026-12-13 显示超 31.4 万次游玩，另有站点称 12-24 达 115.9 万次（转引，非官方直读，可信度降一档）。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://framesgames.com/games-made-with-gpt-6-3-astra/">FramesGames 实测（2026-12-13）</a> · 图片来源：FramesGames 自截截图</div></details>
+</div></article><article class="card"><img class="cover" loading="lazy" src="https://charge.africa/wp-content/uploads/2026/11/danfo-run-screenshot.jpg" alt="Danfo Run 实机截图（Charge Africa）"><div class="body">
+<h3>Danfo Run <span class="en">Claude 写代码 + GPT 做美术</span></h3>
+<div class="badges"><span class="badge">🔥 真有玩家</span><span class="badge gray">2026-09-26 发帖 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>开拉各斯黄色小巴跑一条真实路线：停车载客、躲摩托、跳路障，分数上排行榜。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>本地日常题材 + 一条链接免下载——和周报里印尼小卖部、麻将机维修是同一个公式，只是 AI 做的。它也是 Lagos Life 的引爆者。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>爆时无广告无内购；后卖游戏内路牌/广告牌/公交站广告位，实际收入未查到。</p></div>
+<p style="margin:14px 0 2px"><a href="https://danforun.com" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>作者 Opeyemi Adeniran 业余做 4–5 周，原话栈是 Claude 做开发伙伴、Three.js 做 3D、GPT 做美术（型号未公开）。首周超 14 万玩家、145 个国家为作者自报；发帖浏览 1,430 万、3.68 万赞（2026-11-24 前后汇总读数）；官网引自家 Analytics 称 10 月周活 16.5 万。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://charge.africa/danfo-run-nigeria-browser-games/">Charge Africa 报道</a> · 图片来源：Charge Africa 实机截图</div></details>
+</div></article><article class="card"><img class="cover" loading="lazy" src="https://www.techspot.com/images2/news/bigimage/2026/09/2026-09-29-image-11.jpg" alt="Destroy Any Website 截图（TechSpot）"><div class="body">
+<h3>Destroy Any Website <span class="en">Claude Opus 5.5 结对辅助</span></h3>
+<div class="badges"><span class="badge">帖子爆 · 玩家数未查到</span><span class="badge gray">2026-09-28 上线 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>输入任意网址，网页变成关卡，火柴人拿 10 种武器把文字图片打碎，有多人对战和 Boss 战。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>拿任何网站开刀——公司官网、竞品站，天然适合截图传播。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>免费 + 可选外观皮肤，收入未查到。</p></div>
+<p style="margin:14px 0 2px"><a href="https://destroy.spritefusion.com" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>边界案例：作者 Hugo Duprez 是 TypeScript 开发者，自述周末用 Claude Opus 5.5 结对写实现、调爆炸效果，也说要比预期更多地 steer 它——这是 AI 辅助，不是 AI 一键产出。X 发帖至 2026-11-11 破 530 万浏览；玩家数未查到。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://www.techspot.com/news/114030-you-can-now-destroy-least-favourite-website-thanks.html">TechSpot（2026-09-29）</a> · 图片来源：TechSpot 报道配图</div></details>
+</div></article><article class="card"><img class="cover" loading="lazy" src="https://neongamewall.com/thumbs/bike-around-nyc-1200.webp" alt="Bike Around NYC 封面（NeonGameWall）"><div class="body">
+<h3>Bike Around NYC <span class="en">Claude Opus 5.6 · 曼哈顿骑行</span></h3>
+<div class="badges"><span class="badge">最新演示 · 玩家数未查到</span><span class="badge gray">2026-12-21 发帖 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>3D 曼哈顿骑共享单车，670 个停车桩、467 个街角小发现，无分数无终点，纯探索。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>整个曼哈顿装进浏览器标签页 + 真实街道数据，虚拟旅游向。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>免费，无变现。</p></div>
+<p style="margin:14px 0 2px"><a href="https://bikearoundnyc.com" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>作者是 Anthropic 技术员工、模型发布日演示，这个身份要标清。自述 100+ Opus 5.6 agents 重建曼哈顿；但街道建筑来自 OpenStreetMap/NYC 公开数据，车辆、食物模型、动作捕捉、约 150 条声音是外部素材，不是纯 AI 从零生成。帖子约 120 万–370 万浏览（不同时间/口径读数），游玩次数未查到。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://neongamewall.com/game/bike-around-nyc">NeonGameWall（2026-12-21）</a> · 图片来源：NeonGameWall 自录封面</div></details>
+</div></article><article class="card"><img class="cover" loading="lazy" src="https://zadely.com/covers/san-francisco-the-game.webp" alt="San Francisco – The Game 封面（Zadely）"><div class="body">
+<h3>San Francisco – The Game <span class="en">GPT-5.6 Sol + Codex · 全城沙盒</span></h3>
+<div class="badges"><span class="badge">有玩家数据 · 2026-08</span><span class="badge gray">2026-08-24 发帖 · Web</span></div>
+<div class="row"><span class="k">🎮 玩法</span><p>真实旧金山全城可探索：走路、开车、滑翔、爬楼，后加多人聊天和任意地址传送。无分数无任务。</p></div>
+<div class="row hook-row"><span class="k">🪝 钩子</span><p>去自己以前住过的街道走一圈——情绪钩子，不是玩法钩子。</p></div>
+<div class="row"><span class="k">💰 变现</span><p>免费，收入未查到。</p></div>
+<p style="margin:14px 0 2px"><a href="https://sf.thijs.gg" style="display:inline-block;background:#58cc02;color:#131f24;font-weight:900;text-decoration:none;padding:9px 18px;border-radius:999px">▶ 打开玩</a></p>
+<details class="more"><summary>展开：爆的证据与 caveat</summary><div class="row"><p>斯坦福 CS 学生 Thijs Simonian 自述用 GPT-5.6 Sol in Codex 做出，城市几何来自 Apple Maps 数据（IBM Think 2026-08-28 报道）。演示帖超 93 万浏览、Hacker News 首页超 600 分；上线两天玩家累计步行 15,913 英里、活跃 884 小时（作者自报，IBM 转引）。</p></div></details>
+<details class="src-details"><summary>来源</summary><div class="src"><a href="https://zadely.com/games/san-francisco-the-game/">Zadely 游戏页</a> · 图片来源：Zadely 封面图</div></details>
+</div></article>
+<footer><h2>分析 · 能借鉴什么</h2>
+<p><span class="k">公式没变：</span>本地日常题材 + 免下载一条链接 + 游戏内广告牌变现。AI 改变的是生产速度（一夜做出第一版），不是爆款公式。</p>
+<p><span class="k">演示≠产品：</span>发布日演示爆的是「一个 prompt 做出这个」的叙事，没有留存和收入数据；真产品要看第二周还有没有人玩、广告牌有没有人买。</p>
+<p><span class="k">基线对照：</span>2025 年 2 月 Pieter Levels 的 fly.pieter.com（Cursor + Claude + Grok 混合工具）作者自报 17 天 32 万人飞过、月入 8.7 万美元，至今仍是收入证据最硬的 AI web 游戏——天花板还是免费游戏 + 游戏内广告牌。</p></footer>
+<p class="fine">本页为专题补充，不混入四区周报榜单（这些游戏没有榜单排名，口径不同）。</p>
+</div></body></html>
