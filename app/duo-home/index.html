@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>学习大厅 · 每日打卡闯关</title>
+<link rel="manifest" href="/app/duo-home/manifest.webmanifest">
+<meta name="theme-color" content="#131f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="学习大厅">
+<link rel="apple-touch-icon" href="/app/duo-home/icon.svg">
+<link rel="icon" type="image/png" href="/app/duo-home/icon.svg">
+
 <style>
 :root{
   --bg:#131f24; --panel:#1b2b33; --panel2:#202f36; --line:#37464f; --line2:#2a363d;
@@ -529,6 +538,7 @@ function openSheet(kind){
   }else if(kind==='more'){
     html='<h3>更多</h3><p class="sheet-sub">设置与进度管理</p><div class="stat-rows">'
       +'<div class="stat-row"><span>提示音</span><b>'+(S.muted?'关':'开')+'</b></div></div>'
+      +(window.__pwaStandalone?'':'<button class="bigbtn go" id="sheet-install" style="margin-bottom:12px">📱 安装到手机</button><p class="sheet-sub" id="install-hint" style="margin:-4px 0 12px"></p>')
       +'<button class="bigbtn ghost" id="sheet-sound">提示音：'+(S.muted?'关':'开')+'</button>'
       +'<button class="bigbtn ghost" id="sheet-reset" style="margin-top:12px;color:var(--red-text)">重置全部进度</button>';
   }else if(kind==='stats'){
@@ -805,6 +815,30 @@ window.__duoStats=()=>{
 };
 window.__duoG=()=>G;window.__duoCats=()=>CATS;
 renderHome();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}
+</script>
+<script>
+(function(){
+  window.__pwaStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', () => { deferred = null; window.__pwaStandalone = true; });
+  document.addEventListener('click', async (e) => {
+    if (!e.target || e.target.id !== 'sheet-install') return;
+    const hint = document.getElementById('install-hint');
+    if (deferred) {
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(() => null);
+      if (choice && choice.outcome === 'accepted') { deferred = null; if (hint) hint.textContent = '已安装，去桌面打开「学习大厅」吧 🎉'; }
+    } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      if (hint) hint.textContent = 'iPhone：点浏览器底部「分享」→「添加到主屏幕」即可安装。';
+    } else {
+      if (hint) hint.textContent = '点浏览器菜单（⋮）→「安装应用」或「添加到主屏幕」即可。';
+    }
+  });
+})();
 </script>
 </body>
 </html>

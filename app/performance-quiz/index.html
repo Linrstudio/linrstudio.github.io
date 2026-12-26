@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>前端性能闯关 · 每日打卡</title>
+<link rel="manifest" href="/app/duo-home/manifest.webmanifest">
+<meta name="theme-color" content="#131f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="学习大厅">
+<link rel="apple-touch-icon" href="/app/duo-home/icon.svg">
+<link rel="icon" type="image/png" href="/app/duo-home/icon.svg">
+
 <meta name="description" content="把前端性能优化专题做成多邻国式打卡闯关：21 个类别关卡、138 道选择填空与配对题，覆盖首屏、WebView、长列表、Canvas、小程序、地图与 3D。">
 <style>
 :root{
@@ -880,6 +889,9 @@ window.__quizStats=()=>{
     optMax:Math.max(...Object.values(OPTX).filter(x=>x.opts).flatMap(x=>x.opts.map(o=>o.length))),
     correctLongest:(()=>{const v=Object.values(OPTX).filter(x=>x.opts);return v.filter(x=>x.opts[0].length>=Math.max(...x.opts.slice(1).map(o=>o.length))).length+'/'+v.length})()};
 };
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}
 </script>
 </body>
 </html>

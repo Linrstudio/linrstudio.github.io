@@ -1,0 +1,26 @@
+{
+  "name": "学习大厅 · 每日打卡",
+  "short_name": "学习大厅",
+  "description": "Duolingo 式打卡闯关：性能、React、大屏、RAG、AI开发、LangChain、LangGraph、Agent、全栈、前端工程、Vue、小程序、EDM、Three.js",
+  "lang": "zh-CN",
+  "start_url": "/app/duo-home/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#131f24",
+  "theme_color": "#131f24",
+  "icons": [
+    {
+      "src": "/app/duo-home/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/duo-home/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
