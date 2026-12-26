@@ -1,6 +1,6 @@
-/* 学习大厅 PWA service worker：只管大厅与性能闯关两页 */
-const CACHE = 'duo-pwa-v1';
-const PAGES = ['/app/duo-home/', '/app/duo-home/index.html', '/app/performance-quiz/', '/app/performance-quiz/index.html'];
+/* 学习大厅 PWA service worker：只管大厅一页（性能闯关已合并进来） */
+const CACHE = 'duo-pwa-v3';
+const PAGES = ['/app/duo-home/', '/app/duo-home/index.html'];
 const ASSETS = PAGES.concat([
   '/app/duo-home/manifest.webmanifest',
   '/app/duo-home/icon.svg'
@@ -18,7 +18,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  const inScope = url.pathname.startsWith('/app/duo-home/') || url.pathname.startsWith('/app/performance-quiz/');
+  const inScope = url.pathname.startsWith('/app/duo-home/');
   if (!inScope) return; // /app/ 下其他课程页不拦截、不缓存
   const isPage = e.request.mode === 'navigate' || PAGES.includes(url.pathname);
   if (isPage) {
