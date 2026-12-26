@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前端性能优化专题 · 从首屏到画布</title>
+<style>
+:root{--blue:#296bef;--blue-dark:#1a4fc4;--bg:#f5f7fa;--surface:#fff;--surface2:#eaf0fb;--ink:#161c26;--muted:#4d5a6e;--line:#d8e0ec;--amber:#92400e;--amber-bg:#fef3c7;--red:#b42318;--red-bg:#fef2f2;--green:#067647;--green-bg:#ecfdf3;--code-bg:#0e1626;--code-ink:#d6e4fb}
+html{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0 auto;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:clip;max-width:760px;padding:24px 16px 64px}
+a{color:var(--blue-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px;letter-spacing:-.01em}
+h1 em{color:var(--blue);font-style:normal}
+h2{font-size:22px;margin:38px 0 8px;line-height:1.35}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.4}
+p{margin:10px 0}
+ul,ol{padding-left:20px;margin:8px 0}
+li{margin:5px 0}
+.lead{color:var(--muted);font-size:16px;margin:0 0 6px}
+.meta{font-size:13px;color:var(--muted)}
+.meta b{color:var(--blue-dark)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.note{background:var(--surface2);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn{background:var(--amber-bg);border:1px solid #f0d48a;border-radius:10px;padding:14px 16px;margin:12px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
+.codeblock{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:12px;margin:12px 0;overflow:hidden;min-width:0;max-width:100%}
+.codeblock pre{margin:0;padding:16px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65;overflow-x:auto;max-width:100%}
+.codeblock pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;min-width:110px}
+th{background:var(--surface2);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;vertical-align:2px;margin-left:8px}
+.tag-real{background:var(--green-bg);color:var(--green);border:1px solid #a6e9c5}
+.tag-theory{background:var(--surface2);color:var(--blue-dark);border:1px solid #b9cdf3}
+.tag-sim{background:var(--amber-bg);color:var(--amber);border:1px solid #f0d48a}
+.scene{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.scene h3{margin-top:0}
+.scene p{margin:7px 0}
+.k{font-weight:700;color:var(--blue-dark)}
+.say{background:var(--surface2);border-radius:8px;padding:10px 12px}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px}
+.toc a{display:inline-block;margin:2px 10px 2px 0}
+.demo{border:2px solid var(--blue);border-radius:12px;padding:14px;margin:14px 0;background:var(--surface);max-width:100%}
+.demo h4{margin:0 0 4px;font-size:16px}
+.demo .hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.demo .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+button{font:inherit;font-size:14px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;min-height:38px}
+button.ghost{background:#fff;color:var(--blue-dark)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stat{background:var(--surface2);border-radius:8px;padding:6px 12px;font-size:13px}
+.stat b{font-size:16px;color:var(--blue-dark);font-variant-numeric:tabular-nums}
+canvas.stage{width:100%;height:auto;display:block;background:#fbfcfe;border:1px solid var(--line);border-radius:8px;touch-action:none}
+.scrollbox{height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;position:relative;background:#fbfcfe;-webkit-overflow-scrolling:touch}
+.vrow{height:28px;line-height:28px;padding:0 12px;font-size:13px;border-bottom:1px solid #eef2f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.streambox{height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fbfcfe;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.bar{height:14px;background:var(--surface2);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:7px}
+.nodebox{position:relative;height:300px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;overflow:hidden;touch-action:none}
+.nodebox svg{position:absolute;inset:0;width:100%;height:100%}
+.pnode{position:absolute;left:0;top:0;width:104px;padding:8px 10px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;font-size:13px;font-weight:700;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 2px 8px rgba(22,28,38,.08);will-change:transform}
+.pnode small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--blue)}
+.nav{display:flex;justify-content:space-between;margin-top:40px}
+@media(max-width:640px){table{display:block;overflow-x:visible}table tbody{display:block}table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--surface2)}table tr:first-child{display:none}th,td{display:block;border:none;min-width:0;padding:4px 0}td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:1px}h1{font-size:26px}.pnode{width:92px}}
+</style>
+</head>
+<body>
+<p class="meta"><a href="../learn/">← 学习首页</a> · 前端专题 · 带 10 个可交互 demo</p>
+<h1>前端性能优化专题 <em>· 从首屏到画布</em></h1>
+<p class="lead">性能优化不是背技巧清单。先搞清通用层——测量、渲染流水线、网络、JS 执行、框架、降级与监控；再看 15 个场景各自卡在哪一层。每个场景统一五件套：瓶颈在哪一层 / 核心技巧 / 反模式 / 怎么验 / 面试一句话。能亲手对比的，都做成了 demo，数字是你在自己设备上实测的，不是写死的。</p>
+<p class="meta">适合谁：写过业务前端、想把“页面卡”讲清并修掉的人 · 标注说明：<span class="tag tag-real">实证</span> 是作者真做过、能挂项目的；<span class="tag tag-theory">原理</span> 只讲方法不冒充经历；<span class="tag tag-sim">模拟</span> 是 demo 用浏览器近似模拟真实环境（如小程序 bridge、WebGL），数字只说明量级关系。</p>
+<div class="toc"><b>目录</b><br>
+<a href="#measure">一、先测量</a><a href="#pipeline">二、渲染流水线</a><a href="#network">三、网络与资源</a><a href="#js">四、JS 与内存</a><a href="#framework">五、框架层</a><a href="#degrade">六、降级与监控</a><a href="#scenes">七、15 个场景</a><a href="#checklist">八、排查清单</a><a href="#qa">九、面试题</a>
+</div>
+
+<h2 id="measure">一、先测量，后优化</h2>
+<p>没数据就优化，等于闭眼调参。资深和普通的分界线往往不在技巧，而在能不能先说清：<b>卡的是哪一个指标、卡在谁的设备上、改完怎么证明变好了</b>。</p>
+<table>
+<tr><th>指标</th><th>量什么</th><th>好 / 差参考</th><th>常见元凶</th></tr>
+<tr><td data-label="指标">LCP</td><td data-label="量什么">最大内容元素出现的时间（首屏体感）</td><td data-label="好 / 差参考">≤2.5s 好，&gt;4s 差</td><td data-label="常见元凶">大图、慢接口、渲染阻塞的 JS/CSS、字体</td></tr>
+<tr><td data-label="指标">INP</td><td data-label="量什么">点击/输入到画面响应的延迟（交互体感）</td><td data-label="好 / 差参考">≤200ms 好，&gt;500ms 差</td><td data-label="常见元凶">长任务占主线程、一次渲染太多 DOM、同步重排</td></tr>
+<tr><td data-label="指标">CLS</td><td data-label="量什么">布局意外跳动的累计量</td><td data-label="好 / 差参考">≤0.1 好，&gt;0.25 差</td><td data-label="常见元凶">图片没写宽高、字体替换、晚到的横幅/广告位</td></tr>
+<tr><td data-label="指标">长任务</td><td data-label="量什么">主线程单次被占 &gt;50ms 的任务</td><td data-label="好 / 差参考">越少越好，单次尽量 &lt;50ms</td><td data-label="常见元凶">大数据同步计算、JSON 解析、框架整页重渲染</td></tr>
+</table>
+<ul>
+<li><b>RAIL 模型</b>：Response 响应 &lt;100ms、Animation 每帧 &lt;16ms、Idle 空闲时做预加载、Load 加载 &lt;5s（中端机弱网）。它把“快”拆成了四个可验收的预算。</li>
+<li><b>实验室数据 vs 真实数据</b>：Lighthouse / DevTools 是实验室——可复现、适合定位；RUM（真实用户监控，用 <code>PerformanceObserver</code> 采集 LCP/INP/CLS 上报）才是用户真感受。只看 Lighthouse 分数优化，是新手最常见的自嗨。</li>
+<li><b>性能预算</b>：给页面定硬上限，如首屏 JS ≤200KB（gzip）、LCP ≤2.5s、长任务总时长上限，超了 CI 直接拦。没有预算，优化成果会被下一次需求悄悄吃回去。</li>
+<li><b>定位工具顺序</b>：DevTools Performance 面板录一段（看火焰图谁占主线程）→ Network 看瀑布（谁阻塞谁）→ Memory 看堆快照对比（泄漏）→ Rendering 面板看重绘区域与帧率。</li>
+</ul>
+<div class="codeblock"><pre><code>// RUM 采集：把真实用户的 LCP / INP / CLS 上报，而不是只跑 Lighthouse
+new PerformanceObserver(list =&gt; {
+  for (const e of list.getEntries()) report('LCP', e.startTime);
+}).observe({ type: 'largest-contentful-paint', buffered: true });
+
+new PerformanceObserver(list =&gt; {
+  for (const e of list.getEntries()) if (e.duration &gt; 50) report('longtask', e.duration);
+}).observe({ type: 'longtask', buffered: true });</code></pre></div>
+<div class="warn"><b>反模式：</b>“我把图片压小了，应该快了”——没有改前改后同口径对比，等于没优化。每次优化都要能回答：指标从多少到多少、在什么设备和网络下测的。</div>
+
+<h2 id="pipeline">二、渲染流水线：卡在哪一帧</h2>
+<p>浏览器画一帧要走五步：<b>JS → Style（算样式）→ Layout（算位置大小）→ Paint（画像素）→ Composite（合成图层）</b>。60fps 意味着每帧只有约 16.7ms，JS 自己先占掉大半，剩下的就不够画了。优化的本质是让每一步少干活，或者跳过贵的步骤。</p>
+<table>
+<tr><th>改动</th><th>触发</th><th>成本</th><th>例子</th></tr>
+<tr><td data-label="改动">改 width / top / font-size</td><td data-label="触发">Layout + Paint + Composite</td><td data-label="成本">最贵，可能整页重排</td><td data-label="例子">用 top 做动画、读 offsetHeight 后又改样式</td></tr>
+<tr><td data-label="改动">改 color / background / shadow</td><td data-label="触发">Paint + Composite</td><td data-label="成本">中等，画的面积越大越贵</td><td data-label="例子">大面积阴影、模糊滤镜全屏铺</td></tr>
+<tr><td data-label="改动">改 transform / opacity</td><td data-label="触发">只 Composite</td><td data-label="成本">最便宜，GPU 合成</td><td data-label="例子">位移动画、淡入淡出</td></tr>
+</table>
+<ul>
+<li><b>读写分离，防强制同步布局</b>：先批量读（<code>offsetHeight</code> 等），再批量写；读-写-读-写交替会逼浏览器反复重排，这叫布局抖动（layout thrashing）。</li>
+<li><b>rAF 合并</b>：滚动、resize、流式 token 这类高频事件，先攒着，一帧只更新一次 DOM。事件来了几次不重要，画面一帧只画一次。</li>
+<li><b>passive 监听</b>：<code>touchstart</code> / <code>wheel</code> 加 <code>{ passive: true }</code>，告诉浏览器你不会 <code>preventDefault</code>，它就不用等 JS 跑完才滚动，滚动跟手度立刻变好。</li>
+<li><b>合成层与 will-change</b>：<code>will-change: transform</code> 能提前把元素提成独立图层，但每层都吃显存。给几百个元素都加，等于把显存撑爆、低端机直接掉帧——只给正在动画的少数元素加，动画结束移除。</li>
+<li><b>contain 与 content-visibility</b>：<code>content-visibility: auto</code> 让屏外内容跳过渲染，长页面/长列表的便宜大招；<code>contain: layout paint</code> 把重排关在小盒子里。</li>
+</ul>
+
+<h2 id="network">三、网络与资源：首屏的钱花在哪</h2>
+<ul>
+<li><b>缓存分层</b>：静态资源带 hash 文件名 + 强缓存一年，HTML 不缓存或协商缓存；CDN 就近分发。回访用户首屏快不快，基本由缓存策略决定。</li>
+<li><b>连接预热</b>：<code>preconnect</code> 提前建连（DNS+TCP+TLS），<code>preload</code> 提前下关键资源（LCP 图、首屏字体），<code>prefetch</code> 空闲时预下下一页。滥用 preload 会抢带宽，只给真正的关键资源。</li>
+<li><b>代码分割</b>：路由级懒加载、重型库（图表、编辑器）动态 <code>import()</code>；tree-shaking 靠 ES module 静态分析，整包引入 lodash 这类写法是经典浪费。用 bundle 分析工具看谁占体积，别凭感觉删。</li>
+<li><b>图片</b>：AVIF/WebP 优先、按显示尺寸出图（别拿 2000px 图显示 400px）、<code>srcset</code> 适配屏幕密度、非首屏 <code>loading="lazy"</code>、写死宽高防 CLS。</li>
+<li><b>字体</b>：子集化（只留用到的字）、<code>font-display: swap</code> 先用系统字体顶上、关键字体 preload。中文全量字体几 MB，是首屏隐形杀手。</li>
+<li><b>HTTP/2、HTTP/3</b>：多路复用让小文件不再排队，旧时代的雪碧图/域名分片基本过时；但请求数太多仍有头部与调度成本，关键路径上的请求越少越好。</li>
+<li><b>接口</b>：首屏数据和页面并行请求、骨架屏占位、接口聚合减少往返；能 SSR 直出的数据别让前端再发一次请求。</li>
+</ul>
+
+<h2 id="js">四、JS 执行与内存：主线程只有一条</h2>
+<p>JS、布局、绘制、用户输入全挤在主线程一条道上。一段 300ms 的同步计算，期间点击没反应、动画停住、进度条冻住——这就是 INP 差和“页面假死”的根源。</p>
+<ul>
+<li><b>长任务拆分</b>：把大计算切成小片，每片 &lt;50ms，片间让出主线程（<code>scheduler.yield()</code>，不支持时退回 <code>setTimeout</code>）。总耗时可能略增，但页面全程能响应。</li>
+<li><b>Web Worker</b>：解析大 JSON、加密、图像处理、搜索索引这类纯计算搬到 Worker，主线程只收结果。代价是数据拷贝（大对象用 Transferable 零拷贝转移）。</li>
+<li><b>OffscreenCanvas + Worker</b>：把 Canvas 绘制也搬走，复杂图表/画布在主线程忙时照样流畅。</li>
+<li><b>WASM</b>：音视频编解码、图像滤镜、游戏物理这类计算密集且热点的代码，WASM 比 JS 快数倍；业务逻辑没必要，引入成本不低。</li>
+<li><b>固定长度环形缓冲</b>：日志、流式消息、监控采样只保留最近 N 条，内存有上界。长对话、实时大屏跑一整天不爆内存，靠的就是它。</li>
+<li><b>泄漏排查</b>：没解绑的事件监听、没清的定时器、闭包抓着大对象、<code>URL.createObjectURL</code> 没 revoke、Canvas/图片缓存无上限、框架里订阅了没退订。查法：Memory 面板拍两张堆快照，操作一轮后对比，找只增不减的对象。</li>
+<li><b>GC 抖动</b>：热路径里每帧造大量临时对象/数组，会触发频繁垃圾回收造成周期性掉帧；复用对象池、TypedArray 存数值数据。</li>
+</ul>
+<div class="demo" id="demo-longtask">
+<h4>Demo 3 · 长任务：一次性阻塞 vs 切片让行</h4>
+<p class="hint">同样的计算量（累加 2400 万次）。坏做法一次跑完，期间进度条冻住、按钮点不动；好做法切片执行并更新进度。看“最大帧间隔”——它就是用户感受到的卡顿。</p>
+<div class="row"><button id="lt-bad">坏做法：一次性跑完</button><button id="lt-good" class="ghost">好做法：切片让行</button><button id="lt-reset" class="ghost">重置</button></div>
+<div class="bar"><i id="lt-bar"></i></div>
+<div class="stats"><span class="stat">总耗时 <b id="lt-time">–</b></span><span class="stat">最大帧间隔 <b id="lt-gap">–</b></span><span class="stat">进度更新次数 <b id="lt-updates">0</b></span></div>
+</div>
+
+<h2 id="framework">五、框架层：React / Vue 的性能账</h2>
+<ul>
+<li><b>状态下沉</b>：状态放得越高，重渲染范围越大。输入框的每一次按键如果挂在页面根组件，整页都在陪跑。把高频变化的状态下沉到最小组件，是最便宜的优化。</li>
+<li><b>memo 不是万能药</b>：<code>React.memo</code> / Vue 的计算缓存只在 props 稳定时有用；每次传新对象/新函数，memo 直接失效还多一层比较。先修数据流，再谈 memo。</li>
+<li><b>key 要稳定</b>：用业务 id 做 key，不要用下标——列表增删时下标 key 会让框架复用错节点，轻则状态串行，重则整列重画。</li>
+<li><b>虚拟 DOM 的成本</b>：节点越多 diff 越贵。万级列表、画布类界面绕开框架渲染、直接操作 DOM/Canvas，往往比在框架里调优更有效。</li>
+<li><b>hydration 成本</b>：SSR 页面到浏览器后要“注水”绑定事件，JS 体积大时页面看得见却点不动（INP 差）。对策：减少首屏 JS、岛屿架构（只给交互区域注水）、渐进式 hydration。</li>
+<li><b>SSR / SSG / ISR 选型</b>：内容不变用 SSG（构建时生成，最快）；个性化用 SSR；内容偶尔变用 ISR 增量再生。选错渲染方式，首屏再怎么调都慢一截。</li>
+</ul>
+
+<h2 id="degrade">六、弱网低端机降级 + 回归监控</h2>
+<ul>
+<li><b>按设备与网络分档</b>：<code>navigator.hardwareConcurrency</code>、<code>navigator.connection.effectiveType</code> / <code>saveData</code> 判断档位，低端机砍动画、降图片质量、关大屏特效。旗舰机上丝滑不算数，中端机弱网才是真实战场。</li>
+<li><b>降级要有底线体验</b>：核心功能在最差档位必须可用，砍的是装饰不是功能；骨架屏、超时兜底、失败重试都要有。</li>
+<li><b>回归监控</b>：RUM 按版本看 LCP/INP/CLS 分位数（P75/P95，不是平均值——平均会把卡的那批用户抹掉）；发版后指标劣化自动告警。性能是一次优化、长期守的活。</li>
+<li><b>实验室守门</b>：CI 里跑 Lighthouse 预算检查，bundle 体积超限直接拦合并。</li>
+</ul>
+
+<h2 id="scenes">七、15 个场景，逐个拆</h2>
+<p>每个场景五件套：<span class="k">瓶颈</span>在哪一层、<span class="k">技巧</span>、<span class="k">反模式</span>、<span class="k">怎么验</span>、<span class="k">面试一句话</span>。</p>
+
+<div class="scene"><h3>1. 首屏<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>网络 + 渲染阻塞。用户等的是 LCP 元素，不是整页加载完。</p>
+<p><span class="k">技巧：</span>关键 CSS 内联、非关键 JS <code>defer</code>/懒加载、LCP 图 preload 且不用懒加载、SSR/SSG 直出、骨架屏占位防 CLS、第三方脚本延后。</p>
+<p><span class="k">反模式：</span>首屏图也加 lazy；一个大 bundle 全站共用；等所有接口回来才渲染。</p>
+<p><span class="k">怎么验：</span>Lighthouse + RUM 看 LCP P75；Network 瀑布看关键路径长度。</p>
+<p class="say"><span class="k">面试一句话：</span>首屏优化就是缩短关键渲染路径——让 LCP 元素需要的资源最先到、其余全部让路。</p></div>
+
+<div class="scene"><h3>2. 落地页<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>首屏 + 转化。落地页多为广告流量、弱网、一次性访问，缓存帮不上忙，快慢直接换算成转化率。</p>
+<p><span class="k">技巧：</span>静态化部署到 CDN 边缘、极简首屏（图压到 AVIF/WebP 并按屏出图）、表单/支付等重组件点击时再加载、埋点 SDK 异步且不阻塞、预连接支付/表单域名。</p>
+<p><span class="k">反模式：</span>整站 SPA 框架只为一个落地页；自动播放大视频当背景；弹窗脚本同步加载。</p>
+<p><span class="k">怎么验：</span>弱网节流（Slow 4G + 中端机 CPU 节流）测 LCP/INP；A/B 看转化与 LCP 的关系。</p>
+<p class="say"><span class="k">面试一句话：</span>落地页没有回访缓存可用，每一 KB 都要为转化让路，能静态就静态、能延后就延后。</p></div>
+
+<div class="scene"><h3>3. WebView<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>容器启动 + 网络。WebView 冷启动、内核版本参差、低端机内存小，是 H5 在 App 里慢的三大来源。</p>
+<p><span class="k">技巧：</span>容器预热（提前初始化 WebView 进程）、离线包/资源预置到本地、首屏数据由 Native 直出注入、JSBridge 调用批量合并、页面不可见时停定时器与动画。</p>
+<p><span class="k">反模式：</span>每个字段一次 Bridge 调用；H5 里再套 iframe 跳转链；不处理页面隐藏还跑轮询。</p>
+<p><span class="k">怎么验：</span>真机低端机测打开耗时分段（容器/网络/渲染各占多少）；Bridge 调用次数与耗时打点。</p>
+<p class="say"><span class="k">面试一句话：</span>WebView 优化一半在容器和资源预置，一半在减少跨桥通信，前端单独调页面只能解决后半截。</p></div>
+
+<div class="scene"><h3>4. 混合 App<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>跨端通信 + 长列表滚动。React Native / Flutter / uni-app 各有渲染管线，但共同敌人是桥通信频率和列表复用。</p>
+<p><span class="k">技巧：</span>列表用原生回收复用组件、图片降采样解码、动画走原生驱动（只传 transform/opacity）、大批数据分批过桥、离线缓存与增量更新。</p>
+<p><span class="k">反模式：</span>滚动时每帧往桥里塞数据；原图直出不压缩；用 JS 定时器驱动动画。</p>
+<p><span class="k">怎么验：</span>真机看滚动帧率与掉帧；桥通信量与耗时监控。</p>
+<p class="say"><span class="k">面试一句话：</span>混合 App 的性能天花板由跨桥频率决定，优化就是少过桥、批量过桥、动画不过桥。</p></div>
+
+<div class="scene"><h3>5. EDM 邮件<span class="tag tag-real">实证</span></h3>
+<p><span class="k">瓶颈：</span>体积与图片。邮件没有 JS，性能账全在 HTML 体积和图片上。兼容性细节见 <a href="../edm/">EDM 邮件开发专题</a>，这里只讲性能。</p>
+<p><span class="k">技巧：</span>HTML 控制在约 102KB 以内防 Gmail 截断；能用代码画的色块/按钮不切图；图片按 2 倍图出但单张别超约 200KB、写 alt 与宽高；删注释与冗余空白瘦身。</p>
+<p><span class="k">反模式：</span>整封邮件一张大图（图被拦就全白、还触发垃圾邮件判定）；base64 内嵌图片。</p>
+<p><span class="k">怎么验：</span>发送前查 HTML 体积；Litmus / Email on Acid 看各客户端渲染与图片拦截下的样子。</p>
+<p class="say"><span class="k">面试一句话：</span>邮件的性能就是体积预算：102KB 不截断、图片可有可无时页面仍然读得懂。</p></div>
+
+<div class="scene"><h3>6. 长数据列表<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>DOM 节点数。1 万行全渲染，布局和绘制直接爆炸，滚动必卡。</p>
+<p><span class="k">技巧：</span>虚拟滚动——只渲染可视区加少量缓冲，DOM 数恒定；动态高度先估高、渲染后实测修正、滚动锚定防跳；行组件 memo；图片懒加载。</p>
+<p><span class="k">反模式：</span>分页拉了数据却全堆在 DOM 里；滚动事件里同步读布局。</p>
+<p><span class="k">怎么验：</span>数 DOM 节点；Performance 面板看滚动帧率。下面的 demo 可以直接对比。</p>
+<p class="say"><span class="k">面试一句话：</span>长列表的本质是让 DOM 数量与数据量解耦，数据可以有 10 万条，节点永远只有一屏。</p></div>
+<div class="demo" id="demo-vlist">
+<h4>Demo 1 · 虚拟列表：10 万条 vs 全渲染</h4>
+<p class="hint">虚拟模式数据 100,000 条，滚动试试；全渲染模式为防页面卡死只渲染 5,000 条（真实项目全渲染 10 万条会直接假死）。看 DOM 节点数对比。</p>
+<div class="row"><button id="vl-virtual">虚拟滚动（10 万条）</button><button id="vl-full" class="ghost">全渲染（5,000 条）</button><button id="vl-reset" class="ghost">重置</button></div>
+<div class="scrollbox" id="vl-box"><div id="vl-spacer" style="position:relative;width:100%"></div></div>
+<div class="stats"><span class="stat">数据总量 <b id="vl-total">100,000</b></span><span class="stat">DOM 节点数 <b id="vl-dom">–</b></span><span class="stat">渲染耗时 <b id="vl-time">–</b></span></div>
+</div>
+
+<div class="scene"><h3>7. 长对话（AI 流式输出）<span class="tag tag-real">实证</span></h3>
+<p><span class="k">瓶颈：</span>高频更新 + 历史累积。token 每秒来几十个，逐个刷 DOM 会反复布局；聊到几千条，历史消息的 DOM 和内存一起涨。作者今天的 Agent demo 就栽过一次：每帧全量重建消息列表，流式高频闪动；改成按 id 复用 DOM、只更新尾部后节点替换 81→0、CLS 为 0——第九节第 4 题有完整复盘。</p>
+<p><span class="k">技巧：</span>token 先进缓冲、rAF 一帧合并刷一次；只追加文本节点，绝不 <code>innerHTML</code> 整段重刷（重刷会重排整段、闪动且丢选区）；Markdown 增量解析只处理尾部；历史消息虚拟列表；消息存储用固定长度环形缓冲封顶内存；自动滚动只在用户贴底时跟随。</p>
+<p><span class="k">反模式：</span>每个 token 触发一次框架整组件重渲染；每次更新都强制滚到底（用户上翻看历史被拽回去）。</p>
+<p><span class="k">怎么验：</span>计数每秒 DOM 更新次数（应 ≤ 帧率）；Performance 面板看流式期间长任务；聊 5000 条后看内存与滚动帧率。</p>
+<p class="say"><span class="k">面试一句话：</span>流式输出的性能关键是把“数据到达频率”和“画面刷新频率”解耦，中间用缓冲 + rAF 合并。</p></div>
+<div class="demo" id="demo-stream">
+<h4>Demo 2 · 流式输出：逐 token 直刷 vs rAF 合并</h4>
+<p class="hint">同一段文字以约 200 token/秒到达。坏做法每个 token 都刷 DOM 并读一次布局；好做法攒进缓冲、一帧刷一次。两种都只追加文本节点，不整段重刷，所以不会闪——差别在渲染次数。</p>
+<div class="row"><button id="st-bad">坏做法：逐 token 直刷</button><button id="st-good" class="ghost">好做法：rAF 合并</button><button id="st-reset" class="ghost">重置</button></div>
+<div class="streambox" id="st-box"></div>
+<div class="stats"><span class="stat">token 数 <b id="st-tokens">0</b></span><span class="stat">DOM 渲染次数 <b id="st-renders">0</b></span><span class="stat">总耗时 <b id="st-time">–</b></span></div>
+</div>
+
+<div class="scene"><h3>8. 大数据 / 大表格<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>数据量 × 渲染量。10 万行 × 20 列全进 DOM 是 200 万节点，任何框架都救不了。</p>
+<p><span class="k">技巧：</span>二维虚拟化（行列都只渲染可视区）；或 Canvas 绘制表格（牺牲无障碍换性能）；服务端分页/游标、筛选排序下推服务端；数值数据用 TypedArray；传输用二进制协议或字段裁剪，别把整表 JSON 塞给前端再过滤。</p>
+<p><span class="k">反模式：</span>前端拉全量数据做筛选排序；每单元格一个组件还带监听。</p>
+<p><span class="k">怎么验：</span>滚动帧率、筛选响应时间、内存占用；节点数是否恒定。</p>
+<p class="say"><span class="k">面试一句话：</span>大表格先问数据能不能在服务端变小，实在要全量，就虚拟化或 Canvas，DOM 只配装一屏。</p></div>
+
+<div class="scene"><h3>9. 数据大屏<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>持续刷新 + 长时间运行。大屏一挂一整天，内存泄漏和定时器堆积会慢慢把它拖死；多图表同刷还会互相抢主线程。</p>
+<p><span class="k">技巧：</span>图表增量更新（只改变化的数据点）；10 万点折线先降采样再画（LTTB 保留峰值形状）；刷新合并节流（如 1 秒一帧足够）；Canvas 渲染优于 SVG（节点多时）；历史数据环形缓冲封顶；不可见图表暂停渲染。</p>
+<p><span class="k">反模式：</span>每秒全量重建图表实例；数据无限追加不截断；十几个定时器各刷各的。</p>
+<p><span class="k">怎么验：</span>挂机数小时看内存曲线；单帧绘制耗时；刷新时帧率。</p>
+<p class="say"><span class="k">面试一句话：</span>大屏拼的不是首帧多快，而是跑 24 小时还不卡——增量更新、降采样、内存封顶缺一不可。</p></div>
+<div class="demo" id="demo-lttb">
+<h4>Demo 6 · 大数据降采样：10 万点折线</h4>
+<p class="hint">同一条 100,000 点曲线。原始绘制把每个点都连一遍；LTTB 降采样到 800 点再画，峰值形状基本保留。看绘制耗时与点数（耗时在你的设备上实测）。</p>
+<div class="row"><button id="lt2-raw">原始绘制（10 万点）</button><button id="lt2-lttb" class="ghost">LTTB 降采样（800 点）</button><button id="lt2-reset" class="ghost">重置</button></div>
+<canvas class="stage" id="lt2-canvas" width="720" height="240"></canvas>
+<div class="stats"><span class="stat">绘制点数 <b id="lt2-points">–</b></span><span class="stat">绘制耗时 <b id="lt2-time">–</b></span></div>
+</div>
+
+<div class="scene"><h3>10. 拖拽编排节点<span class="tag tag-real">实证</span></h3>
+<p><span class="k">瓶颈：</span>拖拽中的每帧更新。节点一多，拖一个节点要重算所有连线、重排整个画布，帧率立刻掉。作者做过 LangGraph 节点画布原型，这节是那次的经验沉淀。</p>
+<p><span class="k">技巧：</span>拖动只改 <code>transform</code>（不碰布局）；连线单独一层 SVG/Canvas，rAF 合并更新且只重算相连的边；视口外节点不渲染（裁剪）；状态（位置数据）与渲染分离，拖动中不触发框架整树重渲染；撤销栈存增量不存全量快照。</p>
+<p><span class="k">反模式：</span>用 left/top 拖动；pointermove 里同步 setState 全画布；连线和节点同层一起重画。</p>
+<p><span class="k">怎么验：</span>拖动时帧率；pointermove 次数 vs 实际渲染次数（应被 rAF 合并到帧率以内）。</p>
+<p class="say"><span class="k">面试一句话：</span>节点画布拖拽只动 transform、连线单独一层增量更新，框架状态等松手再同步。</p></div>
+<div class="demo" id="demo-nodes">
+<h4>Demo 5 · 节点拖拽编排</h4>
+<p class="hint">拖任意节点（触摸可用）。节点只用 transform 移动，连线在 SVG 层用 rAF 合并重算。看 pointermove 次数被合并成多少次渲染。</p>
+<div class="row"><button id="nd-reset" class="ghost">重置</button></div>
+<div class="nodebox" id="nd-box"><svg id="nd-svg"></svg></div>
+<div class="stats"><span class="stat">pointermove 次数 <b id="nd-moves">0</b></span><span class="stat">rAF 渲染次数 <b id="nd-renders">0</b></span></div>
+</div>
+
+<div class="scene"><h3>11. Canvas 图片编辑（Figma 类）<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>重绘面积。画布上几千个元素，拖一个就全量重绘，帧耗时直接爆表。</p>
+<p><span class="k">技巧：</span>分层画布（静态背景层、内容层、交互层各一张，拖动只重画交互层）；脏区重绘（只重画变化的矩形区域）；离屏缓存复杂元素为位图复用；空间索引（四叉树/R 树）做命中检测，不逐个元素试；缩放时 LOD（远看画简化形状）；命令模式做撤销，不存整图快照。</p>
+<p><span class="k">反模式：</span>单画布全量重绘；每帧重新解码图片；命中检测 O(n) 全扫描还带像素级判断。</p>
+<p><span class="k">怎么验：</span>拖动帧耗时/FPS；元素数翻倍后帧耗时涨幅。</p>
+<p class="say"><span class="k">面试一句话：</span>Figma 类工具的性能来自三件事：分层、脏区、空间索引，让每帧只画变了的那一小块。</p></div>
+<div class="demo" id="demo-canvas">
+<h4>Demo 4 · Canvas：全量重绘 vs 分层 + 脏区</h4>
+<p class="hint">拖动蓝色圆（或点自动演示）。背景有 800 个图形：坏做法每帧全部重画；好做法背景预渲染到离屏画布，每帧只贴图 + 画圆。看每帧绘制耗时。</p>
+<div class="row"><button id="cv-bad">坏做法：全量重绘</button><button id="cv-good" class="ghost">好做法：分层脏区</button><button id="cv-auto" class="ghost">自动演示一圈</button><button id="cv-reset" class="ghost">重置</button></div>
+<canvas class="stage" id="cv-canvas" width="720" height="320"></canvas>
+<div class="stats"><span class="stat">模式 <b id="cv-mode">分层脏区</b></span><span class="stat">平均每帧绘制 <b id="cv-ms">–</b></span><span class="stat">帧率 <b id="cv-fps">–</b></span></div>
+</div>
+
+<div class="scene"><h3>12. AutoDraw 类图形工具<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>笔画采样密度。手指/鼠标每秒报几十上百个点，原始点列又抖又密，直接存、直接画、直接拿去识别都浪费。</p>
+<p><span class="k">技巧：</span>采样节流 + 距离过滤（太近的点丢弃）；RDP 算法简化点列（保留形状、砍掉冗余点）；二次贝塞尔平滑；增量绘制（只画新一段，不重画整笔）；识别/匹配放 Worker，不堵绘制。</p>
+<p><span class="k">反模式：</span>每个采样点都触发整画布重绘；原始点列原样存库、原样传输。</p>
+<p><span class="k">怎么验：</span>原始点数 vs 简化后点数；落笔到出墨的延迟。</p>
+<p class="say"><span class="k">面试一句话：</span>手绘工具先把点列变少变顺——过滤、简化、平滑，再谈识别，绘制永远增量。</p></div>
+<div class="demo" id="demo-draw">
+<h4>Demo 10 · AutoDraw 笔画简化</h4>
+<p class="hint">在画布上随便画一笔（触摸可用），松手后自动用 RDP 算法简化并平滑重绘。也可以点“画一颗星”自动演示。看原始采样点 vs 简化后点数。</p>
+<div class="row"><button id="dr-star">自动画一颗星</button><button id="dr-reset" class="ghost">清空</button></div>
+<canvas class="stage" id="dr-canvas" width="720" height="300"></canvas>
+<div class="stats"><span class="stat">原始采样点 <b id="dr-raw">0</b></span><span class="stat">简化后点数 <b id="dr-simple">0</b></span></div>
+</div>
+
+<div class="scene"><h3>13. 小程序<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>逻辑层与渲染层之间的 bridge。微信小程序双线程架构下，每次 <code>setData</code> 都要把数据序列化过桥，频繁小调用和大对象全量传是最常见的卡顿源。</p>
+<p><span class="k">技巧：</span>合并 setData（攒一帧一次）、只传变化的字段（路径更新如 <code>list[3].title</code>）、长列表虚拟化/分页、图片懒加载与压缩、分包加载（首包只留首页）、预加载下一页数据、避免在滚动事件里 setData。</p>
+<p><span class="k">反模式：</span>把整个大对象反复 setData；计时器每 100ms 刷一次页面数据；首包塞满所有页面。</p>
+<p><span class="k">怎么验：</span>开发者工具看 setData 调用次数与数据量；真机低端机测滚动与打开耗时。</p>
+<p class="say"><span class="k">面试一句话：</span>小程序性能就是管住 setData——少调用、只传 diff，剩下的靠分包和预加载把首屏变小。</p></div>
+<div class="demo" id="demo-setdata">
+<h4>Demo 7 · 小程序 setData 合并<span class="tag tag-sim">模拟</span></h4>
+<p class="hint">模拟 100 次数据更新（每次改列表里一项的计数）。坏做法每次把整个 200 项列表过桥；好做法合并成一次、只传变化字段。bridge 次数与数据量按真实 JSON 序列化大小计算，但这是在浏览器里模拟小程序 bridge，不是真机数据。</p>
+<div class="row"><button id="sd-bad">坏做法：逐次全量 setData</button><button id="sd-good" class="ghost">好做法：合并 + diff</button><button id="sd-reset" class="ghost">重置</button></div>
+<div class="stats"><span class="stat">bridge 调用次数 <b id="sd-calls">–</b></span><span class="stat">过桥数据量 <b id="sd-bytes">–</b></span><span class="stat">序列化耗时 <b id="sd-time">–</b></span></div>
+</div>
+
+<div class="scene"><h3>14. 地图<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>瓦片与标注数量。地图平移缩放时要不停加载/绘制瓦片，标注点成千上万时 DOM 标注直接卡死。</p>
+<p><span class="k">技巧：</span>瓦片只加载视口内加一圈缓冲、缓存已加载瓦片、缩放层级切换时复用低清瓦片占位；标注点聚合（cluster，缩小时合并成数字气泡）；大量标注用 Canvas/WebGL 绘制而非 DOM；视口裁剪，屏外不渲染。</p>
+<p><span class="k">反模式：</span>每个标注一个 DOM 元素还带阴影；平移时全量重排标注。</p>
+<p><span class="k">怎么验：</span>平移/缩放帧率；实际渲染瓦片数 vs 总瓦片数；标注数翻倍后的帧耗时。</p>
+<p class="say"><span class="k">面试一句话：</span>地图优化就是视口裁剪加聚合——只画看得见的，看不清的先合并。</p></div>
+<div class="demo" id="demo-map">
+<h4>Demo 8 · 地图视口裁剪</h4>
+<p class="hint">世界共 20×20 = 400 块瓦片，拖动平移（触摸可用）。只渲染视口内加一圈缓冲的瓦片，其余不画。看渲染数 vs 总数。</p>
+<div class="row"><button id="mp-reset" class="ghost">重置位置</button></div>
+<canvas class="stage" id="mp-canvas" width="720" height="320"></canvas>
+<div class="stats"><span class="stat">总瓦片 <b>400</b></span><span class="stat">实际渲染 <b id="mp-rendered">–</b></span><span class="stat">裁剪掉 <b id="mp-culled">–</b></span></div>
+</div>
+
+<div class="scene"><h3>15. 3D / WebGL<span class="tag tag-theory">原理</span></h3>
+<p><span class="k">瓶颈：</span>draw call 数量与填充率。每个物体一次 draw call，几千个物体就是几千次 CPU→GPU 调用；全屏高分辨率 + 复杂着色器则卡在像素填充。</p>
+<p><span class="k">技巧：</span>实例化渲染（InstancedMesh，一次 draw call 画一万个相同物体）；合并几何体；LOD（远处用低面数模型、少画点）；纹理压缩与图集；视锥裁剪；像素比封顶（dpr 别无脑拉满）；不必要的阴影/后处理按档位关。</p>
+<p><span class="k">反模式：</span>每个小物体独立 mesh 独立材质；4K 全屏还开多重后处理；每帧新建几何体不释放显存。</p>
+<p><span class="k">怎么验：</span>帧耗时与 draw call 数（renderer.info）；GPU 占用；不同距离档位帧率。</p>
+<p class="say"><span class="k">面试一句话：</span>3D 性能先数 draw call：能实例化就实例化、能合并就合并，远的降 LOD，屏外的裁掉。</p></div>
+<div class="demo" id="demo-3d">
+<h4>Demo 9 · 3D 点云 LOD<span class="tag tag-sim">模拟</span></h4>
+<p class="hint">Canvas 投影模拟 3D 点云（不是真 WebGL）。拖“距离”滑杆：离得越远，LOD 抽稀越狠，绘制点数越少、帧耗时越低——真实 WebGL 里同样的思想是低面数模型 + 实例化一次 draw call 画完。</p>
+<div class="row"><span>近</span><input type="range" id="d3-dist" min="0" max="100" value="20"><span>远</span><button id="d3-reset" class="ghost">重置</button></div>
+<canvas class="stage" id="d3-canvas" width="720" height="320"></canvas>
+<div class="stats"><span class="stat">总点数 <b>20,000</b></span><span class="stat">实际绘制 <b id="d3-drawn">–</b></span><span class="stat">每帧耗时 <b id="d3-ms">–</b></span></div>
+</div>
+
+<h2 id="checklist">八、拿到一个卡的页面，按什么顺序查</h2>
+<ol>
+<li><b>先定性</b>：是打开慢（LCP）、点了没反应（INP）、画面跳（CLS）、滚动卡（帧率）、还是越用越卡（内存泄漏）？五种病的查法完全不同。</li>
+<li><b>录一段</b>：DevTools Performance 面板复现卡顿，看火焰图——主线程时间花在 JS、布局、绘制哪一块，有没有长任务、强制同步布局。</li>
+<li><b>看网络</b>：Network 瀑布查关键路径——谁阻塞首屏、资源体积谁最大、缓存有没有生效。</li>
+<li><b>数节点</b>：DOM 节点数是否随数据量涨；列表/表格有没有虚拟化。</li>
+<li><b>看内存</b>：反复进出页面拍堆快照对比，找只增不减的对象与监听。</li>
+<li><b>换设备复测</b>：CPU 节流 4 倍 + 弱网再测一遍，旗舰机丝滑不算过。</li>
+<li><b>改一处测一处</b>：每次只改一个变量，同口径对比指标，记下来；最后上 RUM 监控防回归。</li>
+</ol>
+
+<h2 id="qa">九、面试题 10 道（先看骨架，再展开完整答法）</h2>
+<p class="meta">答法结构统一：先抛骨架句，再分层展开，最后落到一个可验证的数字或例子。面试官追问时，坑那一段就是你的下一层。</p>
+
+<details><summary>1. 页面卡，你怎么定位？骨架：先定性 → 录火焰图 → 分层归因</summary>
+<p><b>完整答法：</b>我不会上来就改代码，先定性——卡分五种：打开慢是 LCP 问题，点了没反应是 INP/长任务，画面跳是 CLS，滚动卡是帧率问题，越用越卡是内存泄漏。五种病的查法完全不同，定性错了，后面全白忙。</p>
+<ul>
+<li><b>录一段复现</b>：DevTools Performance 面板录制卡顿过程，看主线程火焰图：时间花在 JS 执行、样式计算、布局还是绘制；有没有超过 50ms 的长任务；有没有强制同步布局（写完样式立刻读 <code>offsetHeight</code> 这类读写交替）。</li>
+<li><b>看网络关键路径</b>：Network 瀑布里谁阻塞首屏渲染、哪个资源体积最大、缓存头有没有生效、是不是串行请求本可以并行。</li>
+<li><b>数节点、看内存</b>：DOM 节点数是否随数据量一起涨；反复进出页面拍堆快照对比，找只增不减的对象、没解绑的监听和定时器。</li>
+<li><b>换条件复测</b>：CPU 节流 4 倍加弱网再测一遍。旗舰机丝滑不算过，用户大多是中低端机。</li>
+</ul>
+<p><b>收尾句：</b>每次只改一个变量，改前改后同口径对比指标，最后用 RUM 真实用户数据确认，而不是只看自己电脑上的 Lighthouse 分数。</p>
+<p><b>坑：</b>只报平均值。性能要看 P75/P95 分位数，平均值会把最卡的那批用户藏起来。</p></details>
+
+<details><summary>2. LCP / INP / CLS 分别怎么优化？骨架：资源优先 / 主线程让行 / 提前占位</summary>
+<p><b>完整答法：</b>三个指标对应三段体验，分开治。LCP 是「最大的那块内容多久出现」，INP 是「点了之后多久有反应」，CLS 是「画面有没有乱跳」。</p>
+<ul>
+<li><b>LCP</b>：先找出 LCP 元素（通常是首屏大图或标题）。图片用 AVIF/WebP 并按显示尺寸出图、<code>preload</code> 提前加载、不要懒加载首屏图；HTML 尽量 SSR/SSG 直出，别等 JS 跑完才渲染；关键 CSS 内联，非关键 JS 延后；字体子集化。</li>
+<li><b>INP</b>：瓶颈几乎都是主线程长任务。把大计算拆片让行（<code>scheduler.yield</code> 或分帧）、重活移 Worker、减少不必要的重渲染、高频事件用 rAF 合并。目标是每次交互的主线程占用压到 50ms 以内，输入先给视觉反馈，计算后补。</li>
+<li><b>CLS</b>：所有后到的内容提前占位——图片和视频写宽高比、广告和嵌入件留固定高度、骨架屏尺寸与真实内容一致、字体用 <code>font-display: swap</code> 并预留行高，动态插入的内容不要往已有内容上方塞。</li>
+</ul>
+<p><b>例子：</b>本页长任务 demo 里，同样计算量一次阻塞的最大帧间隔是 436ms，切片让行后降到 50ms——INP 优化的本质就是这个，虽然总耗时略增，但用户感觉从「死了」变成「在动」。</p>
+<p><b>坑：</b>为了 LCP 把所有资源都 preload，等于没优先；preload 只给关键路径上的那一两个。</p></details>
+
+<details><summary>3. 长列表 10 万条怎么渲染？骨架：虚拟滚动 + DOM 恒定</summary>
+<p><b>完整答法：</b>核心句是「DOM 数量与数据量解耦」。10 万条数据可以全在内存里，但 DOM 里永远只有可视区加上下缓冲的那十几二十条，滚动时回收复用。</p>
+<ul>
+<li><b>定高最简单</b>：总高 = 条数 × 行高，容器撑出滚动条，根据 <code>scrollTop</code> 算出当前渲染哪一段，上下用占位撑住。</li>
+<li><b>动态高度是真功夫</b>：消息、卡片高度不一时，先估高、渲染后实测修正并缓存高度表；往上翻加载历史时做滚动锚定，修正高度差补偿 <code>scrollTop</code>，不然画面会跳。</li>
+<li><b>行组件 memo</b>：只让数据变了的行重渲染；图片懒加载并写死宽高防 CLS；快速滚动时可以先渲染骨架、停稳再补细节。</li>
+<li><b>数据侧</b>：分页或游标增量拉取，别一次拉 10 万条 JSON 解析阻塞主线程；真要全量，考虑二进制格式或 Worker 里解析。</li>
+</ul>
+<p><b>例子：</b>本页 demo 实测，10 万条虚拟列表 DOM 节点只有 17 个；全渲染 5000 条就是 5001 个节点，再多浏览器直接卡死。</p>
+<p><b>坑：</b>虚拟列表里用 index 当 key、行内状态（输入框、展开态）随回收串行——状态要存数据层，按 id 取，不能存在 DOM 节点上。</p></details>
+
+<details><summary>4. AI 流式输出怎么不卡不闪？骨架：缓冲 + rAF 合并 + 只追加不重刷</summary>
+<p><b>完整答法：</b>流式输出卡和闪是两个问题。卡是渲染次数太多，闪是每次渲染把已有内容推倒重来。</p>
+<ul>
+<li><b>不卡</b>：token 先进缓冲，只标脏，rAF 每帧统一刷一次。一帧内来 30 个 token 也只渲染一回；流速高时还可以节流到约 20 次/秒，人眼看不出区别，主线程省一大截。</li>
+<li><b>不闪</b>：只追加文本节点，绝不每帧 <code>innerHTML</code> 整段重刷——重刷会让已有 DOM 全部重建，入场动画每帧重启、图片重排、滚动位置抖。Markdown 增量解析只处理尾部未闭合的块，已完成的块冻结不动。</li>
+<li><b>历史封顶</b>：长对话用虚拟列表渲染历史消息，token 缓冲用固定长度环形数组，内存不随对话长度涨。</li>
+<li><b>断线续传</b>：SSE 带事件 id，断线带 Last-Event-ID 重连、按 id 去重，刷新后从断点续上，不重头生成。</li>
+</ul>
+<p><b>实证：</b>今天刚修的一个 Agent 对话 demo 就是反面教材——旧版每帧全量重建消息列表，3.6 秒生成里节点被替换 81 次、动画启动 156 次，用户直接看到高频闪动；改成按 id 复用 DOM、只更新尾部块后，节点替换 81→0、动画启动 156→7、CLS 为 0。本页 demo 也能对比：138 个 token 直刷渲染 138 次，rAF 合并只要 42 次。</p>
+<p><b>坑：</b>自动滚动跟随和用户手动上翻打架——用户上翻后要暂停跟随，出现「回到底部」按钮，而不是把他拽回去。</p></details>
+
+<details><summary>5. 拖拽为什么卡，怎么修？骨架：transform + 单独层 + rAF 合并</summary>
+<p><b>完整答法：</b>拖拽卡通常是每帧都在走完整的渲染流水线。用 <code>left/top</code> 移动元素，每帧触发重排加绘制；改 <code>transform: translate</code> 只走合成，GPU 直接搬图层，主线程几乎不参与。</p>
+<ul>
+<li><b>事件合并</b>：<code>pointermove</code> 一秒能触发上百次，不能来一个处理一个。只记录最新坐标，rAF 每帧统一应用一次。</li>
+<li><b>连线单独一层</b>：节点编排场景里，连线放 SVG/Canvas 独立层，只更新与被拖节点相连的那几条，不全图重算路径。</li>
+<li><b>状态分离</b>：拖动过程中只改 DOM 位置，不往框架状态里写、不触发整树重渲染；松手时一次性同步状态、记撤销栈。</li>
+<li><b>命中与吸附</b>：吸附对齐、碰撞检测这类计算要节流或用空间索引，别在 move 里对所有节点做 O(n) 扫描。</li>
+</ul>
+<p><b>例子：</b>本页节点 demo 实测，30 次 pointermove 合并成 16–18 次 rAF 渲染，只动 transform 和连线层，拖动全程不掉帧。</p>
+<p><b>坑：</b>给每个节点都加 <code>will-change</code> 想「提前优化」，图层爆炸反而更卡、更吃内存；只给正在拖的那一个。</p></details>
+
+<details><summary>6. Canvas 画布几千元素怎么流畅？骨架：分层 + 脏区 + 空间索引</summary>
+<p><b>完整答法：</b>Figma 类工具的秘诀是「每帧只画变化的那一小块」。几千元素全量重绘，再快的机器也会在拖动时掉帧。</p>
+<ul>
+<li><b>分层</b>：静态背景和不常变的图形画进离屏 Canvas 缓存，交互元素（选中框、拖动中的图形、光标）单独一层。每帧贴图加画几个活动元素，而不是重画几千个。</li>
+<li><b>脏区重绘</b>：记录变化区域的包围盒，只清只画那块矩形；多个脏区合并，避免碎片化。</li>
+<li><b>空间索引</b>：点击命中、框选不能遍历全部元素，用四叉树/R 树先圈出候选集，几千元素里查中一个是毫秒级。</li>
+<li><b>缩放 LOD</b>：缩得很小时简化绘制——小图形画成色块、文字不画、阴影关掉；视口外的元素直接裁剪不画。</li>
+<li><b>再往上</b>：元素上万考虑 WebGL 渲染、OffscreenCanvas 放 Worker、命令模式做撤销而不是存整图快照。</li>
+</ul>
+<p><b>例子：</b>本页 demo 实测，800 个图形全量重绘每帧 1.71ms，离屏分层贴图只要 0.09ms，约 19 倍差距，元素越多差距越大。</p>
+<p><b>坑：</b>Canvas 按 CSS 尺寸乘 devicePixelRatio 出图，忘了乘会糊、乘过头在 4K 屏上像素量爆炸；要按场景封顶。</p></details>
+
+<details><summary>7. 数据大屏挂一整天变卡？骨架：增量更新 + 降采样 + 内存封顶</summary>
+<p><b>完整答法：</b>大屏的敌人是时间：数据只进不出、定时器越积越多、图表每秒全量重绘。刚打开流畅不算数，要按挂 24 小时设计。</p>
+<ul>
+<li><b>增量更新</b>：图表只追加新点、滑动窗口截断旧点，不要每秒把整条曲线重设一遍；多个图表的刷新合并到同一个节流周期。</li>
+<li><b>降采样</b>：屏幕横向就一两千像素，画 10 万个点纯浪费。LTTB 等算法降到 800 点左右，峰值形状基本保留，绘制耗时降一个数量级。</li>
+<li><b>内存封顶</b>：历史数据用固定长度环形缓冲，满了覆盖最旧；日志、告警列表同样封顶；图片和 Blob URL 用完释放。</li>
+<li><b>查泄漏</b>：定时器、事件监听、WebSocket 回调、图表实例，组件销毁时逐个清理；用堆快照对比找只增不减的东西。</li>
+<li><b>降级</b>：页面不可见时暂停刷新（<code>visibilitychange</code>），大屏盒子性能差就降帧率、关动画和阴影。</li>
+</ul>
+<p><b>例子：</b>本页 demo 实测，10 万点折线原始绘制 18.9ms，LTTB 降到 800 点只要 0.4ms。</p>
+<p><b>坑：</b>用 <code>setInterval</code> 无脑轮询加全量 setState，数据没变也重渲染；先比对、没变就跳过。</p></details>
+
+<details><summary>8. 小程序为什么卡？骨架：setData 过桥成本</summary>
+<p><b>完整答法：</b>小程序是双线程架构：逻辑层和渲染层分开，<code>setData</code> 要把数据序列化后过桥传到渲染层。传得越频繁、数据量越大，越卡，而且这份成本在普通网页里不存在，所以很多人栽在这里。</p>
+<ul>
+<li><b>合并调用</b>：一秒调 100 次 setData 改 100 个字段，不如攒一攒一次传完；滚动、拖动这类高频事件更要节流。</li>
+<li><b>只传 diff</b>：用路径写法只更新变化的字段（<code>list[3].title</code>），不要把整个大对象、大数组重新传一遍。</li>
+<li><b>别把无关数据放 data</b>：不参与渲染的数据放普通变量，data 里只留视图要用的，减小每次序列化的体积。</li>
+<li><b>长列表</b>：虚拟化或分页渲染，图片懒加载并压缩；首屏分包加预加载，主包体积压下来，冷启动才快。</li>
+</ul>
+<p><b>例子：</b>本页模拟 demo 按真实 JSON 序列化大小算，100 次全量更新过桥 100 次、978.9KB；合并 diff 后 1 次、1.9KB。真实项目里这就是流畅和卡顿的差别。</p>
+<p><b>坑：</b>在 <code>onPageScroll</code> 里直接 setData 更新导航栏样式——滚动每帧过桥，必卡；改用节流或 WXS/原生组件处理。</p></details>
+
+<details><summary>9. WebView 打开 H5 慢？骨架：先分段打点，再容器预热 + 离线包 + 少过桥</summary>
+<p><b>完整答法：</b>WebView 慢不能笼统优化，先分段打点：容器初始化、网络请求、资源下载、JS 执行、首屏渲染各占多少。很多时候一半时间花在容器冷启动和串行请求上，前端改代码根本碰不到。</p>
+<ul>
+<li><b>容器预热</b>：App 启动或进入相关模块前预创建 WebView 实例、预连接域名，用户点开时容器已经热了。</li>
+<li><b>资源预置</b>：静态资源打包进 App 或离线包增量更新，首屏只请求数据不请求代码；缓存策略和版本管理要配套，避免更新了用户还看旧版。</li>
+<li><b>首屏数据直出</b>：Native 提前拿到首屏数据注入页面，省掉 H5 自己发请求的往返；骨架屏先出，内容后填。</li>
+<li><b>少过桥</b>：JSBridge 调用有序列化成本，高频交互（滚动位置、拖动）不要逐帧过桥，批量或节流；能用 H5 自己算的别问 Native。</li>
+<li><b>内存与回收</b>：WebView 实例复用池、页面退出释放资源，低端机上限制同时存活的 WebView 数量，防 OOM 崩溃。</li>
+</ul>
+<p><b>收尾句：</b>WebView 优化一半在 Native 侧配合，所以要先拿分段数据说话，再决定谁改什么。</p>
+<p><b>坑：</b>离线包不做版本校验和回滚，一次坏包全量用户白屏；必须有降级到在线加载的兜底。</p></details>
+
+<details><summary>10. 优化完怎么保证不回退？骨架：性能预算 + CI 守门 + RUM 告警</summary>
+<p><b>完整答法：</b>一次优化不难，难的是半年后不被新需求一点点吃回去。要靠机制，不靠自觉。</p>
+<ul>
+<li><b>定预算</b>：给关键指标设硬上限——首屏 JS 体积、LCP、INP、图片总大小，写进文档，新功能超预算要么砍要么申请例外。</li>
+<li><b>CI 守门</b>：流水线里跑 Lighthouse 和 bundle 体积检查，超预算直接拦截合并；大依赖引入要评审，别让一个工具函数拖进整个库。</li>
+<li><b>RUM 真实监控</b>：线上采集真实用户的 LCP/INP/CLS，按版本、机型、网络分桶看 P75 趋势，劣化自动告警。实验室数据好看不算数，真实用户说了算。</li>
+<li><b>发布对比</b>：每次发版前后同口径对比核心指标，劣化超过阈值能定位到具体版本和提交。</li>
+</ul>
+<p><b>收尾句：</b>性能是持续治理，不是项目制冲刺；预算、守门、监控三件套齐了，优化成果才留得住。</p>
+<p><b>坑：</b>只盯 Lighthouse 总分。分数是加权合成的，真实用户卡不卡要看 INP 和长任务，别被分数骗了。</p></details>
+
+
+<div class="note"><b>一句话收尾：</b>所有技巧都是同一句话的不同说法——让每帧、每次请求、每次过桥，只干必须干的那一小部分活，并且用数据证明。</div>
+<div class="nav"><a href="../learn/">← 学习首页</a><a href="../edm/">EDM 专题 →</a></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('zh-CN');
+window.__perfDemos={};
+
+/* Demo 3 长任务 */
+(()=>{let running=false;
+function workChunk(from,to){let s=0;for(let i=from;i<to;i++){s+=(i*2654435761)%97;}return s;}
+function gapMonitor(){let last=performance.now(),max=0,stop=false;
+  function tick(t){max=Math.max(max,t-last);last=t;if(!stop)requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);return{stop:()=>{stop=true;return max;}};}
+async function run(mode){if(running)return;running=true;
+  const bar=$('lt-bar'),TOTAL=24000000;bar.style.width='0%';$('lt-updates').textContent='0';
+  await new Promise(r=>setTimeout(r,60));
+  workChunk(0,300000);const mon=gapMonitor();const t0=performance.now();let updates=0;
+  if(mode==='bad'){workChunk(0,TOTAL);bar.style.width='100%';updates=1;}
+  else{const CH=1000000;for(let i=0;i<TOTAL;i+=CH){workChunk(i,Math.min(i+CH,TOTAL));
+    bar.style.width=((i+CH)/TOTAL*100)+'%';updates++;$('lt-updates').textContent=updates;
+    await new Promise(r=>requestAnimationFrame(r));/* 让出一帧：进度条能画、点击能响应（真实项目也可用 scheduler.yield）*/}}
+  const dt=performance.now()-t0;
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const gap=mon.stop();
+  $('lt-time').textContent=dt.toFixed(0)+' ms';$('lt-gap').textContent=gap.toFixed(0)+' ms';
+  $('lt-updates').textContent=updates;running=false;
+  return{mode,time:dt,gap,updates};}
+$('lt-bad').onclick=()=>run('bad');$('lt-good').onclick=()=>run('good');
+$('lt-reset').onclick=()=>{$('lt-bar').style.width='0%';$('lt-time').textContent='–';$('lt-gap').textContent='–';$('lt-updates').textContent='0';};
+window.__perfDemos.longtask=run;})();
+
+/* Demo 1 虚拟列表 */
+(()=>{const box=$('vl-box'),spacer=$('vl-spacer'),ROW=28,TOTAL=100000;let mode='virtual',raf=0;
+function renderVirtual(){const t0=performance.now();
+  const start=Math.max(0,Math.floor(box.scrollTop/ROW)-3);
+  const count=Math.ceil(box.clientHeight/ROW)+6;
+  spacer.style.height=(TOTAL*ROW)+'px';spacer.textContent='';
+  const frag=document.createDocumentFragment();
+  for(let i=start;i<Math.min(start+count,TOTAL);i++){const d=document.createElement('div');
+    d.className='vrow';d.style.position='absolute';d.style.top=(i*ROW)+'px';d.style.left='0';d.style.right='0';
+    d.textContent='#'+fmt(i+1)+'  数据行 · 用户 '+(i*7%10000)+' · 金额 ¥'+(i*13%5000);frag.appendChild(d);}
+  spacer.appendChild(frag);
+  $('vl-total').textContent=fmt(TOTAL);$('vl-dom').textContent=fmt(box.querySelectorAll('*').length);
+  $('vl-time').textContent=(performance.now()-t0).toFixed(1)+' ms';
+  return{mode,dom:box.querySelectorAll('*').length};}
+function renderFull(){const t0=performance.now();mode='full';spacer.style.height='auto';spacer.textContent='';
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<5000;i++){const d=document.createElement('div');d.className='vrow';
+    d.textContent='#'+fmt(i+1)+'  数据行 · 用户 '+(i*7%10000)+' · 金额 ¥'+(i*13%5000);frag.appendChild(d);}
+  spacer.appendChild(frag);
+  $('vl-total').textContent='5,000（限量）';$('vl-dom').textContent=fmt(box.querySelectorAll('*').length);
+  $('vl-time').textContent=(performance.now()-t0).toFixed(1)+' ms';
+  return{mode,dom:box.querySelectorAll('*').length};}
+box.addEventListener('scroll',()=>{if(mode!=='virtual'||raf)return;
+  raf=requestAnimationFrame(()=>{raf=0;renderVirtual();});},{passive:true});
+$('vl-virtual').onclick=()=>{mode='virtual';box.scrollTop=0;renderVirtual();};
+$('vl-full').onclick=()=>{box.scrollTop=0;renderFull();};
+$('vl-reset').onclick=()=>{mode='virtual';box.scrollTop=0;renderVirtual();};
+renderVirtual();
+window.__perfDemos.vlist={virtual:()=>{mode='virtual';box.scrollTop=ROW*50000;return renderVirtual();},full:renderFull};})();
+
+/* Demo 2 流式输出 */
+(()=>{const box=$('st-box');let running=false;
+const TEXT=('流式输出时，token 到达的频率和画面刷新的频率是两回事。把数据先放进缓冲，一帧合并刷一次，只追加文本节点不整段重刷，页面就不闪也不卡。').repeat(4);
+const tokens=[];for(let i=0;i<TEXT.length;i+=2)tokens.push(TEXT.slice(i,i+2));
+function run(mode){if(running)return Promise.resolve(null);running=true;
+  box.textContent='';let renders=0,idx=0,buf='',raf=0;const t0=performance.now();
+  $('st-tokens').textContent=tokens.length;
+  return new Promise(done=>{
+    const iv=setInterval(()=>{if(idx>=tokens.length){clearInterval(iv);
+        if(buf){box.appendChild(document.createTextNode(buf));renders++;buf='';}
+        const dt=performance.now()-t0;
+        $('st-renders').textContent=renders;$('st-time').textContent=dt.toFixed(0)+' ms';
+        running=false;done({mode,tokens:tokens.length,renders,time:dt});return;}
+      const tok=tokens[idx++];
+      if(mode==='bad'){box.appendChild(document.createTextNode(tok));void box.offsetHeight;renders++;
+        $('st-renders').textContent=renders;}
+      else{buf+=tok;if(!raf)raf=requestAnimationFrame(()=>{raf=0;
+        if(buf){box.appendChild(document.createTextNode(buf));buf='';renders++;
+          $('st-renders').textContent=renders;}});}
+      box.scrollTop=box.scrollHeight;},5);});}
+$('st-bad').onclick=()=>run('bad');$('st-good').onclick=()=>run('good');
+$('st-reset').onclick=()=>{box.textContent='';$('st-tokens').textContent='0';$('st-renders').textContent='0';$('st-time').textContent='–';};
+window.__perfDemos.stream=run;})();
+
+/* Demo 6 LTTB 降采样 */
+(()=>{const cv=$('lt2-canvas'),ctx=cv.getContext('2d');const N=100000,data=new Float64Array(N);
+for(let i=0;i<N;i++)data[i]=Math.sin(i/5200)*0.6+Math.sin(i/900)*0.28+Math.sin(i/173)*0.1+((i*2654435761)%100)/100*0.06;
+function lttb(threshold){const sampled=[0];const every=(N-2)/(threshold-2);let a=0;
+  for(let i=0;i<threshold-2;i++){const rangeStart=Math.floor((i+1)*every)+1;
+    const rangeEnd=Math.min(Math.floor((i+2)*every)+1,N);
+    let avgX=0,avgY=0;const len=rangeEnd-rangeStart;
+    for(let j=rangeStart;j<rangeEnd;j++){avgX+=j;avgY+=data[j];}avgX/=len;avgY/=len;
+    const offs=Math.floor(i*every)+1,to=Math.floor((i+1)*every)+1;
+    let maxArea=-1,nextA=offs;
+    for(let j=offs;j<to;j++){const area=Math.abs((a-avgX)*(data[j]-data[a])-(a-j)*(avgY-data[a]));
+      if(area>maxArea){maxArea=area;nextA=j;}}
+    sampled.push(nextA);a=nextA;}
+  sampled.push(N-1);return sampled;}
+function draw(indices){const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#296bef';ctx.lineWidth=1.4;ctx.beginPath();
+  const t0=performance.now();
+  for(let k=0;k<indices.length;k++){const i=indices[k];
+    const x=i/(N-1)*W,y=H/2-data[i]*(H/2-14);
+    if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.stroke();const dt=performance.now()-t0;
+  $('lt2-points').textContent=fmt(indices.length);$('lt2-time').textContent=dt.toFixed(1)+' ms';
+  return{points:indices.length,time:dt};}
+function raw(){const idx=new Array(N);for(let i=0;i<N;i++)idx[i]=i;return draw(idx);}
+function sampled(){return draw(lttb(800));}
+$('lt2-raw').onclick=raw;$('lt2-lttb').onclick=sampled;
+$('lt2-reset').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);$('lt2-points').textContent='–';$('lt2-time').textContent='–';};
+sampled();
+window.__perfDemos.lttb={raw,sampled};})();
+</script>
+<script>
+'use strict';
+const $2=id=>document.getElementById(id);
+function canvasPos(cv,e){const r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+
+/* Demo 5 节点拖拽 */
+(()=>{const box=$2('nd-box'),svg=$2('nd-svg');let moves=0,renders=0,raf=0;
+const wide=[{t:'开始',s:'触发器',x:.04,y:.38},{t:'检索',s:'RAG 节点',x:.32,y:.1},
+{t:'生成',s:'LLM 节点',x:.32,y:.64},{t:'校验',s:'规则节点',x:.6,y:.38},{t:'结束',s:'输出',x:.84,y:.38}];
+const narrow=[{t:'开始',s:'触发器',x:.04,y:.04},{t:'检索',s:'RAG 节点',x:.62,y:.04},
+{t:'生成',s:'LLM 节点',x:.62,y:.4},{t:'校验',s:'规则节点',x:.04,y:.4},{t:'结束',s:'输出',x:.04,y:.76}];
+const edges=[[0,1],[0,2],[1,3],[2,3],[3,4]];let nodes=[];
+function layout(){box.querySelectorAll('.pnode').forEach(el=>el.remove());svg.textContent='';nodes=[];
+  const W=box.clientWidth,H=box.clientHeight;
+  (W<480?narrow:wide).forEach(d=>{const el=document.createElement('div');el.className='pnode';
+    el.innerHTML=d.t+'<small>'+d.s+'</small>';
+    box.appendChild(el);const n={el,x:Math.min(d.x*W,W-el.offsetWidth-4),y:d.y*H};nodes.push(n);place(n);drag(n);});
+  edges.forEach(()=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('stroke','#296bef');l.setAttribute('stroke-width','2');svg.appendChild(l);});
+  drawLines();}
+function place(n){n.el.style.transform='translate('+n.x+'px,'+n.y+'px)';}
+function drawLines(){renders++;$2('nd-renders').textContent=renders;
+  [...svg.children].forEach((l,i)=>{const[a,b]=edges[i];
+    l.setAttribute('x1',nodes[a].x+nodes[a].el.offsetWidth);l.setAttribute('y1',nodes[a].y+24);
+    l.setAttribute('x2',nodes[b].x);l.setAttribute('y2',nodes[b].y+24);});}
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawLines();});}
+function drag(n){n.el.addEventListener('pointerdown',e=>{e.preventDefault();
+  n.el.setPointerCapture(e.pointerId);const sx=e.clientX-n.x,sy=e.clientY-n.y;
+  function mv(ev){moves++;$2('nd-moves').textContent=moves;
+    n.x=Math.max(0,Math.min(ev.clientX-sx,box.clientWidth-n.el.offsetWidth));
+    n.y=Math.max(0,Math.min(ev.clientY-sy,box.clientHeight-56));
+    place(n);schedule();}
+  function up(){n.el.removeEventListener('pointermove',mv);n.el.removeEventListener('pointerup',up);}
+  n.el.addEventListener('pointermove',mv);n.el.addEventListener('pointerup',up);});}
+$2('nd-reset').onclick=()=>{moves=0;renders=0;$2('nd-moves').textContent='0';layout();};
+layout();
+window.__perfDemos.nodes={dragSim:async()=>{const n=nodes[1];const x0=n.x;
+  for(let i=0;i<30;i++){moves++;n.x=x0+Math.sin(i/5)*40;place(n);schedule();
+    await new Promise(r=>setTimeout(r,8));}
+  await new Promise(r=>requestAnimationFrame(r));
+  $2('nd-moves').textContent=moves;return{moves,renders};}};})();
+
+/* Demo 4 Canvas 分层脏区 */
+(()=>{const cv=$2('cv-canvas'),ctx=cv.getContext('2d');let mode='good';
+const shapes=[];let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+for(let i=0;i<800;i++)shapes.push({x:rnd()*cv.width,y:rnd()*cv.height,r:4+rnd()*16,
+  c:'hsl('+Math.floor(rnd()*360)+',55%,84%)',rect:rnd()>.5});
+const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;
+function paintBg(c){c.fillStyle='#fbfcfe';c.fillRect(0,0,cv.width,cv.height);
+  for(const s of shapes){c.fillStyle=s.c;
+    if(s.rect)c.fillRect(s.x,s.y,s.r*2,s.r*1.4);
+    else{c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill();}}}
+paintBg(off.getContext('2d'));
+let ball={x:360,y:160};let frameTimes=[];
+function draw(){const t0=performance.now();
+  if(mode==='bad')paintBg(ctx);else ctx.drawImage(off,0,0);
+  ctx.fillStyle='#296bef';ctx.beginPath();ctx.arc(ball.x,ball.y,26,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('拖我',ball.x,ball.y+5);
+  const dt=performance.now()-t0;frameTimes.push(dt);if(frameTimes.length>60)frameTimes.shift();
+  const avg=frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length;
+  $2('cv-ms').textContent=avg.toFixed(2)+' ms';
+  $2('cv-fps').textContent=avg>0?Math.min(120,Math.round(1000/Math.max(avg,8.3)))+' fps（绘制）':'–';
+  return avg;}
+function setMode(m){mode=m;frameTimes=[];
+  $2('cv-mode').textContent=m==='bad'?'全量重绘':'分层脏区';draw();}
+let dragging=false;
+cv.addEventListener('pointerdown',e=>{const p=canvasPos(cv,e);
+  if(Math.hypot(p.x-ball.x,p.y-ball.y)<44){dragging=true;cv.setPointerCapture(e.pointerId);}});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const p=canvasPos(cv,e);
+  ball.x=Math.max(26,Math.min(p.x,cv.width-26));ball.y=Math.max(26,Math.min(p.y,cv.height-26));
+  requestAnimationFrame(draw);});
+cv.addEventListener('pointerup',()=>dragging=false);
+async function auto(){const cx=cv.width/2,cy=cv.height/2;let last=performance.now(),gaps=[];
+  for(let i=0;i<=90;i++){const a=i/90*Math.PI*2;
+    ball.x=cx+Math.cos(a)*220;ball.y=cy+Math.sin(a)*100;draw();
+    await new Promise(r=>requestAnimationFrame(r));
+    const now=performance.now();gaps.push(now-last);last=now;}
+  const avg=frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length;
+  const fps=Math.round(1000/(gaps.reduce((a,b)=>a+b,0)/gaps.length));
+  $2('cv-fps').textContent=fps+' fps';
+  return{mode,avgDrawMs:avg,fps};}
+$2('cv-bad').onclick=()=>setMode('bad');$2('cv-good').onclick=()=>setMode('good');
+$2('cv-auto').onclick=auto;
+$2('cv-reset').onclick=()=>{ball={x:360,y:160};setMode('good');};
+draw();
+window.__perfDemos.canvas={auto,setMode};})();
+
+/* Demo 10 AutoDraw */
+(()=>{const cv=$2('dr-canvas'),ctx=cv.getContext('2d');let pts=[],drawing=false;
+ctx.lineCap='round';ctx.lineJoin='round';
+function rdp(points,eps){if(points.length<3)return points.slice();
+  const keep=new Array(points.length).fill(false);keep[0]=keep[points.length-1]=true;
+  const stack=[[0,points.length-1]];
+  while(stack.length){const[a,b]=stack.pop();let maxD=0,idx=-1;
+    const A=points[a],B=points[b];const dx=B.x-A.x,dy=B.y-A.y;const len=Math.hypot(dx,dy)||1;
+    for(let i=a+1;i<b;i++){const d=Math.abs(dy*points[i].x-dx*points[i].y+B.x*A.y-B.y*A.x)/len;
+      if(d>maxD){maxD=d;idx=i;}}
+    if(maxD>eps&&idx>0){keep[idx]=true;stack.push([a,idx],[idx,b]);}}
+  return points.filter((_,i)=>keep[i]);}
+function finish(){if(pts.length<2)return{raw:pts.length,simple:pts.length};
+  const simple=rdp(pts,4);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='#c9d6ee';ctx.lineWidth=1.5;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  ctx.strokeStyle='#296bef';ctx.lineWidth=4;ctx.beginPath();
+  if(simple.length>2){ctx.moveTo(simple[0].x,simple[0].y);
+    for(let i=1;i<simple.length-1;i++){const mx=(simple[i].x+simple[i+1].x)/2,
+      my=(simple[i].y+simple[i+1].y)/2;ctx.quadraticCurveTo(simple[i].x,simple[i].y,mx,my);}
+    ctx.lineTo(simple[simple.length-1].x,simple[simple.length-1].y);}
+  else simple.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.stroke();
+  $2('dr-raw').textContent=pts.length;$2('dr-simple').textContent=simple.length;
+  return{raw:pts.length,simple:simple.length};}
+cv.addEventListener('pointerdown',e=>{drawing=true;pts=[canvasPos(cv,e)];
+  cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=canvasPos(cv,e);
+  const last=pts[pts.length-1];pts.push(p);
+  ctx.strokeStyle='#296bef';ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+  $2('dr-raw').textContent=pts.length;});
+cv.addEventListener('pointerup',()=>{drawing=false;finish();});
+function star(){pts=[];const cx=360,cy=150,R=110,r=45;const verts=[];
+  for(let i=0;i<=10;i++){const rad=i%2?r:R;const a=-Math.PI/2+i*Math.PI/5;
+    verts.push({x:cx+Math.cos(a)*rad,y:cy+Math.sin(a)*rad});}
+  for(let i=0;i<verts.length-1;i++){for(let j=0;j<40;j++){const t=j/40;
+    pts.push({x:verts[i].x+(verts[i+1].x-verts[i].x)*t+((j*37)%5-2),
+              y:verts[i].y+(verts[i+1].y-verts[i].y)*t+((j*53)%5-2)});}}
+  ctx.clearRect(0,0,cv.width,cv.height);return finish();}
+$2('dr-star').onclick=star;
+$2('dr-reset').onclick=()=>{pts=[];ctx.clearRect(0,0,cv.width,cv.height);
+  $2('dr-raw').textContent='0';$2('dr-simple').textContent='0';};
+window.__perfDemos.draw={star};})();
+
+/* Demo 7 setData 模拟 */
+(()=>{function makeList(){const l=[];for(let i=0;i<200;i++)
+  l.push({id:i,title:'商品 '+i,price:99+i,count:0});return l;}
+function run(mode){const list=makeList();let calls=0,bytes=0;const t0=performance.now();
+  if(mode==='bad'){for(let k=0;k<100;k++){list[k%200].count++;
+      bytes+=JSON.stringify({list}).length;calls++;}}
+  else{const diff={};for(let k=0;k<100;k++){const i=k%200;list[i].count++;
+      diff['list['+i+'].count']=list[i].count;}
+    bytes=JSON.stringify(diff).length;calls=1;}
+  const dt=performance.now()-t0;
+  $2('sd-calls').textContent=calls;
+  $2('sd-bytes').textContent=bytes>1024?(bytes/1024).toFixed(1)+' KB':bytes+' B';
+  $2('sd-time').textContent=dt.toFixed(2)+' ms';
+  return{mode,calls,bytes,time:dt};}
+$2('sd-bad').onclick=()=>run('bad');$2('sd-good').onclick=()=>run('good');
+$2('sd-reset').onclick=()=>{$2('sd-calls').textContent='–';$2('sd-bytes').textContent='–';$2('sd-time').textContent='–';};
+window.__perfDemos.setdata=run;})();
+
+/* Demo 8 地图裁剪 */
+(()=>{const cv=$2('mp-canvas'),ctx=cv.getContext('2d');const TILE=90,COLS=20,ROWS=20;
+let ox=-270,oy=-180;
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);let rendered=0;
+  const c0=Math.max(0,Math.floor(-ox/TILE)-1),c1=Math.min(COLS-1,Math.ceil((cv.width-ox)/TILE));
+  const r0=Math.max(0,Math.floor(-oy/TILE)-1),r1=Math.min(ROWS-1,Math.ceil((cv.height-oy)/TILE));
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){rendered++;
+    const x=ox+c*TILE,y=oy+r*TILE;
+    ctx.fillStyle=(c+r)%2?'#eaf0fb':'#dbe7fd';ctx.fillRect(x,y,TILE,TILE);
+    ctx.strokeStyle='#b9cdf3';ctx.strokeRect(x+.5,y+.5,TILE-1,TILE-1);
+    ctx.fillStyle='#1a4fc4';ctx.font='13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(c+','+r,x+TILE/2,y+TILE/2+5);}
+  $2('mp-rendered').textContent=rendered;
+  $2('mp-culled').textContent=COLS*ROWS-rendered;
+  return{rendered,total:COLS*ROWS};}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};
+  cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;
+  const r=cv.getBoundingClientRect();const k=cv.width/r.width;
+  ox=Math.max(cv.width-COLS*TILE,Math.min(0,drag.ox+(e.clientX-drag.x)*k));
+  oy=Math.max(cv.height-ROWS*TILE,Math.min(0,drag.oy+(e.clientY-drag.y)*k));
+  requestAnimationFrame(draw);});
+cv.addEventListener('pointerup',()=>drag=null);
+$2('mp-reset').onclick=()=>{ox=-270;oy=-180;draw();};
+draw();
+window.__perfDemos.map={pan:()=>{ox=-900;oy=-720;return draw();},draw};})();
+
+/* Demo 9 3D LOD 模拟 */
+(()=>{const cv=$2('d3-canvas'),ctx=cv.getContext('2d');const N=20000,pts=[];
+let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+for(let i=0;i<N;i++){const u=rnd()*2-1,th=rnd()*Math.PI*2,s=Math.sqrt(1-u*u);
+  pts.push({x:s*Math.cos(th),y:u,z:s*Math.sin(th)});}
+let angle=0,visible=false,raf=0;
+function drawOnce(){const dist=+$2('d3-dist').value;
+  const stride=1+Math.floor(dist/11);const scale=130-dist*0.75;
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#296bef';
+  const t0=performance.now();let drawn=0;
+  for(let i=0;i<N;i+=stride){const p=pts[i];
+    const x=p.x*cos-p.z*sin,z=p.x*sin+p.z*cos;
+    const px=cv.width/2+x*scale,py=cv.height/2+p.y*scale;
+    const r=z>0?2.2:1.2;ctx.globalAlpha=z>0?.95:.35;
+    ctx.fillRect(px,py,r,r);drawn++;}
+  ctx.globalAlpha=1;const dt=performance.now()-t0;
+  $2('d3-drawn').textContent=drawn.toLocaleString('zh-CN');
+  $2('d3-ms').textContent=dt.toFixed(2)+' ms';
+  return{drawn,ms:dt,stride};}
+function loop(){if(!visible){raf=0;return;}angle+=0.008;drawOnce();
+  raf=requestAnimationFrame(loop);}
+new IntersectionObserver(en=>{visible=en[0].isIntersecting;
+  if(visible&&!raf)raf=requestAnimationFrame(loop);}).observe(cv);
+$2('d3-dist').addEventListener('input',drawOnce);
+$2('d3-reset').onclick=()=>{$2('d3-dist').value=20;angle=0;drawOnce();};
+drawOnce();
+window.__perfDemos.lod={setDist:v=>{$2('d3-dist').value=v;return drawOnce();}};})();
+
+/* 程序化验收钩子：逐个触发 demo，返回真实计数 */
+window.__runPerfTests=async()=>{
+  const D=window.__perfDemos,out={};
+  out.vlistVirtual=D.vlist.virtual();out.vlistFull=D.vlist.full();
+  D.vlist.virtual();
+  out.streamBad=await D.stream('bad');out.streamGood=await D.stream('good');
+  out.longtaskBad=await D.longtask('bad');out.longtaskGood=await D.longtask('good');
+  D.canvas.setMode('bad');out.canvasBad=await D.canvas.auto();
+  D.canvas.setMode('good');out.canvasGood=await D.canvas.auto();
+  out.nodes=await D.nodes.dragSim();
+  out.lttbRaw=D.lttb.raw();out.lttbSampled=D.lttb.sampled();
+  out.setdataBad=D.setdata('bad');out.setdataGood=D.setdata('good');
+  out.map=D.map.pan();
+  out.lodNear=D.lod.setDist(0);out.lodFar=D.lod.setDist(100);
+  out.draw=D.draw.star();
+  out.scrollWidth=document.documentElement.scrollWidth;
+  out.innerWidth=window.innerWidth;
+  return out;};
+</script>
+</body>
+</html>
