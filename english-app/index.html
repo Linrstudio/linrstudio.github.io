@@ -102,7 +102,7 @@
       <div class="card-meta">
         <span class="pill pill-lime" id="pill">每日精选</span>
         <div class="card-position">
-          <span id="counter">1 / 22</span>
+          <span id="counter">– / –</span>
           <button class="card-next" id="nextBtn" aria-label="切换到下一句">下一句 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
       </div>
@@ -123,20 +123,32 @@
         <button class="listen-button loop-button" id="loopBtn" aria-pressed="true"></button>
       </div>
     </article>
-    <p class="mirror-note">静态镜像版 · 22 句快照（2026-10-18）· 断网可练</p>
+    <p class="mirror-note" id="mirrorNote">静态镜像版</p>
   </main>
   <audio id="player" preload="auto"></audio>
-  <script src="data.js"></script>
+  <script src="meta.js"></script>
   <script>
   (function () {
-    var items = (typeof EXPRESSIONS !== 'undefined') ? EXPRESSIONS : [];
+    // Two data modes share this page:
+    // - Folder version: data.js defines EXPRESSIONS (all text, audio/*.mp3).
+    // - GitHub version: meta.js defines EN_META; text shards (data-N.js,
+    //   ~14KB each) and per-sentence audio files (audio/<id>.js) load lazily,
+    //   so first paint needs only index + meta + one text shard.
+    var META = (typeof EN_META !== 'undefined') ? EN_META : null;
+    var items = (typeof EXPRESSIONS !== 'undefined')
+      ? EXPRESSIONS.slice()
+      : new Array(META ? META.total : 0);
+    var total = items.length;
     var player = document.getElementById('player');
     var idx = parseInt(localStorage.getItem('mirror-idx') || '0', 10);
-    if (!(idx >= 0 && idx < items.length)) idx = 0;
+    if (!(idx >= 0 && idx < total)) idx = 0;
     var loopOn = localStorage.getItem('mirror-loop') !== '0';
     var playing = null; // null | 'slow' | 'normal'
     var lastRate = 1;
     var showConnected = true;
+    var playToken = 0;
+    var shardPromises = {};
+    var audioPromises = {};
 
     var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
     var ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>';
@@ -147,6 +159,75 @@
     }
     function approxHtml(s) {
       return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    }
+    function idle(fn) {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 2000 });
+      else setTimeout(fn, 300);
+    }
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { reject(new Error('load failed: ' + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    function shardFor(i) {
+      if (!META) return null;
+      for (var k = 0; k < META.shards.length; k++) {
+        var sh = META.shards[k];
+        if (i >= sh.from && i < sh.to) return sh;
+      }
+      return null;
+    }
+    function ensureShard(sh) {
+      if (!sh) return Promise.resolve();
+      if (items[sh.from]) return Promise.resolve();
+      if (!shardPromises[sh.file]) {
+        shardPromises[sh.file] = loadScript(sh.file + '?v=' + META.version).then(function () {
+          var arr = (window.__EN_SHARDS__ || {})[sh.n] || [];
+          for (var i = 0; i < arr.length; i++) items[sh.from + i] = arr[i];
+        }).catch(function (err) {
+          delete shardPromises[sh.file];
+          throw err;
+        });
+      }
+      return shardPromises[sh.file];
+    }
+    function ensureItem(i) {
+      if (items[i]) return Promise.resolve(items[i]);
+      return ensureShard(shardFor(i)).then(function () { return items[i]; });
+    }
+    function resolveAudio(e) {
+      if (!e || !e.audio) return Promise.reject(new Error('no audio'));
+      if (!/\.js$/.test(e.audio)) return Promise.resolve(e.audio);
+      var cache = window.__EN_AUDIO__ || {};
+      if (cache[e.id]) return Promise.resolve(cache[e.id]);
+      if (!audioPromises[e.id]) {
+        audioPromises[e.id] = loadScript(e.audio).then(function () {
+          var uri = (window.__EN_AUDIO__ || {})[e.id];
+          if (!uri) throw new Error('audio missing: ' + e.id);
+          return uri;
+        }).catch(function (err) {
+          delete audioPromises[e.id];
+          throw err;
+        });
+      }
+      return audioPromises[e.id];
+    }
+    function prefetchAudio(i) {
+      if (!META || i < 0 || i >= total) return;
+      ensureItem(i).then(resolveAudio).catch(function () {});
+    }
+    function prefetchRest() {
+      if (!META) return;
+      var queue = META.shards.filter(function (sh) { return !items[sh.from]; });
+      (function step() {
+        var sh = queue.shift();
+        if (!sh) return;
+        ensureShard(sh).catch(function () {}).then(function () { idle(step); });
+      })();
     }
 
     function refreshButtons() {
@@ -170,12 +251,23 @@
     }
 
     function render() {
+      document.getElementById('counter').textContent = (idx + 1) + ' / ' + total;
+      document.getElementById('mirrorNote').textContent =
+        '静态镜像版 · ' + total + ' 句 · 音频按需加载';
       var e = current();
-      if (!e) return;
+      if (!e) {
+        document.getElementById('en').textContent = '加载中…';
+        document.getElementById('zh').textContent = '';
+        document.getElementById('ipa').textContent = '';
+        document.getElementById('approx').innerHTML = '';
+        document.getElementById('note').textContent = '';
+        document.getElementById('usage').innerHTML = '';
+        refreshButtons();
+        return;
+      }
       var pill = document.getElementById('pill');
       pill.textContent = e.origin === 'user' ? '我的表达' : '每日精选';
       pill.className = 'pill ' + (e.origin === 'user' ? 'pill-coral' : 'pill-lime');
-      document.getElementById('counter').textContent = (idx + 1) + ' / ' + items.length;
       document.getElementById('en').textContent = e.text;
       document.getElementById('zh').textContent = e.meaningZh;
       document.getElementById('ipa').textContent = showConnected ? e.ipa : '••••••••';
@@ -194,35 +286,42 @@
     }
 
     function stop() {
+      playToken++;
       player.pause();
       playing = null;
       refreshButtons();
     }
-    function play(rate) {
-      var e = current();
-      if (!e) return;
+    function startPlayback(rate) {
+      var token = ++playToken;
+      var atIdx = idx;
       var name = rate === 1 ? 'normal' : 'slow';
-      if (playing === name) { stop(); return; }
-      if (player.getAttribute('src') !== e.audio) player.src = e.audio;
-      player.playbackRate = rate;
-      lastRate = rate;
-      player.loop = loopOn;
-      var p = player.play();
       playing = name;
       refreshButtons();
-      if (p && p.catch) p.catch(function () { playing = null; refreshButtons(); });
+      ensureItem(atIdx).then(resolveAudio).then(function (src) {
+        if (token !== playToken) return;
+        if (player.getAttribute('src') !== src) player.src = src;
+        player.playbackRate = rate;
+        lastRate = rate;
+        player.loop = loopOn;
+        var p = player.play();
+        if (p && p.catch) p.catch(function () {
+          if (token === playToken) { playing = null; refreshButtons(); }
+        });
+      }).catch(function () {
+        if (token === playToken) { playing = null; refreshButtons(); }
+      });
+    }
+    function play(rate) {
+      var name = rate === 1 ? 'normal' : 'slow';
+      if (playing === name) { stop(); return; }
+      startPlayback(rate);
     }
     function next() {
-      if (!items.length) return;
-      idx = (idx + 1) % items.length;
+      if (!total) return;
+      idx = (idx + 1) % total;
       render();
-      player.src = current().audio;
-      player.playbackRate = lastRate;
-      player.loop = loopOn;
-      var p = player.play();
-      playing = lastRate === 1 ? 'normal' : 'slow';
-      refreshButtons();
-      if (p && p.catch) p.catch(function () { playing = null; refreshButtons(); });
+      startPlayback(lastRate);
+      idle(function () { prefetchAudio((idx + 1) % total); });
     }
 
     document.getElementById('playBtn').addEventListener('click', function () { play(1); });
@@ -246,6 +345,16 @@
     });
 
     render();
+    ensureItem(idx).then(function () {
+      render();
+      idle(function () {
+        prefetchAudio(idx);
+        prefetchAudio((idx + 1) % total);
+        prefetchRest();
+      });
+    }).catch(function () {
+      document.getElementById('en').textContent = '加载失败，刷新试试';
+    });
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     }
