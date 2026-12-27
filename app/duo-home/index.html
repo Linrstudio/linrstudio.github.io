@@ -477,6 +477,36 @@ function streak(){const set=new Set(S.checkins);let n=0;const d=new Date();if(!s
 let AC=null;
 function beep(ok){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();(ok?[880,1318]:[220,174]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.11+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.11);o.stop(AC.currentTime+i*.11+.18)})}catch(e){}}
 function show(id){document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));window.scrollTo(0,0)}
+/* ===== 安卓返回键：内部后退栈 =====
+   每进入一层子视图 pushState 一条；系统返回(popstate)按记录退一层；
+   页面内返回/关闭按钮统一走 history.back()，与系统返回同一条栈，不错乱。
+   首页是根层(depth 0)，不拦截，返回即退出 App。 */
+let NAV_DEPTH=0,NAV_TOP={v:'home',depth:0},NAV_RESTORING=false;
+function navUrl(e){return location.pathname+(e.v==='cat'&&e.cat===0?'#performance':'')}
+function navPush(e){e.depth=NAV_DEPTH+1;NAV_DEPTH=e.depth;NAV_TOP=e;try{history.pushState({duo:e},'',navUrl(e))}catch(_){}}
+function navReplace(e){e.depth=NAV_DEPTH;NAV_TOP=e;try{history.replaceState({duo:e},'',navUrl(e))}catch(_){}}
+function navBack(){if(NAV_DEPTH>0)history.back()}
+function navGoHome(){if(NAV_DEPTH>0)history.go(-NAV_DEPTH);else{renderHome();show('home')}}
+function closeSheetUI(){$('sheet-mask').classList.remove('on');document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b.dataset.panel==='home'))}
+function renderNav(e){
+  NAV_RESTORING=true;
+  $('modal-energy').classList.remove('on');closeSheetUI();
+  if(e.v==='cat'){G=null;openCat(e.cat)}
+  else if(e.v==='intro'){showIntro(e.cat,e.lesson)}
+  else if(e.v==='quiz'){ /* 前进键回到答题：不恢复半局，落到讲解卡/首页，返回栈仍正确 */
+    if(e.mode==='lesson'&&e.cat>=0)showIntro(e.cat,e.lesson);else{G=null;renderHome();show('home')}}
+  else if(e.v==='result'){G=null;if(e.cat>=0)openCat(e.cat);else{renderHome();show('home')}}
+  else if(e.v==='sheet'){G=null;renderHome();show('home');
+    if(e.sheet==='guide')openGuide(e.guide);else if(e.sheet==='chest')openChest(e.chest,null);else openSheet(e.sheet)}
+  else if(e.v==='modal'){renderNav(e.under||{v:'home'});$('modal-energy').classList.add('on')}
+  else{G=null;renderHome();show('home')}
+  NAV_RESTORING=false;
+}
+window.addEventListener('popstate',ev=>{
+  const e=ev.state&&ev.state.duo;
+  if(!e){NAV_DEPTH=0;NAV_TOP={v:'home',depth:0};G=null;$('modal-energy').classList.remove('on');closeSheetUI();renderHome();show('home');return}
+  NAV_DEPTH=e.depth||0;NAV_TOP=e;renderNav(e);
+});
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function catStars(c){return c.lessons.reduce((a,_,l)=>a+((S.units[c.id+'-'+l]||{}).stars||0),0)}
 function catDone(c){return c.lessons.every((_,l)=>(S.units[c.id+'-'+l]||{}).stars>0)}
@@ -540,21 +570,23 @@ function openGuide(si){
       +'<p><button class="reset" data-guide-cat="'+(from+ci)+'" style="color:var(--green-text);font-weight:800">去闯关 →</button></p></div>';
   }).join('');
   const sh=$('sheet');sh.innerHTML=html;$('sheet-mask').classList.add('on');
-  sh.querySelectorAll('[data-guide-cat]').forEach(b=>b.addEventListener('click',()=>{closeSheet();openCat(+b.dataset.guideCat)}));
+  sh.querySelectorAll('[data-guide-cat]').forEach(b=>b.addEventListener('click',()=>{closeSheetUI();NAV_REPLACE_NEXT=1;openCat(+b.dataset.guideCat)}));
+  if(!NAV_RESTORING)navPush({v:'sheet',sheet:'guide',guide:si});
 }
 function openChest(si,btn){
   const[from,to]=secRange(si),secCats=CATS.slice(from,to+1);
   const sh=$('sheet');
-  if(S.chests[si]){sh.innerHTML='<h3>🎁 宝箱已领取</h3><p class="sheet-sub">这个阶段的奖励已经领过啦，继续往前闯吧。</p><button class="bigbtn go" onclick="closeSheet()">继续闯关</button>';$('sheet-mask').classList.add('on');return}
+  if(S.chests[si]){sh.innerHTML='<h3>🎁 宝箱已领取</h3><p class="sheet-sub">这个阶段的奖励已经领过啦，继续往前闯吧。</p><button class="bigbtn go" onclick="closeSheet()">继续闯关</button>';$('sheet-mask').classList.add('on');if(!NAV_RESTORING)navPush({v:'sheet',sheet:'chest',chest:si});return}
   if(!secCats.every(catDone)){
-    btn.classList.remove('shakeit');void btn.offsetWidth;btn.classList.add('shakeit');beep(false);
+    if(btn){btn.classList.remove('shakeit');void btn.offsetWidth;btn.classList.add('shakeit')}if(!NAV_RESTORING)beep(false);
     const left=secCats.filter(c=>!catDone(c)).map(c=>c.name).join('、');
     sh.innerHTML='<h3>🔒 宝箱还锁着</h3><p class="sheet-sub">完成本阶段全部类别后可开箱领 +30 XP 并补满能量。还差：'+esc(left)+'。</p><button class="bigbtn go" onclick="closeSheet()">知道了</button>';
-    $('sheet-mask').classList.add('on');return;
+    $('sheet-mask').classList.add('on');if(!NAV_RESTORING)navPush({v:'sheet',sheet:'chest',chest:si});return;
   }
   S.chests[si]=1;S.xp+=30;S.todayXp+=30;S.energy=MAX_ENERGY;save();beep(true);renderHome();
   sh.innerHTML='<h3>🎉 宝箱打开啦！</h3><p class="sheet-sub">本阶段全部完成，奖励 +30 XP，能量已补满。小公主为你撒花 🌸</p><button class="bigbtn go" onclick="closeSheet()">收下奖励</button>';
   $('sheet-mask').classList.add('on');
+  if(!NAV_RESTORING)navPush({v:'sheet',sheet:'chest',chest:si});
 }
 /* ===== 类别关列表 ===== */
 let curCat=-1;
@@ -570,8 +602,10 @@ function openCat(i){
   +'<p style="color:var(--muted);font-weight:600;line-height:1.7;margin:4px 2px">每关先听小公主讲 4 个核心概念，再答题。答错扣能量、错题会在本关末尾重练，重答对才过关。</p>';
   document.querySelectorAll('.lesson-card').forEach(b=>b.addEventListener('click',()=>showIntro(i,+b.dataset.lesson)));
   show('catlist');
+  if(!NAV_RESTORING){if(NAV_REPLACE_NEXT){NAV_REPLACE_NEXT=0;navReplace({v:'cat',cat:i})}else navPush({v:'cat',cat:i})}
 }
-$('cat-back').addEventListener('click',()=>{renderHome();show('home')});
+let NAV_REPLACE_NEXT=0;
+$('cat-back').addEventListener('click',navBack);
 /* ===== 底部面板 ===== */
 function refKey(r){return r.c+'-'+r.l+'-'+r.q}
 function parseRef(k){const[c,l,q]=k.split('-').map(Number);return{c,l,q}}
@@ -617,28 +651,30 @@ function openSheet(kind){
       +'<button class="bigbtn ghost" id="sheet-sound">提示音：'+(S.muted?'关':'开')+'</button>';
   }
   sh.innerHTML=html;$('sheet-mask').classList.add('on');
-  const p=$('sheet-practice');if(p)p.addEventListener('click',()=>{closeSheet();startDaily(true)});
+  if(!NAV_RESTORING){if(NAV_TOP.v==='sheet')navReplace({v:'sheet',sheet:kind});else navPush({v:'sheet',sheet:kind})}
+  const p=$('sheet-practice');if(p)p.addEventListener('click',()=>{closeSheetUI();startDaily(true)});
   const snd=$('sheet-sound');if(snd)snd.addEventListener('click',()=>{S.muted=!S.muted;save();openSheet(kind==='more'?'more':'stats')});
-  const rst=$('sheet-reset');if(rst)rst.addEventListener('click',()=>{closeSheet();$('btn-reset').click()});
+  const rst=$('sheet-reset');if(rst)rst.addEventListener('click',()=>{closeSheetUI();$('btn-reset').click()});
 }
-function closeSheet(){$('sheet-mask').classList.remove('on');document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b.dataset.panel==='home'))}
+function closeSheet(){if(NAV_TOP.v==='sheet'||NAV_TOP.v==='modal')navBack();else closeSheetUI()}
 $('sheet-mask').addEventListener('click',e=>{if(e.target.id==='sheet-mask')closeSheet()});
 document.querySelectorAll('#bottomnav button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x===b));
-  if(b.dataset.panel==='home'){closeSheet();window.scrollTo({top:0,behavior:'smooth'})}else openSheet(b.dataset.panel);
+  if(b.dataset.panel==='home'){if(NAV_TOP.v==='sheet')navBack();else window.scrollTo({top:0,behavior:'smooth'})}else openSheet(b.dataset.panel);
 }));
 $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
   if(!confirm('确定重置全部进度吗？打卡、XP、星级、错题都会清零。'))return;
   S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1};
-  save();renderHome();
+  save();renderHome();show('home');if(NAV_TOP.v==='sheet')navReplace({v:'home'});
 });
 /* ===== 答题 ===== */
 let G=null;
 const PRAISE=['无懈可击！','太棒了！','漂亮！','就是这样！','稳稳拿下！'];
 function startQueue(refs,title,mode,catIdx,lessonIdx){
-  if(S.energy<=0){G={pending:{refs,title,mode,catIdx,lessonIdx}};$('modal-energy').classList.add('on');return}
+  if(S.energy<=0){G={pending:{refs,title,mode,catIdx,lessonIdx}};$('modal-energy').classList.add('on');if(!NAV_RESTORING)navPush({v:'modal',under:NAV_TOP});return}
   G={queue:refs.slice(),total:refs.length,title,mode,catIdx,lessonIdx,mastered:0,combo:0,maxCombo:0,firstTryRight:0,attempted:new Set(),xp:0,t0:Date.now(),sel:null,locked:false};
+  if(!NAV_RESTORING){const e={v:'quiz',mode,cat:catIdx,lesson:lessonIdx};if(NAV_TOP.v==='intro'||NAV_TOP.v==='sheet'||NAV_TOP.v==='modal')navReplace(e);else navPush(e)}
   show('quiz');renderQ();
 }
 function showIntro(ci,li){
@@ -653,6 +689,7 @@ function showIntro(ci,li){
   $('q-body').scrollTop=0;
   $('q-bottom').innerHTML='<div class="qfoot"><button class="bigbtn go" id="btn-start-lesson">开始答题 · '+ls.questions.length+' 题</button></div>';
   $('btn-start-lesson').addEventListener('click',()=>startQueue(ls.questions.map((_,q)=>({c:ci,l:li,q})),c.name+' · '+ls.title,'lesson',ci,li));
+  if(!NAV_RESTORING)navPush({v:'intro',cat:ci,lesson:li});
 }
 function allRefs(){const a=[];CATS.forEach((c,ci)=>c.lessons.forEach((ls,li)=>ls.questions.forEach((_,qi)=>a.push({c:ci,l:li,q:qi}))));return a}
 function startDaily(wrongOnly){
@@ -848,16 +885,17 @@ function finishUnit(){
     +'<div class="r-card"><div class="r-k" style="background:#a560e8">最高连击</div><div class="r-v">x'+G.maxCombo+'</div></div>'
     +'<div class="r-card"><div class="r-k" style="background:#ff86c8">用时</div><div class="r-v">'+mm+':'+ss+'</div></div></div>'
     +'<div class="r-btns">'+nextBtn+'<button class="bigbtn '+(nextBtn?'ghost':'go')+'" id="r-home">回大厅地图</button></div>';
+  if(!NAV_RESTORING)navReplace({v:'result',mode:G.mode,cat:G.catIdx,lesson:G.lessonIdx});
   show('result');
   const nb=$('r-next');if(nb)nb.addEventListener('click',()=>showIntro(G.next.c,G.next.l));
-  $('r-home').addEventListener('click',()=>{renderHome();show('home')});
+  $('r-home').addEventListener('click',navGoHome);
 }
-$('q-close').addEventListener('click',()=>{G=null;renderHome();show('home')});
+$('q-close').addEventListener('click',navBack);
 $('btn-refill').addEventListener('click',()=>{
   S.energy=MAX_ENERGY;save();$('modal-energy').classList.remove('on');
   $('q-energy').textContent=S.energy;
   if(G&&G.pending){const p=G.pending;startQueue(p.refs,p.title,p.mode,p.catIdx,p.lessonIdx)}
-  else if(G&&G.queue&&G.queue.length)renderQ();
+  else if(G&&G.queue&&G.queue.length){if(NAV_TOP.v==='modal')navReplace({v:'quiz',mode:G.mode,cat:G.catIdx,lesson:G.lessonIdx});renderQ()}
 });
 window.__duoStats=()=>{
   let q=0,choice=0,fill=0,match=0,optLen=0,optN=0,correctLongest=0,expLen=0,expN=0;
@@ -871,8 +909,10 @@ window.__duoStats=()=>{
 };
 window.__duoG=()=>G;window.__duoCats=()=>CATS;
 renderHome();
-if(location.hash==='#performance')openCat(0);
-window.addEventListener('hashchange',()=>{if(location.hash==='#performance')openCat(0)});
+const INIT_HASH=location.hash;
+try{history.replaceState({duo:{v:'home',depth:0}},'',location.pathname+location.search)}catch(_){}
+if(INIT_HASH==='#performance')openCat(0);
+window.addEventListener('hashchange',()=>{if(location.hash==='#performance'&&!(NAV_TOP.v==='cat'&&NAV_TOP.cat===0))openCat(0)});
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}
