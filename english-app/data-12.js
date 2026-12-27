@@ -1,6 +1,46 @@
 window.__EN_SHARDS__=window.__EN_SHARDS__||{};
 window.__EN_SHARDS__[12]=[
 {
+ "id": 300,
+ "audio": "audio/300.js",
+ "origin": "daily",
+ "text": "I'm trying to get back into a routine.",
+ "meaningZh": "我正在努力恢复规律作息。",
+ "ipa": "/aɪm ˈtraɪɪŋ tə ɡet bæk ˈɪntu ə ruˈtin/ → [aɪm ˈtraɪɪn tə ɡet bæk ˈɪnɾə ə ruˈtin]",
+ "approx": "艾姆-**戳**艾-英-特-**盖**特-**拜**克-**音**-特-额-入-**挺**",
+ "note": "trying 口语里常弱成 tryin'，into a 弱读连成 in-tə，routine 的重音在第二音节。",
+ "usage": [
+  [
+   "A",
+   "You've been waking up early lately."
+  ],
+  [
+   "B",
+   "I'm trying to get back into a routine."
+  ]
+ ]
+},
+{
+ "id": 299,
+ "audio": "audio/299.js",
+ "origin": "daily",
+ "text": "That was easier than I thought.",
+ "meaningZh": "这比我想象的要容易。",
+ "ipa": "/ðæt wʌz ˈiziər ðæn aɪ θɔt/ → [ðæɾ wəz ˈiziɚ ðən aɪ θɔt]",
+ "approx": "扎特-沃兹-**伊**-西-尔-赞-艾-**索**特",
+ "note": "that was 弱读连在一起，than 在句中弱成 ðən，不要逐词重读。",
+ "usage": [
+  [
+   "A",
+   "How was the test?"
+  ],
+  [
+   "B",
+   "That was easier than I thought."
+  ]
+ ]
+},
+{
  "id": 298,
  "audio": "audio/298.js",
  "origin": "daily",
