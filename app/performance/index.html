@@ -46,7 +46,7 @@ th{background:var(--surface2);font-weight:700}
 .say{background:var(--surface2);border-radius:8px;padding:10px 12px}
 .toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px}
 .toc a{display:inline-block;margin:2px 10px 2px 0}
-.demo{border:2px solid var(--blue);border-radius:12px;padding:14px;margin:14px 0;background:var(--surface);max-width:100%}
+.demo{scroll-margin-top:12px;border:2px solid var(--blue);border-radius:12px;padding:14px;margin:14px 0;background:var(--surface);max-width:100%}
 .demo h4{margin:0 0 4px;font-size:16px}
 .demo .hint{font-size:13px;color:var(--muted);margin:0 0 10px}
 .demo .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
@@ -812,5 +812,5 @@ window.__runPerfTests=async()=>{
   out.innerWidth=window.innerWidth;
   return out;};
 </script>
-</body>
+<script id="demo-anchor-scroll">addEventListener('load',()=>{if(location.hash.startsWith('#demo-')){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView({block:'start',behavior:'instant'}),60)}})</script></body>
 </html>
