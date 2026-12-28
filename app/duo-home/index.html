@@ -865,7 +865,7 @@ function renderMatch(q){
     +'</div><div class="match-col" id="match-right">'
     +rightOrder.map(i=>'<button class="mcard" data-side="r" data-i="'+i+'"><span class="mcard-main">'+esc(q.pairs[i].right)+'</span><span class="mcard-sub">'+esc(q.pairs[i].rightSub)+'</span></button>').join('')
     +'</div></div>'
-    +'<p class="bank-hint" id="match-hint" style="margin-top:14px">点左卡再点右卡，配对成功变灰 · 已配 0 / '+q.pairs.length+'</p>';
+    +'<p class="bank-hint" id="match-hint" style="margin-top:14px">左右任意先点一张，再点另一边配对 · 已配 0 / '+q.pairs.length+'</p>';
   $('q-body').scrollTop=0;
   bindHint(q);
   $('q-bottom').innerHTML='';
@@ -874,23 +874,23 @@ function renderMatch(q){
 function matchTap(card,q){
   if(G.locked||card.classList.contains('done'))return;
   const side=card.dataset.side,i=+card.dataset.i;
-  if(side==='l'){
-    document.querySelectorAll('#match-left .mcard').forEach(c=>c.classList.remove('sel'));
-    card.classList.add('sel');G.matchSel=i;return;
+  const sel=G.matchSel;
+  if(!sel||sel.side===side){
+    document.querySelectorAll('.mcard').forEach(c=>c.classList.remove('sel'));
+    card.classList.add('sel');G.matchSel={side:side,i:i};return;
   }
-  if(G.matchSel==null)return;
-  const left=document.querySelector('#match-left .mcard[data-i="'+G.matchSel+'"]');
-  if(G.matchSel===i){
-    left.classList.remove('sel');left.classList.add('done');card.classList.add('done');
+  const other=document.querySelector('.mcard[data-side="'+sel.side+'"][data-i="'+sel.i+'"]');
+  if(sel.i===i){
+    other.classList.remove('sel');other.classList.add('done');card.classList.add('done');
     G.matchDone++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);updateCombo(true);beep(true);
-    $('match-hint').textContent='点左卡再点右卡，配对成功变灰 · 已配 '+G.matchDone+' / '+q.pairs.length;
+    $('match-hint').textContent='左右任意先点一张，再点另一边配对 · 已配 '+G.matchDone+' / '+q.pairs.length;
     G.matchSel=null;
     if(G.matchDone===q.pairs.length)finishMatch(q);
   }else{
     G.matchErrors++;G.combo=0;updateCombo(false);beep(false);
     S.energy=Math.max(0,S.energy-1);$('q-energy').textContent=S.energy;save();
-    [left,card].forEach(c=>{c.classList.add('wrong');setTimeout(()=>c.classList.remove('wrong'),450)});
-    left.classList.remove('sel');G.matchSel=null;
+    [other,card].forEach(c=>{c.classList.add('wrong');setTimeout(()=>c.classList.remove('wrong'),450)});
+    other.classList.remove('sel');G.matchSel=null;
   }
 }
 function renderFoot(){
