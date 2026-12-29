@@ -118,6 +118,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bank-hint{text-align:center;color:var(--dim);font-size:12.5px;font-weight:600;margin:0 0 12px}
 /* ===== 底部按钮 / 反馈 ===== */
 .qfoot{flex:none;padding-top:14px}
+.qfoot-row{display:flex;gap:12px;align-items:stretch}
+.qfoot-row .bigbtn{flex:1}
+.skip-btn{flex:none;border:2px solid var(--line);background:transparent;color:var(--muted);border-radius:16px;padding:0 20px;font-size:15px;font-weight:800;cursor:pointer}
+.skip-btn:active{transform:translateY(2px)}
 .bigbtn{display:block;width:100%;padding:16px;border-radius:16px;font-size:17px;font-weight:800;letter-spacing:.14em;text-align:center;transition:transform .06s,box-shadow .06s}
 .bigbtn.go{background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-dark)}
 .bigbtn.go:active{transform:translateY(5px);box-shadow:0 0 0 var(--green-dark)}
@@ -895,7 +899,8 @@ function renderMatch(q){
     +'<p class="bank-hint" id="match-hint" style="margin-top:14px">左右任意先点一张，再点另一边配对 · 已配 0 / '+q.pairs.length+'</p>';
   $('q-body').scrollTop=0;
   bindHint(q);
-  $('q-bottom').innerHTML='';
+  $('q-bottom').innerHTML='<div class="qfoot"><button class="skip-btn" id="btn-skip" style="width:100%;padding:14px 0">跳过这题</button></div>';
+  $('btn-skip').addEventListener('click',skipQ);
   document.querySelectorAll('.mcard').forEach(card=>card.addEventListener('click',()=>matchTap(card,q)));
 }
 function matchTap(card,q){
@@ -922,8 +927,18 @@ function matchTap(card,q){
 }
 function renderFoot(){
   const ready=G.sel!==null&&G.sel!==undefined;
-  $('q-bottom').innerHTML='<div class="qfoot"><button class="bigbtn '+(ready?'go':'off')+'" id="btn-check" '+(ready?'':'disabled')+'>检查</button></div>';
+  $('q-bottom').innerHTML='<div class="qfoot qfoot-row"><button class="skip-btn" id="btn-skip">跳过</button><button class="bigbtn '+(ready?'go':'off')+'" id="btn-check" '+(ready?'':'disabled')+'>检查</button></div>';
   if(ready)$('btn-check').addEventListener('click',check);
+  $('btn-skip').addEventListener('click',skipQ);
+}
+function skipQ(){
+  if(!G||G.locked||!G.queue.length)return;
+  G.queue.shift();
+  G.total=Math.max(G.mastered,G.total-1);
+  G.combo=0;updateCombo(false);
+  saveQuizSession();
+  $('q-progress').style.width=(G.total?G.mastered/G.total*100:100)+'%';
+  if(G.queue.length)renderQ();else finishUnit();
 }
 function settle(right){
   const r=curRef(),key=refKey(r),first=!G.attempted.has(key);
