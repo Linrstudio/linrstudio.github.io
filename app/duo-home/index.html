@@ -143,7 +143,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .fb-head .fb-ico svg{width:20px;height:20px}
 .feedback.good .fb-head{color:var(--green-text)}
 .feedback.bad .fb-head{color:var(--red-text)}
-.fb-ans{margin:8px 0 0;font-size:15.5px;line-height:1.55;font-weight:600}
+.fb-ans{margin:8px 0 0;font-size:15.5px;line-height:1.7;font-weight:600}
+.fb-sec{display:block;margin:14px 0 2px;font-size:13px;font-weight:800;letter-spacing:.06em;opacity:.75}
+.fb-line{display:block;margin-top:6px;padding-left:2px}
 .feedback.good .fb-ans{color:#d6f5bd}
 .feedback.bad .fb-ans{color:#ffd7d7}
 .fb-ans b{color:#fff}
@@ -437,7 +439,23 @@ const CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const KEY='duo-home-v1',GOAL=30,MAX_ENERGY=25;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const fmtExplain=t=>esc(t).replace(/```(?:\w+)?\n([\s\S]*?)```/g,'</p><pre class="fb-code">$1</pre><p class="fb-ans">').replace(/!\[(.+?)\]\(img\/([\w.-]+)\)/g,'</p><span class="fb-imgwrap"><img data-img="$2" alt="$1"><span class="fb-imgcap">$1</span></span><p class="fb-ans">').replace(/\[(.+?)\]\(demo:([\w-]+)\)/g,'</p><button type="button" class="demo-btn" data-demo="$2">$1</button><p class="fb-ans">');
+const fmtText=t=>{
+  let h=esc(t);
+  h=h.replace(/(生产用法|应用场景|场景|示例|拆开说|什么时候用|实际做法|解法|注意|反过来别用|别用|先懂背景)[:：]/g,'<span class="fb-sec">$1</span>');
+  h=h.replace(/\s*([①②③④⑤⑥])/g,'<br>$1');
+  h=h.replace(/；(?=[^；]{16,})/g,'；<br>');
+  return h;
+};
+const fmtExplain=t=>{
+  const parts=String(t).split(/(```[\s\S]*?```|!\[[^\]]+\]\(img\/[\w.-]+\)|\[[^\]]+\]\(demo:[\w-]+\))/g);
+  return parts.map(part=>{
+    let m;
+    if(m=part.match(/^```(?:\w+)?\n([\s\S]*?)```$/))return '</p><pre class="fb-code">'+esc(m[1])+'</pre><p class="fb-ans">';
+    if(m=part.match(/^!\[(.+?)\]\(img\/([\w.-]+)\)$/))return '</p><span class="fb-imgwrap"><img data-img="'+m[2]+'" alt="'+esc(m[1])+'"><span class="fb-imgcap">'+esc(m[1])+'</span></span><p class="fb-ans">';
+    if(m=part.match(/^\[(.+?)\]\(demo:([\w-]+)\)$/))return '</p><button type="button" class="demo-btn" data-demo="'+m[2]+'">'+esc(m[1])+'</button><p class="fb-ans">';
+    return fmtText(part);
+  }).join('');
+};
 
 const DUO_IMG_SHARD={"demo-autodraw-rdp.jpg": 0, "demo-drag-nodes.jpg": 0, "devtools-elements-virtual.jpg": 0, "lighthouse-opportunities.jpg": 0, "lighthouse-treemap.jpg": 0, "bundle-treemap.jpg": 1, "demo-virtual-list.jpg": 1, "devtools-fps.jpg": 1, "devtools-network.jpg": 1, "lighthouse-cls.jpg": 1, "demo-edm-render.jpg": 2, "devtools-coverage.jpg": 2, "devtools-layers.jpg": 2, "devtools-performance.jpg": 2, "devtools-rendering-cls.jpg": 2, "network-font.jpg": 2, "demo-3d-instancing.jpg": 3, "demo-map-tiles.jpg": 3, "demo-skeleton.jpg": 3, "devtools-network-cache.jpg": 3, "lighthouse-metrics.jpg": 3, "demo-canvas-layers.jpg": 4, "demo-chat-stream.jpg": 4, "demo-lttb.jpg": 4, "devtools-cpu-throttle.jpg": 4, "devtools-paint-flashing.jpg": 4, "demo-big-table.jpg": 5, "demo-map-cluster.jpg": 5, "devtools-memory.jpg": 5, "devtools-network-priority.jpg": 5, "perf-budget-ci.jpg": 5};
 const __duoImgPromises={};
