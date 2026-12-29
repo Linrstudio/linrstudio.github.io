@@ -1090,7 +1090,7 @@ function renderQ(){
   const isFill=q.type==='fill';
   let body='<div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div>'
     +'<div class="mascot-row">'+MASCOT+'<div class="bubble" id="q-bubble"></div></div>'+hintHtml(q);
-  if(!isFill&&effectiveReview()&&q.img){
+  if(effectiveReview()&&q.img){
     const imgName=String(q.img).replace(/^img\//,'');
     body+='<span class="quiz-imgwrap"><img data-img="'+esc(imgName)+'" alt="'+esc(q.imgAlt||'')+'"><span class="quiz-imgcap">'+esc(q.imgAlt||'')+'</span></span>';
   }
