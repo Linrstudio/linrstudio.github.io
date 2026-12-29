@@ -1,6 +1,86 @@
 window.__EN_SHARDS__=window.__EN_SHARDS__||{};
 window.__EN_SHARDS__[13]=[
 {
+ "id": 314,
+ "audio": "audio/314.js",
+ "origin": "daily",
+ "text": "Let's leave a little earlier to avoid the crowd.",
+ "meaningZh": "我们早一点出发，避开人群吧。",
+ "ipa": "/lets liːv ə ˈlɪtəl ˈɜːrliər tu əˈvɔɪd ðə kraʊd/ → [lets leave-uh LIT-uhl UR-lee-er tuh uh-VOYD thuh crowd]",
+ "approx": "**莱茨**-**利夫**-厄-**利**-特欧-**厄**-利-厄-特-厄-**沃伊德**-泽-**克劳德**",
+ "note": "leave a 连读成 leave-uh，to 弱读成 tuh，avoid the 里 the 弱读为 thuh。",
+ "usage": [
+  [
+   "A",
+   "The station will be packed by nine."
+  ],
+  [
+   "B",
+   "Let's leave a little earlier to avoid the crowd."
+  ]
+ ]
+},
+{
+ "id": 313,
+ "audio": "audio/313.js",
+ "origin": "daily",
+ "text": "I'm trying to clear my inbox before Friday.",
+ "meaningZh": "我想在周五之前把收件箱清空。",
+ "ipa": "/aɪm ˈtraɪɪŋ tu klɪər maɪ ˈɪnbɒks bɪˈfɔːr ˈfraɪdeɪ/ → [I'm TRY-ing tuh clear my IN-box bih-FOR FRY-day]",
+ "approx": "**艾姆**-**特赖**-英-特-**克利尔**-麦-**因**-博克斯-比-**福尔**-**弗赖**-得",
+ "note": "trying to 里 to 弱读成 tuh，before 的 be 弱读成 bih，重音落在 -fore。",
+ "usage": [
+  [
+   "A",
+   "You have a lot of unread emails."
+  ],
+  [
+   "B",
+   "I'm trying to clear my inbox before Friday."
+  ]
+ ]
+},
+{
+ "id": 312,
+ "audio": "audio/312.js",
+ "origin": "daily",
+ "text": "Could we keep the noise down after ten?",
+ "meaningZh": "十点之后我们能小声一点吗？",
+ "ipa": "/kʊd wi kiːp ðə nɔɪz daʊn ˈɑːftər ten/ → [could we keep thuh noise down AF-ter ten]",
+ "approx": "**库德**-威-**基普**-泽-**诺伊兹**-**当**-**阿夫**-特-**滕**",
+ "note": "keep the 连读时 the 弱读为 thuh，after 的尾音 -ter 弱读、轻轻带过。",
+ "usage": [
+  [
+   "A",
+   "The baby just fell asleep next door."
+  ],
+  [
+   "B",
+   "Could we keep the noise down after ten?"
+  ]
+ ]
+},
+{
+ "id": 311,
+ "audio": "audio/311.js",
+ "origin": "daily",
+ "text": "That soup will taste even better tomorrow.",
+ "meaningZh": "这汤明天会更好喝。",
+ "ipa": "/ðæt suːp wɪl teɪst ˈiːvən ˈbetər təˈmɒroʊ/ → [that soup will taste EE-vuhn BET-er tuh-MOR-oh]",
+ "approx": "**扎特**-**苏普**-威欧-**泰斯特**-**伊**-文-**贝**-特-特-**摩**-欧",
+ "note": "even 弱读成 EE-vuhn，tomorrow 首音节弱读成 tuh，重音在 -mor-。",
+ "usage": [
+  [
+   "A",
+   "Should we finish the whole pot tonight?"
+  ],
+  [
+   "B",
+   "That soup will taste even better tomorrow."
+  ]
+ ]
+},
+{
  "id": 310,
  "audio": "audio/310.js",
  "origin": "daily",
