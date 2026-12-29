@@ -1,6 +1,86 @@
 window.__EN_SHARDS__=window.__EN_SHARDS__||{};
 window.__EN_SHARDS__[13]=[
 {
+ "id": 310,
+ "audio": "audio/310.js",
+ "origin": "daily",
+ "text": "Could you give me a heads-up next time?",
+ "meaningZh": "下次能提前跟我说一声吗？",
+ "ipa": "/kʊd ju ɡɪv mi ə ˈhedz ʌp nekst taɪm/ → [kʊdʒə ɡɪv mi ə ˈhedzʌp neks taɪm]",
+ "approx": "**库**德-又-**给**夫-米-额-**海**兹-**阿**普-**耐**克斯特-**泰**姆",
+ "note": "Could you 连读近似 couldja，heads-up 的 s 和 up 连成一串，next time 里 t 常被吞掉。",
+ "usage": [
+  [
+   "A",
+   "Sorry, the meeting time changed at the last minute."
+  ],
+  [
+   "B",
+   "No problem, but could you give me a heads-up next time?"
+  ]
+ ]
+},
+{
+ "id": 309,
+ "audio": "audio/309.js",
+ "origin": "daily",
+ "text": "I'm still figuring out my schedule this week.",
+ "meaningZh": "我还在安排这周的时间。",
+ "ipa": "/aɪm stɪl ˈfɪɡjərɪŋ aʊt maɪ ˈskedʒul ðɪs wik/ → [aɪm stɪl ˈfɪɡjərɪn aʊt maɪ ˈskedʒəl ðɪs wik]",
+ "approx": "艾姆-**斯蒂**尔-**菲**格-瑞恩-**奥**特-麦-**斯凯**-久-泽斯-**威**克",
+ "note": "figuring out 连读时 g 弱化、out 顺着连过去，schedule 的第二音节弱成 dʒəl。",
+ "usage": [
+  [
+   "A",
+   "Are we still on for Thursday evening?"
+  ],
+  [
+   "B",
+   "Maybe. I'm still figuring out my schedule this week."
+  ]
+ ]
+},
+{
+ "id": 308,
+ "audio": "audio/308.js",
+ "origin": "daily",
+ "text": "Let's order a little extra just in case.",
+ "meaningZh": "我们多点一点，以防不够。",
+ "ipa": "/lets ˈɔrdər ə ˈlɪtəl ˈekstrə dʒʌst ɪn keɪs/ → [lets ˈɔrdər ə ˈlɪɾəl ˈekstrə dʒəst ɪn keɪs]",
+ "approx": "勒茨-**奥**-德-额-**利**-特-**艾**克斯-特-**加**斯特-因-**凯**斯",
+ "note": "little 里的 t 轻读近似 d 音，just in case 里 just 弱成 dʒəst，三词连成一串。",
+ "usage": [
+  [
+   "A",
+   "Two more friends might join us for dinner."
+  ],
+  [
+   "B",
+   "Then let's order a little extra just in case."
+  ]
+ ]
+},
+{
+ "id": 307,
+ "audio": "audio/307.js",
+ "origin": "daily",
+ "text": "That movie kept me on the edge of my seat.",
+ "meaningZh": "那部电影看得我紧张极了。",
+ "ipa": "/ðæt ˈmuvi kept mi ɑn ði edʒ əv maɪ sit/ → [ðæt ˈmuvi kept mi ɑn ði edʒ ə maɪ sit]",
+ "approx": "泽特-**姆**-维-**凯**普特-米-**安**-泽-**艾**奇-额夫-麦-**西**特",
+ "note": "edge of 连读成 edʒ-ə，of 弱读只剩一个轻音，kept me 两词顺连不要停顿。",
+ "usage": [
+  [
+   "A",
+   "How was the thriller last night?"
+  ],
+  [
+   "B",
+   "Amazing. That movie kept me on the edge of my seat."
+  ]
+ ]
+},
+{
  "id": 306,
  "audio": "audio/306.js",
  "origin": "daily",
