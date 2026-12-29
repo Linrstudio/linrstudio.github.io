@@ -152,6 +152,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .feedback.bad .fb-ans{color:#ffd7d7}
 .fb-ans b{color:#fff}
 .fb-code{background:rgba(0,0,0,.38);border-radius:12px;padding:10px 12px;margin:8px 0 2px;font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#eaf7ff;overflow-x:auto;overflow-y:hidden;white-space:pre}
+.quiz-imgwrap{display:block;background:rgba(0,0,0,.28);border:2px solid var(--line);border-radius:14px;margin:12px 0 2px;overflow:hidden}.quiz-imgwrap img{width:100%;display:block;aspect-ratio:780/470;object-fit:contain}.quiz-imgcap{display:block;padding:7px 11px;font-size:13px;color:var(--muted);line-height:1.45}.quiz-imgwrap.failed img{display:none}
 .fb-imgwrap{display:block;background:rgba(0,0,0,.28);border-radius:12px;margin:8px 0;overflow:hidden}.fb-imgwrap img{width:100%;display:block;min-height:150px;object-fit:contain}.fb-imgwrap img.loaded{min-height:0}.fb-imgcap{display:block;padding:6px 10px;font-size:12.5px;opacity:.85}.fb-imgwrap.failed img{display:none}
 .fb-codewrap{position:relative}
 .fb-codewrap .fb-code{padding-top:34px}
@@ -571,7 +572,7 @@ const fmtExplain=t=>{
   }).join('');
 };
 
-const DUO_IMG_SHARD={"demo-autodraw-rdp.jpg": 0, "demo-drag-nodes.jpg": 0, "devtools-elements-virtual.jpg": 0, "lighthouse-opportunities.jpg": 0, "lighthouse-treemap.jpg": 0, "bundle-treemap.jpg": 1, "demo-virtual-list.jpg": 1, "devtools-fps.jpg": 1, "devtools-network.jpg": 1, "lighthouse-cls.jpg": 1, "demo-edm-render.jpg": 2, "devtools-coverage.jpg": 2, "devtools-layers.jpg": 2, "devtools-performance.jpg": 2, "devtools-rendering-cls.jpg": 2, "network-font.jpg": 2, "demo-3d-instancing.jpg": 3, "demo-map-tiles.jpg": 3, "demo-skeleton.jpg": 3, "devtools-network-cache.jpg": 3, "lighthouse-metrics.jpg": 3, "demo-canvas-layers.jpg": 4, "demo-chat-stream.jpg": 4, "demo-lttb.jpg": 4, "devtools-cpu-throttle.jpg": 4, "devtools-paint-flashing.jpg": 4, "demo-big-table.jpg": 5, "demo-map-cluster.jpg": 5, "devtools-memory.jpg": 5, "devtools-network-priority.jpg": 5, "perf-budget-ci.jpg": 5, "react-profiler.jpg": 6};
+const DUO_IMG_SHARD={"demo-autodraw-rdp.jpg": 0, "demo-drag-nodes.jpg": 0, "devtools-elements-virtual.jpg": 0, "lighthouse-opportunities.jpg": 0, "lighthouse-treemap.jpg": 0, "bundle-treemap.jpg": 1, "demo-virtual-list.jpg": 1, "devtools-fps.jpg": 1, "devtools-network.jpg": 1, "lighthouse-cls.jpg": 1, "demo-edm-render.jpg": 2, "devtools-coverage.jpg": 2, "devtools-layers.jpg": 2, "devtools-performance.jpg": 2, "devtools-rendering-cls.jpg": 2, "network-font.jpg": 2, "demo-3d-instancing.jpg": 3, "demo-map-tiles.jpg": 3, "demo-skeleton.jpg": 3, "devtools-network-cache.jpg": 3, "lighthouse-metrics.jpg": 3, "demo-canvas-layers.jpg": 4, "demo-chat-stream.jpg": 4, "demo-lttb.jpg": 4, "devtools-cpu-throttle.jpg": 4, "devtools-paint-flashing.jpg": 4, "demo-big-table.jpg": 5, "demo-map-cluster.jpg": 5, "devtools-memory.jpg": 5, "devtools-network-priority.jpg": 5, "perf-budget-ci.jpg": 5, "react-profiler.jpg": 6, "quiz-sse-half.jpg": 7, "quiz-reducer-dedup.jpg": 7, "quiz-race-epoch.jpg": 7, "quiz-state-machine.jpg": 7, "quiz-section-chunk.jpg": 7, "quiz-rrf.jpg": 7, "quiz-acl.jpg": 7, "quiz-function-calling.jpg": 7, "quiz-five-ailments.jpg": 7, "quiz-longtask.jpg": 7};
 const __duoImgPromises={};
 function loadDuoShard(n){
   if(window['__DUO_IMG_'+n])return Promise.resolve(window['__DUO_IMG_'+n]);
@@ -585,11 +586,11 @@ function loadDuoShard(n){
 function loadDuoImg(el){
   const name=el.dataset.img;if(!name||el.dataset.loading)return;el.dataset.loading='1';
   const n=DUO_IMG_SHARD[name];
-  if(n==null){el.closest('.fb-imgwrap')?.classList.add('failed');return}
+  if(n==null){el.closest('.fb-imgwrap,.quiz-imgwrap')?.classList.add('failed');return}
   loadDuoShard(n).then(data=>{
     if(data&&data[name]){el.src=data[name];el.classList.add('loaded')}
-    else el.closest('.fb-imgwrap')?.classList.add('failed');
-  }).catch(()=>el.closest('.fb-imgwrap')?.classList.add('failed'));
+    else el.closest('.fb-imgwrap,.quiz-imgwrap')?.classList.add('failed');
+  }).catch(()=>el.closest('.fb-imgwrap,.quiz-imgwrap')?.classList.add('failed'));
 }
 new MutationObserver(()=>{
   document.querySelectorAll('img[data-img]:not([data-loading])').forEach(loadDuoImg);
@@ -1089,6 +1090,10 @@ function renderQ(){
   const isFill=q.type==='fill';
   let body='<div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div>'
     +'<div class="mascot-row">'+MASCOT+'<div class="bubble" id="q-bubble"></div></div>'+hintHtml(q);
+  if(!isFill&&effectiveReview()&&q.img){
+    const imgName=String(q.img).replace(/^img\//,'');
+    body+='<span class="quiz-imgwrap"><img data-img="'+esc(imgName)+'" alt="'+esc(q.imgAlt||'')+'"><span class="quiz-imgcap">'+esc(q.imgAlt||'')+'</span></span>';
+  }
   if(isFill){
     if(!effectiveReview()){
       body+='<p class="bank-hint">点下方词块填入空格，再点空格可撤销</p><div class="bank">'
