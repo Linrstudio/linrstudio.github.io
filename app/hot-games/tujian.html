@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>主流爆款小游戏玩法图鉴 · 30款</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131f24; --panel:#1b2a31; --card:#1f313a; --card2:#243842;
+  --line:#37464f; --ink:#eef7fa; --sub:#a9bfc9; --dim:#7d97a3;
+  --green:#58cc02; --green-d:#46a302; --blue:#1cb0f6; --blue-d:#1899d6;
+  --yellow:#ffc800; --pink:#ff4b81; --orange:#ff9600; --purple:#a06ae8; --teal:#14c8b8; --red:#ff5a5a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);
+  font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    linear-gradient(rgba(28,176,246,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(28,176,246,.07) 1px,transparent 1px),
+    var(--bg);
+  background-size:28px 28px,28px 28px,auto;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- hero ---------- */
+.hero{padding:34px 0 8px;text-align:left}
+.hero .kicker{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;
+  padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 var(--blue-d);letter-spacing:.06em}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:16px 0 8px;font-weight:800}
+.hero h1 .hl{color:var(--yellow)}
+.hero p{color:var(--sub);font-size:16px;line-height:1.65;margin:0;max-width:640px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.stat b{font-size:20px;color:#fff}
+.stat span{color:var(--dim);font-size:13px;margin-left:4px}
+
+/* ---------- filter bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(19,31,36,.94);backdrop-filter:blur(6px);
+  padding:12px 0 10px;margin-top:14px;border-bottom:2px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);cursor:pointer;
+  background:var(--card);color:var(--sub);font:inherit;font-weight:700;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.chip:active{transform:translateY(2px);box-shadow:none}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+.searchrow{display:flex;gap:10px;margin-top:10px;align-items:center}
+.search{flex:1;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--panel);
+  color:var(--ink);font:inherit;font-size:15px;padding:8px 14px;outline:none}
+.search:focus{border-color:var(--blue)}
+.count{color:var(--dim);font-size:13px;white-space:nowrap}
+
+/* ---------- sections & cards ---------- */
+section.cat{margin-top:34px}
+.cat-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.cat-dot{width:16px;height:16px;border-radius:5px;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cat-head h2{font-size:24px;margin:0;font-weight:800;white-space:nowrap}
+.cat-head span{color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 4px 0 rgba(0,0,0,.28);display:flex;flex-direction:column}
+.card img{width:100%;height:148px;object-fit:cover;display:block;background:var(--card2)}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{margin:0;font-size:18px;line-height:1.3}
+.card h3 small{display:block;font-size:12px;color:var(--dim);font-weight:600;margin-top:1px}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--sub);border:1.5px solid var(--line)}
+.tag.yr{color:#0e1a20;background:var(--yellow);border-color:var(--yellow)}
+.intro{font-size:14px;color:var(--ink);line-height:1.5;margin:0}
+.row{font-size:13px;line-height:1.55;color:var(--sub);display:flex;gap:7px}
+.row b{flex:none;font-size:11px;height:fit-content;padding:2px 7px;border-radius:6px;color:#fff;margin-top:1px;letter-spacing:.02em}
+.row.loop b{background:var(--blue)}
+.row.hook b{background:var(--green)}
+.row.ad b{background:var(--orange)}
+.empty{display:none;text-align:center;color:var(--dim);padding:36px 0;font-size:15px}
+
+/* ---------- summary ---------- */
+.summary{margin-top:44px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.summary h2{margin:0 0 6px;font-size:24px}
+.summary>p{color:var(--sub);margin:0 0 16px;font-size:14px;line-height:1.6}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sum-item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 15px}
+.sum-item h3{margin:0 0 5px;font-size:16px}
+.sum-item p{margin:0;color:var(--sub);font-size:13px;line-height:1.6}
+footer{margin-top:30px;color:var(--dim);font-size:12.5px;line-height:1.7;text-align:center}
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .card img{height:104px}
+  .card h3{font-size:15.5px}
+  .intro{font-size:13px}
+  .row{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">玩法拆解手册</span>
+    <h1>主流爆款小游戏<br>玩法图鉴 <span class="hl">30 款</span></h1>
+    <p>每款一张卡：一句话看懂是什么，三行看懂套路、顿悟点和广告点。做新游戏前先翻一遍，抄结构，别抄皮。</p>
+    <div class="stats">
+      <div class="stat"><b>30</b><span>款游戏</span></div>
+      <div class="stat"><b>7</b><span>大品类</span></div>
+      <div class="stat"><b>2009–2023</b><span>年代跨度</span></div>
+      <div class="stat"><b>3 行</b><span>拆完一款</span></div>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <div class="searchrow">
+      <input class="search" id="search" type="search" placeholder="搜游戏名，如：羊了个羊 / 割草 / 放置…" aria-label="搜索游戏">
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <main id="main"></main>
+  <p class="empty" id="empty">没找到，换个关键词试试。</p>
+
+  <section class="summary">
+    <h2>看完 30 款，记住这 6 条通用公式</h2>
+    <p>爆款换了一代又一代，底层结构就这些。左边是钩子怎么埋，右边是广告怎么塞才不惹人烦。</p>
+    <div class="sum-grid">
+      <div class="sum-item"><h3>套路公式</h3><p>一个动作玩到底（点、滑、拖、走位）+ 一个看得见的成长目标（大西瓜、2048、30 分钟、皇冠）。规则 3 秒懂，深度靠叠加。</p></div>
+      <div class="sum-item"><h3>顿悟公式</h3><p>每款都有一个「原来要反着来」的瞬间：留空位、先打底部、攒 5 个再合、站桩才能输出。顿悟点就是玩家发朋友圈的那一刻。</p></div>
+      <div class="sum-item"><h3>难度公式</h3><p>第一关随便过，第二关开始上强度。羊了个羊把这条做到极致：教学关和地狱关之间没有台阶，全靠不服气留住人。</p></div>
+      <div class="sum-item"><h3>▶ 广告点 ① 续命</h3><p>失败瞬间弹：看广告复活 / +5 步 / 多一个暂存格。玩家正上头，转化率最高，也是最不招烦的位置。</p></div>
+      <div class="sum-item"><h3>▶ 广告点 ② 道具</h3><p>洗牌、移出、锤子、提示——把「差一点」做成道具，再让道具只能看广告领。卡关越精准，广告越值钱。</p></div>
+      <div class="sum-item"><h3>▶ 广告点 ③ 翻倍</h3><p>结算时弹：收益 ×2、金币雨、离线收益翻倍。玩家是「多赚」心态而不是「被打断」，放置类全靠这一招。</p></div>
+    </div>
+  </section>
+
+  <footer>截图为各游戏实际玩法画面，来自公开页面，仅作玩法研究参考；年代为首发年份，平台为主要走红平台。<br>广告点指激励视频的常见植入位置，具体以各游戏现行版本为准。</footer>
+</div>
+
+<script>
+var CATS = [
+  {id:"match",  name:"消除解谜", color:"#ff4b81", note:"换、叠、拆、猜，万变不离动脑筋"},
+  {id:"merge",  name:"合成进化", color:"#ff9600", note:"小合大，越合越想看终点长啥样"},
+  {id:"rogue",  name:"肉鸽割草", color:"#a06ae8", note:"走位保命，三选一构筑成型"},
+  {id:"idle",   name:"放置挂机", color:"#14c8b8", note:"关掉游戏也在变强，回来收菜"},
+  {id:"party",  name:"派对竞技", color:"#ffc800", note:"多人同场，吃掉或挤掉对手"},
+  {id:"sim",    name:"经营策略", color:"#58cc02", note:"种田盖楼，也布阵守家"},
+  {id:"arcade", name:"街机反应", color:"#1cb0f6", note:"一个动作，拼手感和不服气"}
+];
+var GAMES = [
+ // 消除三消
+ {c:"match",img:"match3.jpg",name:"开心消消乐",en:"Happy Elements · 乐元素",yr:"2013",pf:"移动 / 微信",
+  intro:"交换小动物头像凑三个，连锁爆掉整屏。",
+  loop:"限步数 + 目标收集 + 连锁 Combo，关卡树无限延伸。",
+  hook:"别只盯眼前：先消底部，上方掉落自动连锁。",
+  ad:"差一步过关看广告 +5 步；失败复活；双倍金币。"},
+ {c:"match",img:"candy.jpg",name:"糖果传奇",en:"Candy Crush Saga · King",yr:"2012",pf:"移动 / PC",
+  intro:"全球三消鼻祖，换糖凑三消，闯关闯到上千关。",
+  loop:"限步 + 特殊糖（条纹 / 包装 / 彩色炸弹）组合清屏。",
+  hook:"四消五消造特殊糖，两个特殊糖相碰才是核爆。",
+  ad:"看广告加步数、领开局道具、补续命红心。"},
+ {c:"match",img:"yang.jpg",name:"羊了个羊",en:"简游科技",yr:"2022",pf:"微信 / 抖音小游戏",
+  intro:"叠层牌三消，卡槽只有 7 格，满了就输。",
+  loop:"三层叠牌 + 7 格卡槽，第一关教学、第二关地狱。",
+  hook:"先消上层露出的牌，别贪中间，永远留 1 格缓冲。",
+  ad:"复活、移出 3 张、洗牌——核心道具全靠广告和分享。"},
+ {c:"match",img:"brain.jpg",name:"脑洞大师",en:"脑洞系列",yr:"2019",pf:"移动",
+  intro:"题目全是坑，答案永远不在选项里。",
+  loop:"反常识问答 + 擦、摇、拖等手机动作解题。",
+  hook:"点标题、摇手机、把手机倒过来——题面本身就是答案。",
+  ad:"卡关看广告得提示或直接跳关。"},
+ {c:"match",img:"screw.jpg",name:"螺丝解谜",en:"Screw Jam 类",yr:"2023",pf:"移动",
+  intro:"按颜色拆螺丝，铁片全掉下来才算赢。",
+  loop:"拆螺丝 + 同色收纳盒 + 有限的暂存孔位。",
+  hook:"先拆不挡路的，暂存孔永远留一个空位。",
+  ad:"看广告加暂存孔、领锤子道具、失败复活。"},
+ // 合成进化
+ {c:"merge",img:"watermelon.jpg",name:"合成大西瓜",en:"微伞科技",yr:"2021",pf:"H5 / 微信小游戏",
+  intro:"小果碰大果，一路合到半个大西瓜。",
+  loop:"物理掉落 + 同类碰撞合成 + 堆过线判负。",
+  hook:"大果贴边角放，小果往缝里塞，别在中间堆塔。",
+  ad:"原版几乎无广告；仿版靠复活、炸掉一颗果卖广告。"},
+ {c:"merge",img:"game2048.jpg",name:"2048",en:"Gabriele Cirulli",yr:"2014",pf:"网页 / 移动",
+  intro:"滑一下全场动，相同数字相撞翻倍。",
+  loop:"四向滑动 + 同数合并 + 空格管理，目标 2048。",
+  hook:"把最大数钉死在一个角，只朝两个方向滑。",
+  ad:"移动版看广告撤销一步、复活续盘。"},
+ {c:"merge",img:"mansion.jpg",name:"合并庄园",en:"Merge Mansion · Metacore",yr:"2020",pf:"移动",
+  intro:"拖两个一样的合成高级货，顺手翻修老宅。",
+  loop:"二合一合成链 + 订单交付 + 剧情解锁新区域。",
+  hook:"生成器别狂点，先算订单缺哪一级再往上合。",
+  ad:"看广告领能量、加速生成器冷却。"},
+ {c:"merge",img:"dragons.jpg",name:"合成龙",en:"Merge Dragons! · Zynga",yr:"2017",pf:"移动",
+  intro:"三个龙蛋孵一条龙，万物皆可三合一。",
+  loop:"三合一（五合更赚）+ 治愈死地不断扩图。",
+  hook:"永远攒 5 个再合，3 合 1 是亏本买卖。",
+  ad:"看广告领龙宝石、开漂流宝箱。"},
+ // 肉鸽割草
+ {c:"rogue",img:"vampire.jpg",name:"吸血鬼幸存者",en:"Vampire Survivors · Poncle",yr:"2021",pf:"PC / 移动",
+  intro:"只管走位，武器自动开火，活过 30 分钟。",
+  loop:"自动攻击 + 经验宝石 + 升级三选一构筑。",
+  hook:"武器配对被动才能进化，进化公式是隐藏菜单。",
+  ad:"移动免费版看广告复活、金币双倍。"},
+ {c:"rogue",img:"survivor.jpg",name:"弹壳特攻队",en:"Survivor.io · Habby",yr:"2022",pf:"移动",
+  intro:"竖版割草，在怪海里走位捡宝石升级。",
+  loop:"单手走位 + 技能三选一 + 装备合成进阶。",
+  hook:"别贪宝石，绕圈走位；进化要留一个被动位。",
+  ad:"看广告复活、领开局技能、离线收益翻倍。"},
+ {c:"rogue",img:"archero.jpg",name:"弓箭传说",en:"Archero · Habby",yr:"2019",pf:"移动",
+  intro:"站桩才能射箭，走位和输出只能选一个。",
+  loop:"一关一房清怪 + 技能叠加（分身箭、弹射）。",
+  hook:"停下那 0.5 秒最危险，贴墙斜射能反弹清怪。",
+  ad:"看广告复活、开技能宝箱、补体力。"},
+ {c:"rogue",img:"soulknight.jpg",name:"元气骑士",en:"Soul Knight · 凉屋游戏",yr:"2017",pf:"移动",
+  intro:"像素地牢捡枪，随机武器、随机房间。",
+  loop:"房间制地牢 + 武器池随机 + 天赋三选一。",
+  hook:"近战武器能劈掉子弹，躲掩体比蛇皮走位保命。",
+  ad:"看广告复活、免费试用角色和武器。"},
+ {c:"rogue",img:"brotato.jpg",name:"土豆兄弟",en:"Brotato · Blobfish",yr:"2022",pf:"PC / 移动",
+  intro:"一只土豆拿六把武器，硬扛 20 波怪潮。",
+  loop:"波次制割草 + 波间商店购物构筑经济。",
+  hook:"前期买「收割」滚雪球，武器同类叠满才质变。",
+  ad:"移动版看广告复活、刷新商店。"},
+ // 放置挂机
+ {c:"idle",img:"idleheroes.jpg",name:"放置奇兵",en:"Idle Heroes · DH Games",yr:"2016",pf:"移动",
+  intro:"英雄自动打架，你只负责抽卡和养卡。",
+  loop:"离线收益 + 抽卡合成升星 + 阵容站位。",
+  hook:"资源别雨露均沾，只养一个主 C 升星。",
+  ad:"看广告领钻石、加快速作战次数。"},
+ {c:"idle",img:"afk.jpg",name:"剑与远征",en:"AFK Arena · 莉莉丝",yr:"2019",pf:"移动",
+  intro:"欧式卡牌放置，睡一觉回来收菜推图。",
+  loop:"自动战斗 + 共鸣水晶共享等级 + 阵营克制。",
+  hook:"只升 5 个英雄，其余全员蹭共鸣水晶等级。",
+  ad:"看广告领快速挂机、刷新悬赏任务。"},
+ {c:"idle",img:"snail.jpg",name:"最强蜗牛",en:"青瓷游戏",yr:"2020",pf:"移动",
+  intro:"一只蜗牛靠挂机探索变强，梗比玩法还多。",
+  loop:"挂机探索 + 贵重品收集 + 家园经营。",
+  hook:"贵重品的加成比装备重要，探索先点满加速。",
+  ad:"看广告加速探索、领黑蝌蚪。"},
+ {c:"idle",img:"catssoup.jpg",name:"猫咪和汤",en:"Cats & Soup · HIDEA",yr:"2021",pf:"移动",
+  intro:"猫猫自动做汤，你负责看着它们做汤。",
+  loop:"治愈放置 + 设施升级 + 猫猫收集装扮。",
+  hook:"没有失败惩罚，优先升做汤锅的单价最划算。",
+  ad:"看广告领金币雨、收益翻倍——全程自愿不打断。"},
+ // 派对竞技
+ {c:"party",img:"eggy.jpg",name:"蛋仔派对",en:"Eggy Party · 网易",yr:"2022",pf:"移动",
+  intro:"蛋仔闯关大逃杀，几十人挤独木桥抢终点。",
+  loop:"竞速 + 生存轮轮淘汰 + 玩家自制 UGC 地图。",
+  hook:"别抢第一排开道，抱起对手往外扔更省事。",
+  ad:"广告极弱，主要靠皮肤抽奖和赛季通行证变现。"},
+ {c:"party",img:"fallguys.jpg",name:"糖豆人",en:"Fall Guys · Mediatonic",yr:"2020",pf:"PC / 主机 / 移动",
+  intro:"60 只糖豆抢皇冠，真人综艺式闯关。",
+  loop:"多轮淘汰赛 + 搞笑物理碰撞 + 团队赛混战。",
+  hook:"抓人减速是合法战术，终点前别急着飞扑。",
+  ad:"免费版靠皮肤与通行证，几乎不塞激励广告。"},
+ {c:"party",img:"balls.jpg",name:"球球大作战",en:"巨人网络",yr:"2015",pf:"移动",
+  intro:"大球吃小球，分裂合体一瞬间定胜负。",
+  loop:"吞噬成长 + 分裂突袭 + 组队配合喂球。",
+  hook:"分裂不是逃命是进攻，贴墙角合体最安全。",
+  ad:"看广告领开局体重、皮肤体验。"},
+ {c:"party",img:"snake.jpg",name:"贪吃蛇大作战",en:"微派网络",yr:"2016",pf:"移动 / 微信",
+  intro:"经典贪吃蛇搬进多人竞技场，谁长谁嚣张。",
+  loop:"吃光点变长 + 绕圈围杀 + 加速击杀抢尸体。",
+  hook:"别贪大光点，绕小圈等别人自己撞上来。",
+  ad:"看广告复活续长、领皮肤和击杀特效试用。"},
+ // 模拟经营
+ {c:"sim",img:"jiangnan.jpg",name:"江南百景图",en:"椰岛游戏",yr:"2020",pf:"移动",
+  intro:"水墨江南，安排居民种田、织布、盖楼。",
+  loop:"城市建造 + 居民分工 + 生产链规划布局。",
+  hook:"按生产链就近摆建筑，居民通勤最耗时间。",
+  ad:"看广告加速建造、领铜钱和补天石。"},
+ {c:"sim",img:"animalrest.jpg",name:"动物餐厅",en:"两英里科技",yr:"2019",pf:"微信小游戏 / 移动",
+  intro:"猫猫开餐厅，来的客人全是小动物。",
+  loop:"放置经营 + 菜谱解锁 + 设施扩建招客。",
+  hook:"宣传招客比扩桌优先，小鱼干先升厨房。",
+  ad:"看广告领小鱼干、加速上菜——小游戏广告变现标杆。"},
+ {c:"sim",img:"township.jpg",name:"梦想城镇",en:"Township · Playrix",yr:"2011",pf:"移动",
+  intro:"种田、开工厂、发火车订单，一条产业链。",
+  loop:"农业 + 工业订单链 + 城镇扩建美化。",
+  hook:"仓库容量才是瓶颈，先扩仓再接大订单。",
+  ad:"看广告领绿钞、加速生产。"},
+ {c:"sim",img:"pvz.jpg",name:"植物大战僵尸",en:"Plants vs. Zombies · PopCap",yr:"2009",pf:"PC / 移动",
+  intro:"往草坪上种植物，挡住一波波僵尸。",
+  loop:"横路塔防 + 阳光经济 + 植物搭配克制僵尸。",
+  hook:"先铺向日葵攒阳光，前排坚果、后排输出。",
+  ad:"移动版看广告领金币、复活、解锁迷你游戏。"},
+ // 街机反应
+ {c:"arcade",img:"flappy.jpg",name:"Flappy Bird",en:"Dong Nguyen",yr:"2013",pf:"移动",
+  intro:"点一下飞一下，撞到水管就重来。",
+  loop:"一键操作 + 变态难度 + 分数攀比传播。",
+  hook:"节奏比高度重要，提前轻点保持匀速下坠。",
+  ad:"原版靠插屏广告；复刻版看广告复活续飞。"},
+ {c:"arcade",img:"subway.jpg",name:"地铁跑酷",en:"Subway Surfers · SYBO",yr:"2012",pf:"移动",
+  intro:"三条轨道无尽跑，越跑越快，撞车结束。",
+  loop:"无尽跑酷 + 金币收集 + 道具升级养成。",
+  hook:"跳滚连招能取消硬直，火车顶是最安全路线。",
+  ad:"看广告复活、开局冲刺、双倍金币。"},
+ {c:"arcade",img:"fruit.jpg",name:"水果忍者",en:"Fruit Ninja · Halfbrick",yr:"2010",pf:"移动",
+  intro:"手指当刀切水果，漏掉三个就出局。",
+  loop:"滑动切割 + 连切 Combo + 炸弹惩罚。",
+  hook:"等水果聚成团再一刀连切，别逐个追着切。",
+  ad:"看广告复活、领星星币、解锁刀刃。"},
+ {c:"arcade",img:"jump.jpg",name:"跳一跳",en:"微信小游戏",yr:"2017",pf:"微信小游戏",
+  intro:"按住蓄力、松手起跳，落在方块正中心连击加分。",
+  loop:"蓄力跳跃 + 中心连击 + 好友排行榜裂变。",
+  hook:"听蓄力音效数拍子，连落中心分数翻倍涨。",
+  ad:"几乎无广告，靠排行榜攀比和分享围观传播。"}
+];
+
+var main = document.getElementById("main");
+var chipsEl = document.getElementById("chips");
+var countEl = document.getElementById("count");
+var emptyEl = document.getElementById("empty");
+var curCat = "all", query = "";
+
+function catOf(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; }
+
+function render(){
+  main.innerHTML = "";
+  var shown = 0;
+  CATS.forEach(function(cat){
+    if(curCat!=="all" && curCat!==cat.id) return;
+    var list = GAMES.filter(function(g){
+      return g.c===cat.id && (query==="" || (g.name+g.en+g.loop+g.hook).toLowerCase().indexOf(query)>-1);
+    });
+    if(!list.length) return;
+    var sec = document.createElement("section");
+    sec.className = "cat";
+    var head = '<div class="cat-head"><span class="cat-dot" style="background:'+cat.color+'"></span><h2>'+cat.name+'</h2><span>'+list.length+' 款 · '+cat.note+'</span></div><div class="grid">';
+    var cards = list.map(function(g){
+      shown++;
+      return '<article class="card">'
+        + '<img data-img="'+g.img+'" alt="'+g.name+' 玩法截图" loading="lazy">'
+        + '<div class="body"><h3>'+g.name+'<small>'+g.en+'</small></h3>'
+        + '<div class="meta"><span class="tag yr">'+g.yr+'</span><span class="tag">'+g.pf+'</span></div>'
+        + '<p class="intro">'+g.intro+'</p>'
+        + '<div class="row loop"><b>套路</b><span>'+g.loop+'</span></div>'
+        + '<div class="row hook"><b>顿悟</b><span>'+g.hook+'</span></div>'
+        + '<div class="row ad"><b>广告</b><span>'+g.ad+'</span></div>'
+        + '</div></article>';
+    }).join("");
+    sec.innerHTML = head + cards + "</div>";
+    main.appendChild(sec);
+  });
+  countEl.textContent = "显示 " + shown + " / 30 款";
+  emptyEl.style.display = shown ? "none" : "block";
+}
+
+var all = [{id:"all",name:"全部"}].concat(CATS);
+all.forEach(function(cat){
+  var b = document.createElement("button");
+  b.className = "chip" + (cat.id==="all" ? " on" : "");
+  b.textContent = cat.name;
+  b.addEventListener("click", function(){
+    curCat = cat.id;
+    var cs = chipsEl.querySelectorAll(".chip");
+    for(var i=0;i<cs.length;i++) cs[i].classList.remove("on");
+    b.classList.add("on");
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+document.getElementById("search").addEventListener("input", function(e){
+  query = e.target.value.trim().toLowerCase();
+  render();
+});
+render();
+</script>
+
+<script>
+(function(){
+  function fill(){
+    var map=window.__TJ_IMG__||{};
+    document.querySelectorAll('img[data-img]').forEach(function(im){
+      var src=map[im.getAttribute('data-img')];
+      if(src && im.getAttribute('src')!==src) im.setAttribute('src',src);
+    });
+  }
+  window.__TJ_FILL__=fill;
+  var i=0;
+  function next(){
+    if(i>=3){fill();return;}
+    var s=document.createElement('script');
+    s.src='tujian-img-'+(i++)+'.js';
+    s.onload=function(){fill();next();};
+    s.onerror=next;
+    document.head.appendChild(s);
+  }
+  if('requestIdleCallback' in window) requestIdleCallback(next,{timeout:800});
+  else setTimeout(next,50);
+  // re-fill after filter/search re-renders
+  new MutationObserver(function(){fill();}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
