@@ -257,6 +257,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .concept b{color:var(--yellow);font-size:16px}
 .concept p{margin:3px 0 0;font-size:14.5px;line-height:1.55;font-weight:600}
 .concept .analogy{color:var(--muted);font-size:13px;line-height:1.5}
+.stem-code{display:block;background:rgba(0,0,0,.32);border-radius:10px;padding:10px 12px;margin:8px 0 2px;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#eaf7ff;white-space:pre-wrap;word-break:break-word;font-weight:500}
+.opt .stem-code{margin:0;background:rgba(0,0,0,.25)}
 .stem-bg{display:block;color:var(--muted);font-size:14px;font-weight:600;line-height:1.5;margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed var(--line)}
 .hint-row{display:flex;justify-content:flex-end;margin:-6px 0 12px}
 .hintbtn{color:#ffb3d9;border:2px solid #6e3a56;background:#2b1f2a;border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:800;box-shadow:0 3px 0 #4a2530}
@@ -472,6 +474,20 @@ const CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const KEY='duo-home-v1',GOAL=30,MAX_ENERGY=25;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtCodeText=t=>{
+  const raw=String(t);
+  const codeLike=/(const |let |var |function |=>|Promise|console\.|\{[^}]*;|;\s*\w+\()/;
+  if(!codeLike.test(raw))return esc(raw);
+  // 切出代码段：从第一个代码标记到结尾或中文句号问号前
+  const m=raw.match(/^(.*?)(const |let |var |function |[A-Za-z_$][\w$]*\s*=|new |await |return )([\s\S]*)$/);
+  if(!m)return esc(raw);
+  let code=(m[2]+m[3]).trim();
+  let tail='';
+  const tailM=code.match(/^([\s\S]*?[;})\]])\s*([\u4e00-\u9fff][\s\S]*)$/);
+  if(tailM){code=tailM[1];tail=tailM[2]}
+  code=code.replace(/\{\s*/g,'{\n  ').replace(/;\s*/g,';\n').replace(/\s*\}/g,'\n}').replace(/\n\s*\n/g,'\n').trim();
+  return esc(m[1])+'<span class="stem-code">'+esc(code)+'</span>'+esc(tail);
+};
 const fmtText=t=>{
   let h=esc(t);
   h=h.replace(/(生产用法|应用场景|场景|示例|拆开说|什么时候用|实际做法|解法|注意|反过来别用|别用|先懂背景)[:：]/g,'<span class="fb-sec">$1</span>');
@@ -940,7 +956,7 @@ function renderQ(){
     }
   }else{
     const order=S.reviewMode?[q.answer]:shuffle(q.options.map((_,i)=>i));
-    body+='<div class="options">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+esc(q.options[i])+'</button>').join('')+'</div>';
+    body+='<div class="options">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+fmtCodeText(q.options[i])+'</button>').join('')+'</div>';
   }
   $('q-body').innerHTML=body;$('q-body').scrollTop=0;
   bindHint(q);
@@ -962,7 +978,7 @@ function renderQ(){
       blank.textContent=G.sel;blank.classList.add('filled');renderFoot();
     }));
   }else{
-    bubble.innerHTML=bg+esc(q.stem);
+    bubble.innerHTML=bg+fmtCodeText(q.stem);
     document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
       if(G.locked)return;
       document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
