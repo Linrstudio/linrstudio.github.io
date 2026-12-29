@@ -341,6 +341,28 @@ a.demo-btn{text-decoration:none;box-sizing:border-box}
 .sec-stars{font-size:12px;margin:-3px 0 10px}
 .bottomnav{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .bottomnav button svg{width:25px;height:25px}
+/* ===== 每日挑战 / 宝箱 / 连对 ===== */
+.challenge-banner{width:100%;text-align:left;margin-top:12px;background:linear-gradient(120deg,#a560e8,#ff9600);border-radius:16px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;box-shadow:0 4px 0 #7a3fb8;transition:transform .06s}
+.challenge-banner:active{transform:translateY(4px);box-shadow:none}
+.challenge-banner.done{background:var(--panel);box-shadow:0 4px 0 var(--line2);color:var(--muted);border:2px solid var(--line2)}
+.challenge-banner .cb-title{font-size:18px;font-weight:800;line-height:1.25;display:block}
+.challenge-banner .cb-sub{font-size:12px;font-weight:700;opacity:.94;display:block;margin-top:2px}
+.challenge-banner .cb-chest{font-size:34px;flex:none;animation:bounce 1.6s ease-in-out infinite}
+.challenge-banner.done .cb-chest{animation:none;opacity:.55}
+.freeze-notice{display:none;margin-top:12px;background:#17303d;border:2px solid #1cb0f6;color:#bfeaff;border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.55}
+.freeze-notice.on{display:block}
+.combo.hot{color:var(--orange)}
+.combo.blaze{color:#ff6b6b;font-size:19px;text-shadow:0 0 14px rgba(255,150,0,.55)}
+.combo.broken{color:var(--muted);font-size:15px}
+.chest-stage{text-align:center;margin:6px 0 4px}
+.chest-emoji{display:inline-block;font-size:92px;line-height:1.15;filter:drop-shadow(0 10px 24px rgba(255,200,0,.45))}
+.chest-emoji.opening{animation:chestshake .9s ease}
+.chest-emoji.opened{animation:chestpop .55s ease}
+@keyframes chestshake{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-7deg) scale(1.06)}30%{transform:rotate(7deg)}45%{transform:rotate(-6deg) scale(1.1)}60%{transform:rotate(6deg)}78%{transform:rotate(-3deg) scale(1.14)}}
+@keyframes chestpop{0%{transform:scale(.6)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+.chest-stage,#chest-reward,.reward-reveal{flex:none}
+.reward-reveal{background:var(--green-bg);border:2px solid #2e4a26;color:var(--green-text);border-radius:16px;padding:14px 16px;font-weight:800;text-align:center;margin-bottom:16px;font-size:17px;animation:slideup .35s ease}
+.reward-reveal small{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
 </style>
 </head>
 <body>
@@ -356,6 +378,11 @@ a.demo-btn{text-decoration:none;box-sizing:border-box}
       <span class="db-text"><span class="db-date" id="db-date">每日巩固练习</span><span class="db-sub" id="db-sub">错题优先 · 随机抽 8 题 · 算打卡</span></span>
       <span class="db-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
     </button>
+    <button class="challenge-banner" id="btn-challenge">
+      <span><span class="cb-title" id="cb-title">🎯 每日挑战</span><span class="cb-sub" id="cb-sub">5 题答对 4 题开宝箱：能量 / XP / 翻倍卡 / 补签卡</span></span>
+      <span class="cb-chest">🎁</span>
+    </button>
+    <div class="freeze-notice" id="freeze-notice"></div>
     <div class="goaltext" style="margin:8px 2px 0"><span>今日目标 <b id="goal-text" style="color:var(--yellow)">0 / 30 XP</b></span><span id="ci-sub">选一个类别开始闯关</span></div>
     <div class="goalbar"><i id="goal-fill" style="width:0%"></i></div>
     <div id="path" class="map-path"></div>
@@ -611,6 +638,23 @@ if(!S||typeof S!=='object')S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],un
 if(S.todayDate!==todayStr()){S.todayDate=todayStr();S.todayXp=0}
 if(!S.chests)S.chests={};
 if(!S.mastered||typeof S.mastered!=='object')S.mastered={};
+if(!S.items||typeof S.items!=='object')S.items={double:0,freeze:0};
+if(typeof S.items.double!=='number')S.items.double=0;
+if(typeof S.items.freeze!=='number')S.items.freeze=0;
+if(!S.challenge||typeof S.challenge!=='object')S.challenge={date:'',done:false,attempts:0,correct:0,reward:''};
+if(S.challenge.date!==todayStr())S.challenge={date:todayStr(),done:false,attempts:0,correct:0,reward:''};
+/* 补签卡：昨天没学、前天学了且有补签卡，自动消耗保住火焰（只补昨天一天） */
+let FREEZE_NOTICE='';
+(function applyFreeze(){
+  const y=new Date();y.setDate(y.getDate()-1);
+  const yStr=todayStr(y);
+  const d2=new Date();d2.setDate(d2.getDate()-2);
+  if(!S.checkins.includes(yStr)&&S.checkins.includes(todayStr(d2))&&S.items.freeze>0&&S.freezeUsedFor!==yStr){
+    S.items.freeze--;S.freezeUsedFor=yStr;S.checkins.push(yStr);S.checkins.sort();
+    FREEZE_NOTICE='🧊 已自动使用 1 张补签卡，补上昨天的打卡，连续火焰保住了！还剩 '+S.items.freeze+' 张。';
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  }
+})();
 /* 合并迁移（只跑一次）：旧 duo 错题键因性能类插入首位整体 +1；旧性能闯关 perf-quiz-v1 进度并入 */
 if(!S.perfMerged){
   const shifted={};
@@ -720,6 +764,12 @@ function renderHome(){
   $('db-date').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日 每日巩固练习';
   $('db-sub').textContent=doneToday?'今日已打卡 · 再练一组巩固':'错题优先 · 跨类别随机抽 8 题 · 算打卡';
   $('ci-sub').textContent=doneToday?('连续打卡 '+streak()+' 天'):'选一个类别开始闯关';
+  const ch=S.challenge,cb=$('btn-challenge');
+  if(ch.done){cb.classList.add('done');$('cb-title').textContent='🎯 今日挑战已完成';$('cb-sub').textContent='答对 '+ch.correct+' / 5 · 奖励：'+ch.reward+' · 明日再来'}
+  else if(ch.attempts>=2){cb.classList.add('done');$('cb-title').textContent='🎯 今日挑战已结束';$('cb-sub').textContent='两次机会用完啦，明日再来开宝箱'}
+  else{cb.classList.remove('done');$('cb-title').textContent='🎯 每日挑战'+(ch.attempts===1?' · 最后一次机会':'');$('cb-sub').textContent='5 题答对 4 题开宝箱：能量 / XP / 翻倍卡 / 补签卡'}
+  const fn=$('freeze-notice');
+  if(FREEZE_NOTICE){fn.textContent=FREEZE_NOTICE;fn.classList.add('on')}else fn.classList.remove('on');
   $('goal-fill').style.width=Math.min(100,S.todayXp/GOAL*100)+'%';
   $('goal-text').textContent=S.todayXp+' / '+GOAL+' XP';
   const cur=CATS.findIndex(c=>!catDone(c));
@@ -852,7 +902,11 @@ async function openSheet(kind,loaded){
     html+='</div>';
   }else if(kind==='more'){
     html='<h3>更多</h3><p class="sheet-sub">设置与进度管理</p><div class="stat-rows">'
+      +'<div class="stat-row"><span>🎟️ XP 翻倍卡</span><b>× '+S.items.double+'</b></div>'
+      +'<div class="stat-row"><span>🧊 补签卡</span><b>× '+S.items.freeze+'</b></div>'
+      +'<div class="stat-row"><span>🎯 今日挑战</span><b>'+(S.challenge.done?('已完成 · '+S.challenge.reward):S.challenge.attempts>=2?'已结束':'未完成')+'</b></div>'
       +'<div class="stat-row"><span>提示音</span><b>'+(S.muted?'关':'开')+'</b></div></div>'
+      +'<p class="sheet-sub">翻倍卡：下一次结算 XP ×2 自动生效。补签卡：漏学一天时自动消耗，保住连续火焰。道具来自每日挑战宝箱。</p>'
       +(window.__pwaStandalone?'':'<button class="bigbtn go" id="sheet-install" style="margin-bottom:12px">📱 安装到手机</button><p class="sheet-sub" id="install-hint" style="margin:-4px 0 12px"></p>')
       +'<button class="bigbtn ghost" id="sheet-review" style="margin-bottom:12px">📖 复习模式：'+(S.reviewMode?'开（选择题自动选正确答案）':'关')+'</button>'
       +'<button class="bigbtn ghost" id="sheet-mastered" style="margin-bottom:12px">🏆 已掌握内容 · '+masteredCount()+' 题</button>'
@@ -898,7 +952,7 @@ document.querySelectorAll('#bottomnav button').forEach(b=>b.addEventListener('cl
 $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
   if(!confirm('确定重置全部进度吗？打卡、XP、星级、错题都会清零。'))return;
-  S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},mastered:{},reviewMode:false,energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1};
+  S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},mastered:{},reviewMode:false,energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1,addDifyPyPhp:1,addBatch9:1,items:{double:0,freeze:0},challenge:{date:todayStr(),done:false,attempts:0,correct:0,reward:''},freezeUsedFor:''};FREEZE_NOTICE='';
   save();renderHome();show('home');if(NAV_TOP.v==='sheet')navReplace({v:'home'});
 });
 /* ===== 答题 ===== */
@@ -907,7 +961,7 @@ const QKEY='duo-quiz-session-v1';
 function saveQuizSession(){
   try{
     if(!G||!G.queue){sessionStorage.removeItem(QKEY);return}
-    sessionStorage.setItem(QKEY,JSON.stringify({queue:G.queue,total:G.total,title:G.title,mode:G.mode,catIdx:G.catIdx,lessonIdx:G.lessonIdx,mastered:G.mastered,combo:G.combo,maxCombo:G.maxCombo,firstTryRight:G.firstTryRight,attempted:[...G.attempted],xp:G.xp,elapsed:Date.now()-G.t0}));
+    sessionStorage.setItem(QKEY,JSON.stringify({queue:G.queue,total:G.total,title:G.title,mode:G.mode,catIdx:G.catIdx,lessonIdx:G.lessonIdx,mastered:G.mastered,combo:G.combo,maxCombo:G.maxCombo,firstTryRight:G.firstTryRight,attempted:[...G.attempted],xp:G.xp,skipped:G.skipped||0,challengeAttempt:G.challengeAttempt||0,elapsed:Date.now()-G.t0}));
   }catch(_){}
 }
 function clearQuizSession(){try{sessionStorage.removeItem(QKEY)}catch(_){}}
@@ -917,7 +971,7 @@ async function restoreQuizSession(){
   const ok=d.queue.every(r=>CATS[r.c]&&CATS[r.c].lessons[r.l]&&r.q<lessonQCount(CATS[r.c].lessons[r.l]));
   if(!ok){clearQuizSession();return false}
   try{await loadCats(d.queue.map(r=>r.c))}catch(e){return false}
-  G={queue:d.queue,total:d.total,title:d.title,mode:d.mode,catIdx:d.catIdx,lessonIdx:d.lessonIdx,mastered:d.mastered||0,combo:d.combo||0,maxCombo:d.maxCombo||0,firstTryRight:d.firstTryRight||0,attempted:new Set(d.attempted||[]),xp:d.xp||0,t0:Date.now()-(d.elapsed||0),sel:null,locked:false};
+  G={queue:d.queue,total:d.total,title:d.title,mode:d.mode,catIdx:d.catIdx,lessonIdx:d.lessonIdx,mastered:d.mastered||0,combo:d.combo||0,maxCombo:d.maxCombo||0,firstTryRight:d.firstTryRight||0,attempted:new Set(d.attempted||[]),xp:d.xp||0,skipped:d.skipped||0,challengeAttempt:d.challengeAttempt||0,t0:Date.now()-(d.elapsed||0),sel:null,locked:false};
   navPush({v:'quiz',mode:G.mode,cat:G.catIdx,lesson:G.lessonIdx});
   show('quiz');
   if(G.queue.length)renderQ();else finishUnit();
@@ -929,7 +983,7 @@ async function startQueue(refs,title,mode,catIdx,lessonIdx){
   try{await loadCats(refs.map(r=>r.c))}catch(e){alert('题库加载失败，检查网络后重试。');return}
   if(!refs.length){alert('这些题都已完全掌握，不会再出现啦。去「更多 → 已掌握内容」可以取消掌握。');return}
   if(S.energy<=0){G={pending:{refs,title,mode,catIdx,lessonIdx}};$('modal-energy').classList.add('on');if(!NAV_RESTORING)navPush({v:'modal',under:NAV_TOP});return}
-  G={queue:shuffle(refs.slice()),total:refs.length,title,mode,catIdx,lessonIdx,mastered:0,combo:0,maxCombo:0,firstTryRight:0,attempted:new Set(),xp:0,t0:Date.now(),sel:null,locked:false};
+  G={queue:shuffle(refs.slice()),total:refs.length,title,mode,catIdx,lessonIdx,mastered:0,combo:0,maxCombo:0,firstTryRight:0,attempted:new Set(),xp:0,skipped:0,challengeAttempt:0,t0:Date.now(),sel:null,locked:false};
   if(!NAV_RESTORING){const e={v:'quiz',mode,cat:catIdx,lesson:lessonIdx};if(NAV_TOP.v==='intro'||NAV_TOP.v==='sheet'||NAV_TOP.v==='modal')navReplace(e);else navPush(e)}
   show('quiz');renderQ();
 }
@@ -966,15 +1020,63 @@ function startDaily(wrongOnly){
   if(!refs.length)refs=shuffle(allRefs().filter(r=>!isMastered(r))).slice(0,8);
   startQueue(refs,wrongOnly?'错题练习':'每日巩固练习','daily',-1,-1);
 }
+/* ===== 每日挑战：日期种子固定当天 5 题，错题与未掌握优先 ===== */
+function seedRand(str){
+  let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return function(){h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+}
+function seededShuffle(a,rand){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function challengeRefs(attempt){
+  const learned=new Set();
+  Object.keys(S.units).forEach(k=>{if((S.units[k]||{}).stars>0){const id=k.slice(0,k.lastIndexOf('-'));const ci=CATS.findIndex(c=>c.id===id);if(ci>=0)learned.add(ci)}});
+  const catIdxs=learned.size?[...learned]:[0,1,2,3].filter(i=>i<CATS.length);
+  let pool=[];
+  catIdxs.forEach(ci=>CATS[ci].lessons.forEach((ls,li)=>{for(let qi=0;qi<lessonQCount(ls);qi++)pool.push({c:ci,l:li,q:qi})}));
+  const rand=seedRand('duo-challenge-'+todayStr()+'-'+attempt);
+  const wrong=seededShuffle(pool.filter(r=>S.wrong[refKey(r)]>0&&!isMastered(r)),rand);
+  const fresh=seededShuffle(pool.filter(r=>!(S.wrong[refKey(r)]>0)&&!isMastered(r)),rand);
+  const mastered=seededShuffle(pool.filter(r=>isMastered(r)),rand);
+  const picked=[],seen=new Set();
+  const take=(arr,n)=>{for(const r of arr){if(picked.length>=5||n<=0)break;const k=refKey(r);if(seen.has(k))continue;seen.add(k);picked.push(r);n--}};
+  take(wrong,3);take(fresh,5);take(wrong,5);take(mastered,5);
+  return picked;
+}
+async function startChallenge(){
+  const ch=S.challenge;
+  if(ch.done||ch.attempts>=2)return;
+  const attempt=ch.attempts+1;
+  const refs=challengeRefs(attempt);
+  await startQueue(refs,'🎯 每日挑战'+(attempt===2?' · 最后一次机会':''),'challenge',-1,-1);
+  if(G&&G.queue)G.challengeAttempt=attempt;
+}
+$('btn-challenge').addEventListener('click',startChallenge);
 function curRef(){return G.queue[0]}
+function comboMilestone(n){return n>=10?' · 势不可挡！':n>=5?' · 手感火热！':n>=3?' · 渐入佳境！':''}
+function comboBeep(n){
+  if(S.muted||![3,5,10].includes(n))return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    [660,880,1100,1320].slice(0,n>=10?4:n>=5?3:2).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.07);g.gain.exponentialRampToValueAtTime(.1,AC.currentTime+i*.07+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.07+.18);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.07);o.stop(AC.currentTime+i*.07+.2)});
+  }catch(e){}
+}
 function updateCombo(pop){
   const el=$('q-combo');
-  el.textContent=G&&G.combo>=2?('连击 x'+G.combo):(G?G.title:'');
-  el.style.color=G&&G.combo>=2?'var(--yellow)':'var(--muted)';
-  if(pop){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  if(G&&G.combo>=2){
+    el.textContent='🔥 连对 '+G.combo+comboMilestone(G.combo);
+    el.className='combo'+(G.combo>=10?' blaze':G.combo>=5?' hot':'');
+  }else{
+    el.textContent=G?G.title:'';
+    el.className='combo';el.style.color='var(--muted)';
+  }
+  if(G&&G.combo>=2)el.style.color='';
+  if(pop){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');comboBeep(G.combo)}
+}
+function comboBroken(prev){
+  if(prev<3)return;
+  const el=$('q-combo');el.textContent='连对中断 💪 下一题重新来';el.className='combo broken';el.style.color='';
 }
 function hintHtml(q){return ''}
 function bindHint(q){}
+function effectiveReview(){return !!S.reviewMode&&!(G&&G.mode==='challenge')}
 function renderQ(){
   saveQuizSession();
   const r=curRef(),q=qOf(r);
@@ -988,12 +1090,12 @@ function renderQ(){
   let body='<div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div>'
     +'<div class="mascot-row">'+MASCOT+'<div class="bubble" id="q-bubble"></div></div>'+hintHtml(q);
   if(isFill){
-    if(!S.reviewMode){
+    if(!effectiveReview()){
       body+='<p class="bank-hint">点下方词块填入空格，再点空格可撤销</p><div class="bank">'
         +shuffle(q.chips).map(ch=>'<button class="chip" data-v="'+esc(ch.word)+'"><span class="chip-word">'+esc(ch.word)+'</span><span class="chip-note">'+esc(ch.note)+'</span></button>').join('')+'</div>';
     }
   }else{
-    const order=S.reviewMode?[q.answer]:shuffle(q.options.map((_,i)=>i));
+    const order=effectiveReview()?[q.answer]:shuffle(q.options.map((_,i)=>i));
     body+='<div class="options">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+fmtCodeText(q.options[i])+'</button>').join('')+'</div>';
   }
   $('q-body').innerHTML=body;$('q-body').scrollTop=0;
@@ -1003,9 +1105,9 @@ function renderQ(){
   if(isFill){
     bubble.innerHTML=bg+esc(q.stem).replace('___','<span class="blank" id="q-blank">&nbsp;</span>');
     const blank=$('q-blank');
-    if(S.reviewMode){G.sel=q.answer;blank.textContent=q.answer;blank.classList.add('filled')}
+    if(effectiveReview()){G.sel=q.answer;blank.textContent=q.answer;blank.classList.add('filled')}
     blank.addEventListener('click',()=>{
-      if(S.reviewMode||G.locked||!G.sel)return;
+      if(effectiveReview()||G.locked||!G.sel)return;
       document.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===G.sel)c.classList.remove('used')});
       G.sel=null;blank.innerHTML='&nbsp;';blank.classList.remove('filled');renderFoot();
     });
@@ -1022,7 +1124,7 @@ function renderQ(){
       document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
       b.classList.add('sel');G.sel=+b.dataset.i;renderFoot();
     }));
-    if(S.reviewMode){
+    if(effectiveReview()){
       const correct=document.querySelector('.opt[data-i="'+q.answer+'"]');
       if(correct){correct.classList.add('sel');G.sel=q.answer}
     }
@@ -1030,7 +1132,7 @@ function renderQ(){
   renderFoot();
 }
 function renderMatch(q){
-  const review=!!S.reviewMode;
+  const review=effectiveReview();
   const rightOrder=review?q.pairs.map((_,i)=>i):shuffle(q.pairs.map((_,i)=>i));
   const doneCls=review?' done review':'';
   $('q-body').innerHTML='<div class="qtype">'+(review?'复习模式 · 已自动配对':'点选对应的配对')+'</div>'+hintHtml(q)
@@ -1069,7 +1171,7 @@ function matchTap(card,q){
     G.matchSel=null;
     if(G.matchDone===q.pairs.length)finishMatch(q);
   }else{
-    G.matchErrors++;G.combo=0;updateCombo(false);beep(false);
+    G.matchErrors++;const prevCombo=G.combo;G.combo=0;updateCombo(false);comboBroken(prevCombo);beep(false);
     S.energy=Math.max(0,S.energy-1);$('q-energy').textContent=S.energy;save();
     [other,card].forEach(c=>{c.classList.add('wrong');setTimeout(()=>c.classList.remove('wrong'),450)});
     other.classList.remove('sel');G.matchSel=null;
@@ -1083,6 +1185,7 @@ function renderFoot(){
 }
 function skipQ(){
   if(!G||G.locked||!G.queue.length)return;
+  if(!G.attempted.has(refKey(curRef())))G.skipped=(G.skipped||0)+1;
   G.queue.shift();
   G.total=Math.max(G.mastered,G.total-1);
   G.combo=0;updateCombo(false);
@@ -1100,14 +1203,14 @@ function settle(right){
     G.xp+=first?10:5;
     if(S.wrong[key]){S.wrong[key]--;if(S.wrong[key]<=0)delete S.wrong[key]}
   }else{
-    G.combo=0;S.energy=Math.max(0,S.energy-1);
+    G.comboBrokenFrom=G.combo;G.combo=0;S.energy=Math.max(0,S.energy-1);
     S.wrong[key]=(S.wrong[key]||0)+1;
     G.queue.push(r);
   }
   G.queue.shift();saveQuizSession();
   $('q-energy').textContent=S.energy;
   $('q-progress').style.width=(G.mastered/G.total*100)+'%';
-  updateCombo(right&&G.combo>=2);beep(right);save();
+  updateCombo(right&&G.combo>=2);if(!right)comboBroken(G.comboBrokenFrom||0);beep(right);save();
 }
 function showFeedback(right,ansLine,explainHtml){
   G.locked=true;
@@ -1163,6 +1266,56 @@ function finishMatch(q){
   const notes='<ul class="match-notes">'+q.pairs.map(p=>'<li><b>'+esc(p.left)+' ↔ '+esc(p.right)+'</b>：'+fmtExplain(p.note)+'</li>').join('')+'</ul>';
   showFeedback(right,right?'':'配错过 '+G.matchErrors+' 次，这题会在本关末尾再练一遍。',notes);
 }
+function grantChestReward(){
+  const rewards=[
+    {label:'⚡ 能量 +2',apply:()=>{S.energy+=2}},
+    {label:'⭐ XP +30',apply:()=>{S.xp+=30;S.todayXp+=30}},
+    {label:'🎟️ XP 翻倍卡 ×1',apply:()=>{S.items.double++}},
+    {label:'🧊 补签卡 ×1',apply:()=>{S.items.freeze++}}
+  ];
+  const r=rewards[Math.floor(Math.random()*rewards.length)];
+  r.apply();return r.label;
+}
+function finishChallenge(already,earnedXp,comboBonus,doubled){
+  const correct=G.firstTryRight,success=correct>=4;
+  const ch=S.challenge;ch.attempts=(G.challengeAttempt||ch.attempts+1);ch.correct=correct;
+  let reward='';
+  if(success){ch.done=true;reward=grantChestReward();ch.reward=reward}
+  save();
+  const stats='<div class="r-grid">'
+    +'<div class="r-card"><div class="r-k" style="background:#ffc800">获得经验</div><div class="r-v">'+earnedXp+' XP</div></div>'
+    +'<div class="r-card"><div class="r-k" style="background:#1cb0f6">首次答对</div><div class="r-v">'+correct+' / 5</div></div>'
+    +'<div class="r-card"><div class="r-k" style="background:#a560e8">最高连击</div><div class="r-v">x'+G.maxCombo+'</div></div>'
+    +'<div class="r-card"><div class="r-k" style="background:#ff86c8">连续打卡</div><div class="r-v">'+streak()+' 天</div></div></div>'
+    +(comboBonus?'<div class="reward-reveal" style="margin-bottom:12px">🔥 连对奖励 +'+comboBonus+' XP'+(doubled?' · 🎟️ 翻倍卡生效 ×2':'')+'</div>':(doubled?'<div class="reward-reveal" style="margin-bottom:12px">🎟️ XP 翻倍卡生效，本次 XP ×2</div>':''));
+  if(success){
+    $('r-body').innerHTML='<div class="r-title">🎯 挑战成功！</div><p class="r-sub">答对 '+correct+' / 5，宝箱到手</p>'
+      +'<div class="chest-stage"><span class="chest-emoji opening" id="chest-emoji">🎁</span></div>'
+      +'<div id="chest-reward"><p class="r-sub">宝箱开启中…</p></div>'
+      +stats
+      +'<div class="r-btns"><button class="bigbtn go" id="r-home" disabled style="opacity:.55">收下奖励回大厅</button></div>';
+    beep(true);
+    setTimeout(()=>{
+      const e=$('chest-emoji');if(e){e.classList.remove('opening');e.classList.add('opened');e.textContent='🎉'}
+      const rw=$('chest-reward');
+      if(rw)rw.innerHTML='<div class="reward-reveal">开箱获得：'+reward+'<small>已入账 · 道具在「更多」里查看</small></div>';
+      const hb=$('r-home');if(hb){hb.disabled=false;hb.style.opacity=''}
+      comboBeep(10);
+    },950);
+  }else{
+    const canRetry=ch.attempts<2;
+    $('r-body').innerHTML='<div class="r-title">🎯 差一点！</div><p class="r-sub">答对 '+correct+' / 5，答对 4 题才能开宝箱'+(G.skipped?'（跳过 '+G.skipped+' 题不算答对）':'')+'</p>'
+      +MASCOT.replace('class="mascot"','class="r-mascot princess"')
+      +'<div class="checkin-done">'+(already?'今日已打卡 · 连续 '+streak()+' 天':'打卡成功 · 连续 '+streak()+' 天 🔥')+'</div>'
+      +stats
+      +'<div class="r-btns">'+(canRetry?'<button class="bigbtn go" id="r-retry">再试一次（题目重抽）</button>':'<p class="r-sub">两次机会用完啦，明日再来开宝箱</p>')
+      +'<button class="bigbtn '+(canRetry?'ghost':'go')+'" id="r-home">回大厅地图</button></div>';
+    const rb=$('r-retry');if(rb)rb.addEventListener('click',startChallenge);
+  }
+  if(!NAV_RESTORING)navReplace({v:'result',mode:G.mode,cat:-1,lesson:-1});
+  show('result');
+  $('r-home').addEventListener('click',navGoHome);
+}
 function finishUnit(){
   clearQuizSession();
   const secs=Math.max(1,Math.round((Date.now()-G.t0)/1000));
@@ -1170,13 +1323,21 @@ function finishUnit(){
   const stars=G.mode==='lesson'?(acc>=0.9?3:acc>=0.7?2:1):0;
   const already=S.checkins.includes(todayStr());
   if(!already)S.checkins.push(todayStr());
-  S.xp+=G.xp;S.todayXp+=G.xp;
+  /* 连对奖励：最高连对 ≥5 额外 XP */
+  const comboBonus=G.maxCombo>=10?20:G.maxCombo>=5?10:0;
+  let earnedXp=G.xp+comboBonus;
+  /* XP 翻倍卡：下一次结算自动生效 */
+  let doubled=false;
+  if(S.items.double>0&&earnedXp>0){S.items.double--;earnedXp*=2;doubled=true}
+  G.earnedXp=earnedXp;G.comboBonus=comboBonus;G.doubled=doubled;
+  S.xp+=earnedXp;S.todayXp+=earnedXp;
   if(G.mode==='lesson'){
     const key=CATS[G.catIdx].id+'-'+G.lessonIdx;
     const old=(S.units[key]||{}).stars||0;
     S.units[key]={stars:Math.max(old,stars)};
   }
   save();
+  if(G.mode==='challenge'){finishChallenge(already,earnedXp,comboBonus,doubled);return}
   const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
   let nextBtn='';
   if(G.mode==='lesson'){
@@ -1189,8 +1350,9 @@ function finishUnit(){
     +MASCOT.replace('class="mascot"','class="r-mascot princess"')
     +(stars?'<div class="r-stars">'+'★'.repeat(stars)+'<span class="off">'+'★'.repeat(3-stars)+'</span></div>':'')
     +'<div class="checkin-done">'+(already?'今日已打卡 · 连续 '+streak()+' 天':'打卡成功 · 连续 '+streak()+' 天 🔥')+'</div>'
+    +(comboBonus?'<div class="reward-reveal" style="margin-bottom:12px">🔥 最高连对 '+G.maxCombo+'，连对奖励 +'+comboBonus+' XP'+(doubled?' · 🎟️ 翻倍卡生效，本次 XP ×2':'')+'</div>':(doubled?'<div class="reward-reveal" style="margin-bottom:12px">🎟️ XP 翻倍卡生效，本次 XP ×2</div>':''))
     +'<div class="r-grid">'
-    +'<div class="r-card"><div class="r-k" style="background:#ffc800">获得经验</div><div class="r-v">'+G.xp+' XP</div></div>'
+    +'<div class="r-card"><div class="r-k" style="background:#ffc800">获得经验</div><div class="r-v">'+earnedXp+' XP</div></div>'
     +'<div class="r-card"><div class="r-k" style="background:#1cb0f6">首次答对</div><div class="r-v">'+G.firstTryRight+' / '+G.total+'</div></div>'
     +'<div class="r-card"><div class="r-k" style="background:#a560e8">最高连击</div><div class="r-v">x'+G.maxCombo+'</div></div>'
     +'<div class="r-card"><div class="r-k" style="background:#ff86c8">用时</div><div class="r-v">'+mm+':'+ss+'</div></div></div>'
