@@ -749,6 +749,7 @@ function openSheet(kind){
     html='<h3>更多</h3><p class="sheet-sub">设置与进度管理</p><div class="stat-rows">'
       +'<div class="stat-row"><span>提示音</span><b>'+(S.muted?'关':'开')+'</b></div></div>'
       +(window.__pwaStandalone?'':'<button class="bigbtn go" id="sheet-install" style="margin-bottom:12px">📱 安装到手机</button><p class="sheet-sub" id="install-hint" style="margin:-4px 0 12px"></p>')
+      +'<button class="bigbtn ghost" id="sheet-review" style="margin-bottom:12px">📖 复习模式：'+(S.reviewMode?'开（选择题自动选正确答案）':'关')+'</button>'
       +'<button class="bigbtn ghost" id="sheet-mastered" style="margin-bottom:12px">🏆 已掌握内容 · '+masteredCount()+' 题</button>'
       +'<button class="bigbtn ghost" id="sheet-sound">提示音：'+(S.muted?'关':'开')+'</button>'
       +'<button class="bigbtn ghost" id="sheet-reset" style="margin-top:12px;color:var(--red-text)">重置全部进度</button>';
@@ -778,6 +779,7 @@ function openSheet(kind){
   if(!NAV_RESTORING){if(NAV_TOP.v==='sheet')navReplace({v:'sheet',sheet:kind});else navPush({v:'sheet',sheet:kind})}
   const p=$('sheet-practice');if(p)p.addEventListener('click',()=>{closeSheetUI();startDaily(true)});
   const snd=$('sheet-sound');if(snd)snd.addEventListener('click',()=>{S.muted=!S.muted;save();openSheet(kind==='more'?'more':'stats')});
+  const rv=$('sheet-review');if(rv)rv.addEventListener('click',()=>{S.reviewMode=!S.reviewMode;save();openSheet('more')});
   const mb=$('sheet-mastered');if(mb)mb.addEventListener('click',()=>openSheet('mastered'));
   document.querySelectorAll('.unmaster-btn').forEach(b=>b.addEventListener('click',()=>{delete S.mastered[b.dataset.k];save();openSheet('mastered')}));
   const rst=$('sheet-reset');if(rst)rst.addEventListener('click',()=>{closeSheetUI();$('btn-reset').click()});
@@ -791,7 +793,7 @@ document.querySelectorAll('#bottomnav button').forEach(b=>b.addEventListener('cl
 $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
   if(!confirm('确定重置全部进度吗？打卡、XP、星级、错题都会清零。'))return;
-  S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},mastered:{},energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1};
+  S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},mastered:{},reviewMode:false,energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1};
   save();renderHome();show('home');if(NAV_TOP.v==='sheet')navReplace({v:'home'});
 });
 /* ===== 答题 ===== */
@@ -903,6 +905,10 @@ function renderQ(){
       document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
       b.classList.add('sel');G.sel=+b.dataset.i;renderFoot();
     }));
+    if(S.reviewMode){
+      const correct=document.querySelector('.opt[data-i="'+q.answer+'"]');
+      if(correct){correct.classList.add('sel');G.sel=q.answer}
+    }
   }
   renderFoot();
 }
