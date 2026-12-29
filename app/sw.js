@@ -1,5 +1,5 @@
 /* 学习大厅 PWA service worker：只管大厅一页（性能闯关已合并进来） */
-const CACHE = 'duo-pwa-v33';
+const CACHE = 'duo-pwa-v34';
 const PAGES = ['/app/duo-home/', '/app/duo-home/index.html'];
 const ASSETS = PAGES.concat([
   '/app/duo-home/manifest.webmanifest',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
           .then((hit) => hit || caches.match('/app/duo-home/')))
     );
   } else {
-    // 图标/manifest cache-first
+    // 图标/manifest/题库分片 cat-*.js/图片分片 cache-first（runtime cache，加载过即可离线）
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
         const copy = res.clone();
