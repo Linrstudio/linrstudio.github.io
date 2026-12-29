@@ -244,6 +244,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .mcard:active{transform:translateY(3px);box-shadow:none}
 .mcard.sel{border-color:var(--blue);background:#17303d;color:#84d8ff;box-shadow:0 3px 0 #12303f}
 .mcard.done{opacity:.32;pointer-events:none;box-shadow:none}
+.mcard.done.review{opacity:1;border-color:var(--green);background:#1d2f22;box-shadow:0 3px 0 #2e4a26}
 .mcard.done::after{content:"✓";position:absolute;top:5px;right:9px;color:var(--green);font-weight:900}
 .mcard.wrong{border-color:var(--red);background:#33202a;color:var(--red-text);animation:shake .4s ease}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -933,10 +934,12 @@ function renderQ(){
   let body='<div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div>'
     +'<div class="mascot-row">'+MASCOT+'<div class="bubble" id="q-bubble"></div></div>'+hintHtml(q);
   if(isFill){
-    body+='<p class="bank-hint">点下方词块填入空格，再点空格可撤销</p><div class="bank">'
-      +shuffle(q.chips).map(ch=>'<button class="chip" data-v="'+esc(ch.word)+'"><span class="chip-word">'+esc(ch.word)+'</span><span class="chip-note">'+esc(ch.note)+'</span></button>').join('')+'</div>';
+    if(!S.reviewMode){
+      body+='<p class="bank-hint">点下方词块填入空格，再点空格可撤销</p><div class="bank">'
+        +shuffle(q.chips).map(ch=>'<button class="chip" data-v="'+esc(ch.word)+'"><span class="chip-word">'+esc(ch.word)+'</span><span class="chip-note">'+esc(ch.note)+'</span></button>').join('')+'</div>';
+    }
   }else{
-    const order=shuffle(q.options.map((_,i)=>i));
+    const order=S.reviewMode?[q.answer]:shuffle(q.options.map((_,i)=>i));
     body+='<div class="options">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+esc(q.options[i])+'</button>').join('')+'</div>';
   }
   $('q-body').innerHTML=body;$('q-body').scrollTop=0;
@@ -946,8 +949,9 @@ function renderQ(){
   if(isFill){
     bubble.innerHTML=bg+esc(q.stem).replace('___','<span class="blank" id="q-blank">&nbsp;</span>');
     const blank=$('q-blank');
+    if(S.reviewMode){G.sel=q.answer;blank.textContent=q.answer;blank.classList.add('filled')}
     blank.addEventListener('click',()=>{
-      if(G.locked||!G.sel)return;
+      if(S.reviewMode||G.locked||!G.sel)return;
       document.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v===G.sel)c.classList.remove('used')});
       G.sel=null;blank.innerHTML='&nbsp;';blank.classList.remove('filled');renderFoot();
     });
@@ -972,19 +976,28 @@ function renderQ(){
   renderFoot();
 }
 function renderMatch(q){
-  const rightOrder=shuffle(q.pairs.map((_,i)=>i));
-  $('q-body').innerHTML='<div class="qtype">点选对应的配对</div>'+hintHtml(q)
+  const review=!!S.reviewMode;
+  const rightOrder=review?q.pairs.map((_,i)=>i):shuffle(q.pairs.map((_,i)=>i));
+  const doneCls=review?' done review':'';
+  $('q-body').innerHTML='<div class="qtype">'+(review?'复习模式 · 已自动配对':'点选对应的配对')+'</div>'+hintHtml(q)
     +'<div class="match-grid"><div class="match-col" id="match-left">'
-    +q.pairs.map((p,i)=>'<button class="mcard" data-side="l" data-i="'+i+'"><span class="mcard-main">'+esc(p.left)+'</span><span class="mcard-sub">'+esc(p.leftSub)+'</span></button>').join('')
+    +q.pairs.map((p,i)=>'<button class="mcard'+doneCls+'" data-side="l" data-i="'+i+'"><span class="mcard-main">'+esc(p.left)+'</span><span class="mcard-sub">'+esc(p.leftSub)+'</span></button>').join('')
     +'</div><div class="match-col" id="match-right">'
-    +rightOrder.map(i=>'<button class="mcard" data-side="r" data-i="'+i+'"><span class="mcard-main">'+esc(q.pairs[i].right)+'</span><span class="mcard-sub">'+esc(q.pairs[i].rightSub)+'</span></button>').join('')
+    +rightOrder.map(i=>'<button class="mcard'+doneCls+'" data-side="r" data-i="'+i+'"><span class="mcard-main">'+esc(q.pairs[i].right)+'</span><span class="mcard-sub">'+esc(q.pairs[i].rightSub)+'</span></button>').join('')
     +'</div></div>'
-    +'<p class="bank-hint" id="match-hint" style="margin-top:14px">左右任意先点一张，再点另一边配对 · 已配 0 / '+q.pairs.length+'</p>';
+    +'<p class="bank-hint" id="match-hint" style="margin-top:14px">'+(review?('左右一一对应 · 已配 '+q.pairs.length+' / '+q.pairs.length):('左右任意先点一张，再点另一边配对 · 已配 0 / '+q.pairs.length))+'</p>';
   $('q-body').scrollTop=0;
   bindHint(q);
-  $('q-bottom').innerHTML='<div class="qfoot"><button class="skip-btn" id="btn-skip" style="width:100%;padding:14px 0">跳过这题</button></div>';
-  $('btn-skip').addEventListener('click',skipQ);
-  document.querySelectorAll('.mcard').forEach(card=>card.addEventListener('click',()=>matchTap(card,q)));
+  if(review){
+    G.matchDone=q.pairs.length;G.matchErrors=0;
+    $('q-bottom').innerHTML='<div class="qfoot qfoot-row"><button class="skip-btn" id="btn-skip">跳过</button><button class="bigbtn go" id="btn-match-review">看解析</button></div>';
+    $('btn-skip').addEventListener('click',skipQ);
+    $('btn-match-review').addEventListener('click',()=>{if(!G.locked)finishMatch(q)});
+  }else{
+    $('q-bottom').innerHTML='<div class="qfoot"><button class="skip-btn" id="btn-skip" style="width:100%;padding:14px 0">跳过这题</button></div>';
+    $('btn-skip').addEventListener('click',skipQ);
+    document.querySelectorAll('.mcard').forEach(card=>card.addEventListener('click',()=>matchTap(card,q)));
+  }
 }
 function matchTap(card,q){
   if(G.locked||card.classList.contains('done'))return;
