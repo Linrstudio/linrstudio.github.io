@@ -541,33 +541,77 @@ document.addEventListener('click',e=>{
     if(kind==='html'){data.html=sn.code;data.editors='100'}
     else if(kind==='css'){data.css=sn.code;data.editors='010'}
     else{
-      let code=sn.code;const ext=[];
-      if(/THREE\./.test(code)&&!/import|require/.test(code)){
-        ext.push('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
-        if(!/new THREE\.Scene/.test(code))
-          code='const scene=new THREE.Scene();\nconst camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);\ncamera.position.set(2,2,4);camera.lookAt(0,0,0);\nconst renderer=new THREE.WebGLRenderer({antialias:true});\nrenderer.setSize(innerWidth,innerHeight);\ndocument.body.appendChild(renderer.domElement);\nscene.add(new THREE.AmbientLight(0xffffff,.7));\nconst dirLight=new THREE.DirectionalLight(0xffffff,.9);\ndirLight.position.set(3,5,4);scene.add(dirLight);\n// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\n(function animate(){requestAnimationFrame(animate);\n  if(typeof mesh!==\'undefined\'){mesh.rotation.x+=.01;mesh.rotation.y+=.013}\n  renderer.render(scene,camera)})();';
-      }
-      if(/echarts\./.test(code)&&!/import|require/.test(code)){
-        ext.push('https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js');
-        if(!/echarts\.init/.test(code))
-          code='const chart=echarts.init(document.body);\nchart.resize({width:innerWidth,height:innerHeight});\n// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\nif(typeof option!==\'undefined\')chart.setOption(option);';
-      }
-      if(/\bd3\./.test(code)&&!/import|require/.test(code))
-        ext.push('https://cdn.jsdelivr.net/npm/d3@7');
-      if(/\bVue\b|createApp|ref\(|reactive\(/.test(code)&&!/import|require/.test(code)&&kind==='js'){
-        ext.push('https://unpkg.com/vue@3/dist/vue.global.js');
-        if(!/Vue\.createApp|createApp\(/.test(code))
-          code='const {ref,reactive,computed,watch,onMounted}=Vue;\n// ↓↓↓ 示例代码 ↓↓↓\n'+code;
-      }
-      if(/React|useState|useEffect|useMemo|useRef/.test(code)&&kind==='js'){
+      const ext=[];
+      const orig=sn.code;
+      if(/THREE\./.test(orig))ext.push('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+      if(/echarts\./.test(orig))ext.push('https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js');
+      if(/\bd3\./.test(orig))ext.push('https://cdn.jsdelivr.net/npm/d3@7');
+      const isJSX=/<[A-Z][\w.]*[\s>]|<[a-z]+[\s>]/.test(orig)&&kind==='js';
+      if((/\bVue\b|createApp|ref\(|reactive\(/.test(orig))&&kind==='js')ext.push('https://unpkg.com/vue@3/dist/vue.global.js');
+      if((/React|useState|useEffect|useMemo|useRef/.test(orig)||isJSX)&&kind==='js'){
         ext.push('https://unpkg.com/react@18/umd/react.development.js','https://unpkg.com/react-dom@18/umd/react-dom.development.js');
         data.js_pre_processor='babel';
-        if(!/ReactDOM|createRoot/.test(code))
-          code='const {useState,useEffect,useMemo,useRef,useCallback}=React;\n// ↓↓↓ 示例代码 ↓↓↓\n'+code;
       }
-      data.js=code;
-      if(ext.length)data.js_external=ext.join(';');
       if(kind==='ts')data.js_pre_processor='typescript';
+      function transformCode(code){
+        let c=code;
+        // pseudo placeholders
+        c=c.replace(/\{\s*\.\.\.\s*\}/g,'{}').replace(/\(\s*\.\.\.\s*\)/g,'()');
+        // import.meta
+        c=c.replace(/import\.meta/g,'({env:{DEV:true,PROD:false},hot:null,url:location.href})');
+        // remove import statements (incl multiline)
+        c=c.replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm,'');
+        c=c.replace(/^\s*import\s+['"][^'"]+['"];?\s*$/gm,'');
+        c=c.replace(/^\s*import\s*\(/gm,'void('); // dynamic import -> void(
+        // export handling
+        c=c.replace(/^\s*export\s+default\s+/gm,'const __defaultExport = ');
+        c=c.replace(/^\s*export\s+(?=(const|let|var|function|class|async)\b)/gm,'');
+        c=c.replace(/^\s*export\s*\{[^}]*\};?\s*$/gm,'');
+        // object / config fragment: first meaningful line is { or key:
+        const lines=c.split('\n');
+        const first=lines.find(l=>l.trim()&&!l.trim().startsWith('//'));
+        if(first){
+          const t=first.trim();
+          if(t.startsWith('{')){
+            c='const __example = ('+c.replace(/;\s*$/,'')+'\n);\nconsole.log(__example);';
+          }else if(/^["']?[\w$-]+["']?\s*:/.test(t)&&!/^(case|default)\b/.test(t)){
+            c='const __example = ({\n'+c.replace(/([^,\{\n])\n(\s*["']?[\w$-]+["']?\s*:)/g,'$1,\n$2')+'\n});\nconsole.log(__example);';
+          }else if(/^\.\.\./.test(t)){
+            c='const __example = {\n'+c+'\n};\nconsole.log(__example);';
+          }else if(/^case\b/.test(t)){
+            c='switch(e&&e.type){\n'+c+'\ndefault: break;\n}';
+          }else if(/^\w+\s*\([^)]*\)\s*\{/.test(t)&&!/^(if|for|while|switch|catch|function)\b/.test(t)){
+            // method fragment(s) -> function declarations
+            c=c.replace(/^([A-Za-z_$][\w$]*)\s*(\([^)]*\))\s*\{/gm,'function $1$2{');
+          }
+        }
+        if(/\b(break|continue)\b/.test(c)&&!/\b(for|while|switch)\b/.test(c))
+          c='while(true){\n'+c+'\nbreak;\n}';
+        // duplicate top-level const/let rename subsequent
+        const seen={};
+        c=c.replace(/^(\s*)(const|let)\s+([A-Za-z_$][\w$]*)\s*=/gm,(m,sp,kind,name)=>{
+          if(seen[name]){const n=name+'_'+(++seen[name]);return sp+kind+' '+n+' =';}
+          seen[name]=1;return m;
+        });
+        return c;
+      }
+      let code=transformCode(orig);
+      if(/THREE\./.test(code)){
+        let pre='';
+        if(!/(const|let|var)\s+scene\b/.test(code))pre+='const scene=new THREE.Scene();scene.add(new THREE.AmbientLight(0xffffff,.7));const dirLight=new THREE.DirectionalLight(0xffffff,.9);dirLight.position.set(3,5,4);scene.add(dirLight);\n';
+        if(!/(const|let|var)\s+camera\b/.test(code))pre+='const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);camera.position.set(2,2,4);camera.lookAt(0,0,0);\n';
+        if(!/(const|let|var)\s+renderer\b/.test(code))pre+='const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);\n';
+        code=pre+'// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\n(function animate(){requestAnimationFrame(animate);if(typeof mesh!=="undefined"&&mesh.rotation){mesh.rotation.x+=.01;mesh.rotation.y+=.013}if(typeof renderer!=="undefined"&&typeof scene!=="undefined"&&typeof camera!=="undefined")renderer.render(scene,camera)})();';
+      }
+      if(/echarts\./.test(code)&&!/echarts\.init/.test(code))
+        code='const chart=echarts.init(document.body);chart.resize({width:innerWidth,height:innerHeight});\n// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\nif(typeof option!=="undefined")chart.setOption(option);';
+      if(/\bVue\b|createApp|ref\(|reactive\(/.test(code)&&!/Vue\.createApp|createApp\(/.test(code)&&kind==='js')
+        code='const {ref,reactive,computed,watch,onMounted}=Vue;\n'+code;
+      if((/React|useState|useEffect|useMemo|useRef/.test(code)||isJSX)&&!/ReactDOM|createRoot/.test(code)&&kind==='js')
+        code='const {useState,useEffect,useMemo,useRef,useCallback}=React;\n'+code;
+      const PRELUDE="\nconst __stub=(()=>{const fn=function(){};const p=new Proxy(fn,{\n  get(t,k){if(k==='then')return undefined;if(k===Symbol.unscopables)return undefined;\n    if(k===Symbol.iterator)return function*(){yield {id:1,name:'示例',value:10}};\n    if(k===Symbol.asyncIterator)return async function*(){yield new TextEncoder().encode('data: demo')};\n    if(k===Symbol.toPrimitive)return(h)=>h==='string'?'示例':0;\n    if(k==='length')return 0;return p},\n  apply:()=>p,construct:()=>p,set:()=>true});return p})();\nconst __el=()=>document.createElement('div');\nconst __rows=[{id:1,name:'示例甲',value:10,price:99,created_at:'2026-01-01'},{id:2,name:'示例乙',value:20,price:199,created_at:'2026-01-02'}];\nconst __envTarget={\n  config:{count:0,timeout:3000,apiUrl:'/api',baseURL:'/api'},data:__rows,list:__rows,items:__rows,orders:__rows,users:__rows,rows:__rows,\n  user:{id:1,name:'小明',role:'admin',token:'demo-token'},options:{},params:{id:1},query:{},state:{},props:{},\n  el:__el(),btn:__el(),button:__el(),container:__el(),root:__el(),canvas:document.createElement('canvas'),\n  url:'/api/list',apiUrl:'/api',baseURL:'/api',id:1,name:'示例',keyword:'示例',kw:'示例',token:'demo-token',\n  process:{env:{NODE_ENV:'development'}},require:()=>__stub,module:{exports:{}},exports:{},__dirname:'/',__filename:'/index.js',\n  fetch:async()=>({ok:true,status:200,headers:{get:()=>null},json:async()=>({code:0,data:__rows,list:__rows}),text:async()=>'{}',blob:async()=>new Blob([])}),\n  log:console.log,render:(...a)=>console.log('render',...a),showError:(...a)=>console.warn(...a),\n  setLoading:()=>{},showToast:(...a)=>console.log(...a),sleep:ms=>new Promise(r=>setTimeout(r,Math.min(ms||0,50))),\n  api:__stub,db:__stub,client:__stub,app:__stub,server:__stub,router:__stub,store:__stub,\n};\ntry{__envTarget.ctx=__envTarget.canvas.getContext('2d')}catch(e){__envTarget.ctx=__stub}\nconst __env=new Proxy(__envTarget,{has:()=>true,\n  get(t,k){if(k===Symbol.unscopables)return undefined;return k in t?t[k]:__stub},\n  set(t,k,v){t[k]=v;return true}});\n";
+      data.js=PRELUDE+'with(__env){(async()=>{\n'+code+'\n})().catch(e=>console.warn("示例运行提示:",e&&e.message||e))}';
+      if(ext.length)data.js_external=ext.join(';');
     }
     const form=document.createElement('form');
     form.method='POST';form.action='https://codepen.io/pen/define';form.target='_blank';
