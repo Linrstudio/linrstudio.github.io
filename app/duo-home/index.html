@@ -230,8 +230,8 @@ a.demo-btn{text-decoration:none;box-sizing:border-box}
 .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim);font-size:11.5px;font-weight:800;padding:6px 0;border-radius:14px}
 .bottomnav button svg{width:26px;height:26px}
 .bottomnav button.on{color:var(--green);background:#1d2f22}
-.sheet-mask{position:fixed;inset:0;background:rgba(8,14,17,.72);display:none;z-index:60}
-.sheet-mask.on{display:block}
+.sheet-mask{position:fixed;inset:0;background:rgba(8,14,17,.72);display:none;z-index:60;pointer-events:none}
+.sheet-mask.on{display:block;pointer-events:auto}
 .sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:82dvh;overflow-y:auto;background:var(--panel);border-top:2px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:sheetup .28s ease}
 @keyframes sheetup{from{transform:translate(-50%,46px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
 .sheet h3{margin:0 0 4px;font-size:20px}
@@ -715,15 +715,25 @@ document.addEventListener('click',e=>{
 });
 const todayStr=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
-if(!S||typeof S!=='object')S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},energy:MAX_ENERGY,muted:false,answered:0,right:0};
+if(!S||typeof S!=='object'||Array.isArray(S))S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},energy:MAX_ENERGY,muted:false,answered:0,right:0};
+/* 存档字段归一化：旧版本/异常存档缺字段时补默认值，
+   避免顶层脚本在按钮绑定前报错导致底部导航全部无反应 */
+const _num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+const _obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+S.xp=_num(S.xp,0);S.todayXp=_num(S.todayXp,0);S.energy=_num(S.energy,MAX_ENERGY);
+S.answered=_num(S.answered,0);S.right=_num(S.right,0);
+S.muted=!!S.muted;S.reviewMode=!!S.reviewMode;
+if(!Array.isArray(S.checkins))S.checkins=[];
+S.checkins=S.checkins.filter(x=>typeof x==='string');
+S.units=_obj(S.units);S.wrong=_obj(S.wrong);
 if(S.todayDate!==todayStr()){S.todayDate=todayStr();S.todayXp=0}
-if(!S.chests)S.chests={};
-if(!S.mastered||typeof S.mastered!=='object')S.mastered={};
+S.chests=_obj(S.chests);
+S.mastered=_obj(S.mastered);
 if(!Array.isArray(S.favorites))S.favorites=[];
-if(!S.items||typeof S.items!=='object')S.items={double:0,freeze:0};
+S.items=_obj(S.items);
 if(typeof S.items.double!=='number')S.items.double=0;
 if(typeof S.items.freeze!=='number')S.items.freeze=0;
-if(!S.challenge||typeof S.challenge!=='object')S.challenge={date:'',done:false,attempts:0,correct:0,reward:''};
+S.challenge=_obj(S.challenge);S.challenge.done=!!S.challenge.done;S.challenge.attempts=_num(S.challenge.attempts,0);S.challenge.correct=_num(S.challenge.correct,0);if(typeof S.challenge.reward!=='string')S.challenge.reward='';
 if(S.challenge.date!==todayStr())S.challenge={date:todayStr(),done:false,attempts:0,correct:0,reward:''};
 /* 补签卡：昨天没学、前天学了且有补签卡，自动消耗保住火焰（只补昨天一天） */
 let FREEZE_NOTICE='';
@@ -1051,7 +1061,8 @@ function closeSheet(){if(NAV_TOP.v==='sheet'||NAV_TOP.v==='modal')navBack();else
 $('sheet-mask').addEventListener('click',e=>{if(e.target.id==='sheet-mask')closeSheet()});
 document.querySelectorAll('#bottomnav button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x===b));
-  if(b.dataset.panel==='home'){if(NAV_TOP.v==='sheet')navBack();else window.scrollTo({top:0,behavior:'smooth'})}else openSheet(b.dataset.panel);
+  if(b.dataset.panel==='home'){if(NAV_TOP.v==='sheet')navBack();else window.scrollTo({top:0,behavior:'smooth'})}
+  else Promise.resolve(openSheet(b.dataset.panel)).catch(()=>{const sh=$('sheet');sh.innerHTML='<h3>更多</h3><p class="sheet-sub">面板打开失败，点下方按钮重试。</p><button class="bigbtn go" id="sheet-retry">重新打开</button>';$('sheet-mask').classList.add('on');const rb=$('sheet-retry');if(rb)rb.addEventListener('click',()=>openSheet(b.dataset.panel).catch(()=>{}))});
 }));
 $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
