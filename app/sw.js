@@ -1,5 +1,5 @@
 /* 学习大厅 PWA service worker：只管大厅一页（性能闯关已合并进来） */
-const CACHE = 'duo-pwa-v61';
+const CACHE = 'duo-pwa-v62';
 const PAGES = ['/app/duo-home/', '/app/duo-home/index.html'];
 const ASSETS = PAGES.concat([
   '/app/duo-home/manifest.webmanifest',

@@ -805,7 +805,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function streak(){const set=new Set(S.checkins);let n=0;const d=new Date();if(!set.has(todayStr(d)))d.setDate(d.getDate()-1);while(set.has(todayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
 let AC=null;
 function beep(ok){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();(ok?[880,1318]:[220,174]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.11+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.11);o.stop(AC.currentTime+i*.11+.18)})}catch(e){}}
-function show(id){document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));window.scrollTo(0,0)}
+/* 滚动位置保留：离开首页/关列表时记下 scrollY，返回(popstate)时同步恢复，新进入置顶 */
+let CUR_SCREEN='home';const SCROLL_POS={home:0,catlist:0};
+try{history.scrollRestoration='manual'}catch(_){}
+function show(id,restore){
+  if(CUR_SCREEN!==id&&(CUR_SCREEN==='home'||CUR_SCREEN==='catlist'))SCROLL_POS[CUR_SCREEN]=window.scrollY;
+  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));
+  CUR_SCREEN=id;
+  const want=(restore===true||(restore===undefined&&typeof NAV_RESTORING!=='undefined'&&NAV_RESTORING))&&(id==='home'||id==='catlist');
+  window.scrollTo(0,want?(SCROLL_POS[id]||0):0);
+}
 /* ===== 安卓返回键：内部后退栈 =====
    每进入一层子视图 pushState 一条；系统返回(popstate)按记录退一层；
    页面内返回/关闭按钮统一走 history.back()，与系统返回同一条栈，不错乱。
@@ -931,11 +940,12 @@ function openChest(si,btn){
 /* ===== 类别关列表 ===== */
 let curCat=-1;
 async function openCat(i){
+  const restoring=NAV_RESTORING;
   curCat=i;let c=CATS[i];
   $('cat-title').textContent=c.name;
   if(!catLoaded(i)){
     $('cat-lessons').innerHTML='<p style="color:var(--muted);font-weight:700;padding:24px 2px">题库加载中…</p>';
-    show('catlist');
+    show('catlist',restoring);
     try{await loadCats([i])}catch(e){$('cat-lessons').innerHTML='<p style="color:var(--muted);font-weight:700;padding:24px 2px">加载失败，检查网络后返回重试。</p>';return}
     if(curCat!==i)return;
     c=CATS[i];
@@ -948,7 +958,7 @@ async function openCat(i){
   }).join('')
   +'<p style="color:var(--muted);font-weight:600;line-height:1.7;margin:4px 2px">每关先听小公主讲 4 个核心概念，再答题。答错扣能量、错题会在本关末尾重练，重答对才过关。</p>';
   document.querySelectorAll('.lesson-card').forEach(b=>b.addEventListener('click',()=>showIntro(i,+b.dataset.lesson)));
-  show('catlist');
+  show('catlist',restoring);
   if(!NAV_RESTORING){if(NAV_REPLACE_NEXT){NAV_REPLACE_NEXT=0;navReplace({v:'cat',cat:i})}else navPush({v:'cat',cat:i})}
 }
 let NAV_REPLACE_NEXT=0;
@@ -1068,7 +1078,7 @@ $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
   if(!confirm('确定重置全部进度吗？打卡、XP、星级、错题都会清零。'))return;
   S={xp:0,todayXp:0,todayDate:todayStr(),checkins:[],units:{},wrong:{},chests:{},mastered:{},favorites:[],reviewMode:false,energy:MAX_ENERGY,muted:S.muted,answered:0,right:0,perfMerged:1,addDifyPyPhp:1,addBatch9:1,items:{double:0,freeze:0},challenge:{date:todayStr(),done:false,attempts:0,correct:0,reward:''},freezeUsedFor:''};FREEZE_NOTICE='';
-  save();renderHome();show('home');if(NAV_TOP.v==='sheet')navReplace({v:'home'});
+  save();SCROLL_POS.home=0;SCROLL_POS.catlist=0;renderHome();show('home',false);if(NAV_TOP.v==='sheet')navReplace({v:'home'});
 });
 /* ===== 答题 ===== */
 let G=null;
