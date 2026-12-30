@@ -540,7 +540,35 @@ document.addEventListener('click',e=>{
     const data={title:'学习大厅示例',layout:'top',editors:'001'};
     if(kind==='html'){data.html=sn.code;data.editors='100'}
     else if(kind==='css'){data.css=sn.code;data.editors='010'}
-    else{data.js=sn.code;if(kind==='ts')data.js_pre_processor='typescript'}
+    else{
+      let code=sn.code;const ext=[];
+      if(/THREE\./.test(code)&&!/import|require/.test(code)){
+        ext.push('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+        if(!/new THREE\.Scene/.test(code))
+          code='const scene=new THREE.Scene();\nconst camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);\ncamera.position.set(2,2,4);camera.lookAt(0,0,0);\nconst renderer=new THREE.WebGLRenderer({antialias:true});\nrenderer.setSize(innerWidth,innerHeight);\ndocument.body.appendChild(renderer.domElement);\nscene.add(new THREE.AmbientLight(0xffffff,.7));\nconst dirLight=new THREE.DirectionalLight(0xffffff,.9);\ndirLight.position.set(3,5,4);scene.add(dirLight);\n// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\n(function animate(){requestAnimationFrame(animate);\n  if(typeof mesh!==\'undefined\'){mesh.rotation.x+=.01;mesh.rotation.y+=.013}\n  renderer.render(scene,camera)})();';
+      }
+      if(/echarts\./.test(code)&&!/import|require/.test(code)){
+        ext.push('https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js');
+        if(!/echarts\.init/.test(code))
+          code='const chart=echarts.init(document.body);\nchart.resize({width:innerWidth,height:innerHeight});\n// ↓↓↓ 示例代码 ↓↓↓\n'+code+'\n// ↑↑↑ 示例代码 ↑↑↑\nif(typeof option!==\'undefined\')chart.setOption(option);';
+      }
+      if(/\bd3\./.test(code)&&!/import|require/.test(code))
+        ext.push('https://cdn.jsdelivr.net/npm/d3@7');
+      if(/\bVue\b|createApp|ref\(|reactive\(/.test(code)&&!/import|require/.test(code)&&kind==='js'){
+        ext.push('https://unpkg.com/vue@3/dist/vue.global.js');
+        if(!/Vue\.createApp|createApp\(/.test(code))
+          code='const {ref,reactive,computed,watch,onMounted}=Vue;\n// ↓↓↓ 示例代码 ↓↓↓\n'+code;
+      }
+      if(/React|useState|useEffect|useMemo|useRef/.test(code)&&kind==='js'){
+        ext.push('https://unpkg.com/react@18/umd/react.development.js','https://unpkg.com/react-dom@18/umd/react-dom.development.js');
+        data.js_pre_processor='babel';
+        if(!/ReactDOM|createRoot/.test(code))
+          code='const {useState,useEffect,useMemo,useRef,useCallback}=React;\n// ↓↓↓ 示例代码 ↓↓↓\n'+code;
+      }
+      data.js=code;
+      if(ext.length)data.js_external=ext.join(';');
+      if(kind==='ts')data.js_pre_processor='typescript';
+    }
     const form=document.createElement('form');
     form.method='POST';form.action='https://codepen.io/pen/define';form.target='_blank';
     const input=document.createElement('input');
