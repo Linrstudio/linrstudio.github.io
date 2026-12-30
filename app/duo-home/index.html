@@ -88,9 +88,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .qbody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px}
 .qtype{font-size:24px;font-weight:800;margin:2px 0 14px;line-height:1.3}
 .qtype-row{display:flex;align-items:flex-start;gap:10px}.qtype-row .qtype{flex:1}
-.fav-btn{flex:none;width:44px;height:44px;border:2px solid var(--line);background:transparent;color:var(--muted);border-radius:14px;font-size:24px;line-height:1;cursor:pointer}
-.fav-btn.on{color:#ffc800;border-color:#ffc800;background:rgba(255,200,0,.12)}
-.fav-btn:active{transform:scale(.92)}
 .fb-fav-btn{flex:none;width:40px;height:40px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;font-size:20px;line-height:1;cursor:pointer}
 .fb-fav-btn.on{color:#ffc800;border-color:#ffc800}
 #duo-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(16px);background:#37464f;color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:300;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -955,8 +952,6 @@ function isFav(r){return (S.favorites||[]).includes(refKey(r))}
 let toastTimer=null;
 function toast(msg){let t=$('duo-toast');if(!t){t=document.createElement('div');t.id='duo-toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1400)}
 function toggleFav(r){const k=refKey(r);const i=S.favorites.indexOf(k);if(i>=0){S.favorites.splice(i,1);toast('已取消收藏')}else{S.favorites.push(k);toast('⭐ 已收藏')}save();return i<0}
-function favBtnHtml(r){return '<button class="fav-btn'+(isFav(r)?' on':'')+'" id="btn-fav" aria-label="收藏这道题">'+(isFav(r)?'★':'☆')+'</button>'}
-function bindFavBtn(r){const b=$('btn-fav');if(!b)return;b.addEventListener('click',()=>{const on=toggleFav(r);b.classList.toggle('on',on);b.textContent=on?'★':'☆'})}
 function qOf(r){return CATS[r.c].lessons[r.l].questions[r.q]}
 async function openSheet(kind,loaded){
   const sh=$('sheet');let html='';
@@ -1016,7 +1011,7 @@ async function openSheet(kind,loaded){
     }).join('');
   }else if(kind==='favorites'){
     const keys=(S.favorites||[]).slice();
-    html='<h3>⭐ 我的收藏</h3><p class="sheet-sub">'+(keys.length?('共 '+keys.length+' 道收藏题，点任意一题开始连刷'):'还没有收藏。答题时点题干旁的 ☆ 就能收进来，方便回头复习。')+'</p>';
+    html='<h3>⭐ 我的收藏</h3><p class="sheet-sub">'+(keys.length?('共 '+keys.length+' 道收藏题，点任意一题开始连刷'):'还没有收藏。答对后点反馈页「完全掌握」左边的 ☆ 就能收进来，方便回头复习。')+'</p>';
     if(keys.length)html+='<button class="bigbtn go" id="sheet-fav-practice" style="margin-bottom:6px">⭐ 刷收藏题（'+keys.length+' 题）</button>';
     let lastCat=-1;
     html+=keys.map(k=>{
@@ -1205,7 +1200,7 @@ function renderQ(){
   updateCombo(false);
   if(q.type==='match'){renderMatch(q);return}
   const isFill=q.type==='fill';
-  let body='<div class="qtype-row"><div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div>'+favBtnHtml(r)+'</div>'
+  let body='<div class="qtype-row"><div class="qtype">'+(isFill?'完成填空':'选择正确答案')+'</div></div>'
     +'<div class="mascot-row">'+MASCOT+'<div class="bubble" id="q-bubble"></div></div>'+hintHtml(q);
   if(effectiveReview()&&q.img){
     const imgName=String(q.img).replace(/^img\//,'');
@@ -1221,7 +1216,6 @@ function renderQ(){
     body+='<div class="options">'+order.map(i=>'<button class="opt" data-i="'+i+'">'+fmtCodeText(q.options[i])+'</button>').join('')+'</div>';
   }
   $('q-body').innerHTML=body;$('q-body').scrollTop=0;
-  bindFavBtn(r);
   bindHint(q);
   const bubble=$('q-bubble');
   const bg=q.bg?'<span class="stem-bg">'+esc(q.bg)+'</span>':'';
@@ -1258,7 +1252,7 @@ function renderMatch(q){
   const review=effectiveReview();
   const rightOrder=review?q.pairs.map((_,i)=>i):shuffle(q.pairs.map((_,i)=>i));
   const doneCls=review?' done review':'';
-  $('q-body').innerHTML='<div class="qtype-row"><div class="qtype">'+(review?'复习模式 · 已自动配对':'点选对应的配对')+'</div>'+favBtnHtml(curRef())+'</div>'+hintHtml(q)
+  $('q-body').innerHTML='<div class="qtype-row"><div class="qtype">'+(review?'复习模式 · 已自动配对':'点选对应的配对')+'</div></div>'+hintHtml(q)
     +'<div class="match-grid"><div class="match-col" id="match-left">'
     +q.pairs.map((p,i)=>'<button class="mcard'+doneCls+'" data-side="l" data-i="'+i+'"><span class="mcard-main">'+esc(p.left)+'</span><span class="mcard-sub">'+esc(p.leftSub)+'</span></button>').join('')
     +'</div><div class="match-col" id="match-right">'
@@ -1266,7 +1260,6 @@ function renderMatch(q){
     +'</div></div>'
     +'<p class="bank-hint" id="match-hint" style="margin-top:14px">'+(review?('左右一一对应 · 已配 '+q.pairs.length+' / '+q.pairs.length):('左右任意先点一张，再点另一边配对 · 已配 0 / '+q.pairs.length))+'</p>';
   $('q-body').scrollTop=0;
-  bindFavBtn(curRef());
   bindHint(q);
   if(review){
     G.matchDone=q.pairs.length;G.matchErrors=0;
@@ -1341,7 +1334,7 @@ function showFeedback(right,ansLine,explainHtml){
   $('q-bottom').innerHTML='<div class="feedback '+(right?'good':'bad')+'"><div class="fb-scroll">'
     +'<div class="fb-head"><span class="fb-ico" style="color:'+(right?'#58cc02':'#ff4b4b')+'">'+(right?CHECK:CROSS)+'</span>'
     +'<span class="fb-praise">'+(right?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'答错啦，记住这个')+'</span>'
-    +(G.lastRef?'<button class="fb-fav-btn'+(isFav(G.lastRef)?' on':'')+'" id="btn-fav-fb" aria-label="收藏这道题">'+(isFav(G.lastRef)?'★':'☆')+'</button>':'')
+    +(right&&G.lastRef?'<button class="fb-fav-btn'+(isFav(G.lastRef)?' on':'')+'" id="btn-fav-fb" aria-label="收藏这道题">'+(isFav(G.lastRef)?'★':'☆')+'</button>':'')
     +(right&&G.lastRef?'<button class="master-btn'+(isMastered(G.lastRef)?' on':'')+'" id="btn-master">'+(isMastered(G.lastRef)?'已掌握 ✓':'完全掌握')+'</button>':'')
     +'</div>'
     +(ansLine?'<p class="fb-ans">'+ansLine+'</p>':'')
