@@ -1,6 +1,86 @@
 window.__EN_SHARDS__=window.__EN_SHARDS__||{};
 window.__EN_SHARDS__[13]=[
 {
+ "id": 322,
+ "audio": "audio/322.js",
+ "origin": "daily",
+ "text": "I slept in this morning.",
+ "meaningZh": "我今天早上睡了个懒觉。",
+ "ipa": "/aɪ slept ɪn ðɪs ˈmɔːrnɪŋ/ → [I slept-in this MOR-ning]",
+ "approx": "**艾**-**斯莱普特**-**因**-**希斯**-**莫**-宁",
+ "note": "slept in 连读成 slept-in，sleep in 是「睡懒觉」，this morning 里的 this 弱读带过。",
+ "usage": [
+  [
+   "A",
+   "You look well rested today."
+  ],
+  [
+   "B",
+   "I slept in this morning."
+  ]
+ ]
+},
+{
+ "id": 321,
+ "audio": "audio/321.js",
+ "origin": "daily",
+ "text": "Could you help me carry these bags upstairs?",
+ "meaningZh": "你能帮我把这些袋子提上楼吗？",
+ "ipa": "/kʊd ju help mi ˈkæri ðiːz bæɡz ʌpˈsterz/ → [could you help me CARE-ee these bags up-STAIRS]",
+ "approx": "**库德**-尤-**海普**-米-**凯**-里-**希兹**-**巴格兹**-阿普-**斯泰尔兹**",
+ "note": "could you 口语里连成 could-ya，help me 中 me 弱读，upstairs 重音在后半截 stairs。",
+ "usage": [
+  [
+   "A",
+   "These grocery bags are really heavy."
+  ],
+  [
+   "B",
+   "Could you help me carry these bags upstairs?"
+  ]
+ ]
+},
+{
+ "id": 320,
+ "audio": "audio/320.js",
+ "origin": "daily",
+ "text": "Let's write it down so we don't forget.",
+ "meaningZh": "我们把它写下来，免得忘了。",
+ "ipa": "/lets raɪt ɪt daʊn soʊ wi doʊnt fərˈɡet/ → [lets write-it down so we don't fer-GET]",
+ "approx": "**莱茨**-**赖特**-伊特-**当**-**索**-威-**东特**-弗-**盖特**",
+ "note": "write it 连读成 write-it，so we 轻轻带过，forget 重音在第二音节 get。",
+ "usage": [
+  [
+   "A",
+   "We need milk, eggs, and bread."
+  ],
+  [
+   "B",
+   "Let's write it down so we don't forget."
+  ]
+ ]
+},
+{
+ "id": 319,
+ "audio": "audio/319.js",
+ "origin": "daily",
+ "text": "I'm going to take the stairs instead.",
+ "meaningZh": "我打算改走楼梯。",
+ "ipa": "/aɪm ˈɡoʊɪŋ tu teɪk ðə sterz ɪnˈsted/ → [I'm GO-ing tuh take thuh stairs in-STED]",
+ "approx": "**艾姆**-**勾**-英-特-**泰克**-泽-**斯泰尔兹**-因-**斯泰德**",
+ "note": "going to 口语里常缩成 gonna，这里 to 弱读为 tuh，instead 重音在第二音节。",
+ "usage": [
+  [
+   "A",
+   "The elevator is taking forever."
+  ],
+  [
+   "B",
+   "I'm going to take the stairs instead."
+  ]
+ ]
+},
+{
  "id": 318,
  "audio": "audio/318.js",
  "origin": "daily",
