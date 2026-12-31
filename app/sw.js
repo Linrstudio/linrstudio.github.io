@@ -1,12 +1,12 @@
 /* 学习大厅 PWA service worker：只管大厅一页（性能闯关已合并进来） */
-const CACHE = 'duo-pwa-v67';
+const CACHE = 'duo-pwa-v68';
 const PAGES = ['/app/duo-home/', '/app/duo-home/index.html'];
 const ASSETS = PAGES.concat([
   '/app/duo-home/manifest.webmanifest',
   '/app/duo-home/icon.svg'
 ]);
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map(u=>fetch(u,{cache:'reload'}).then(r=>c.put(u,r))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (isPage) {
     // HTML network-first：有网拿最新，断网回退缓存
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request,{cache:'no-store'})
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));

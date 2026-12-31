@@ -231,13 +231,13 @@ a.demo-btn{text-decoration:none;box-sizing:border-box}
 .map-label{margin-top:8px;font-weight:800;font-size:15px;text-align:center}
 .map-stars{color:var(--yellow);font-size:13px;letter-spacing:3px;height:18px}
 .map-mascot{width:104px;height:104px;margin:-4px 0 16px;flex:none}
-.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--bg);border-top:2px solid var(--line2);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--bg);border-top:2px solid var(--line2);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:65}
 .bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim);font-size:11.5px;font-weight:800;padding:6px 0;border-radius:14px}
 .bottomnav button svg{width:26px;height:26px}
 .bottomnav button.on{color:var(--green);background:#1d2f22}
 .sheet-mask{position:fixed;inset:0;background:rgba(8,14,17,.72);display:none;z-index:60;pointer-events:none}
 .sheet-mask.on{display:block;pointer-events:auto}
-.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:82dvh;overflow-y:auto;background:var(--panel);border-top:2px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:sheetup .28s ease}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:calc(82dvh - 66px);overflow-y:auto;background:var(--panel);border-top:2px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:sheetup .28s ease}
 @keyframes sheetup{from{transform:translate(-50%,46px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
 .sheet h3{margin:0 0 4px;font-size:20px}
 .sheet .sheet-sub{color:var(--muted);font-weight:600;font-size:13.5px;margin:0 0 14px}
@@ -415,6 +415,15 @@ a.demo-btn{text-decoration:none;box-sizing:border-box}
 </div>
 
 <div class="sheet-mask" id="sheet-mask"><div class="sheet" id="sheet"></div></div>
+<script>
+/* 底部导航早期兜底：主脚本若在绑定前报错，点击也不再静默无反应，给可见提示+刷新 */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#bottomnav button');
+  if(!b||window.__duoNavReady)return;
+  var sh=document.getElementById('sheet'),mask=document.getElementById('sheet-mask');
+  if(sh&&mask){sh.innerHTML='<h3>页面还没加载好</h3><p class="sheet-sub">点下方按钮刷新一下，进度不会丢。</p><button class="bigbtn go" onclick="location.reload()">刷新页面</button>';mask.classList.add('on')}
+});
+</script>
 
 <!-- ===== 类别关列表 ===== -->
 <div id="catlist" class="screen">
@@ -732,20 +741,28 @@ if(!S||typeof S!=='object'||Array.isArray(S))S={xp:0,todayXp:0,todayDate:todaySt
    避免顶层脚本在按钮绑定前报错导致底部导航全部无反应 */
 const _num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
 const _obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-S.xp=_num(S.xp,0);S.todayXp=_num(S.todayXp,0);S.energy=_num(S.energy,MAX_ENERGY);
-S.answered=_num(S.answered,0);S.right=_num(S.right,0);
+const _int=(v,d)=>Math.max(0,Math.floor(_num(v,d)));
+S.xp=_int(S.xp,0);S.todayXp=_int(S.todayXp,0);S.energy=Math.min(999,_int(S.energy,MAX_ENERGY));
+S.answered=_int(S.answered,0);S.right=_int(S.right,0);
 S.muted=!!S.muted;S.reviewMode=!!S.reviewMode;
+if(typeof S.freezeUsedFor!=='string')S.freezeUsedFor='';
 if(!Array.isArray(S.checkins))S.checkins=[];
-S.checkins=S.checkins.filter(x=>typeof x==='string');
-S.units=_obj(S.units);S.wrong=_obj(S.wrong);
+S.checkins=[...new Set(S.checkins.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+/* 题目引用键清洗：类型异常/越界的收藏、掌握、错题直接丢弃，面板渲染不再被脏数据打断 */
+const _validRef=k=>{if(typeof k!=='string')return false;const a=k.split('-').map(Number);return a.length===3&&a.every(x=>Number.isInteger(x)&&x>=0)&&CATS[a[0]]&&CATS[a[0]].lessons[a[1]]&&a[2]<lessonQCount(CATS[a[0]].lessons[a[1]])};
+const _cleanRefObj=o=>{const r={};Object.keys(_obj(o)).forEach(k=>{if(_validRef(k)&&typeof o[k]==='number'&&isFinite(o[k]))r[k]=o[k]});return r};
+S.units=_obj(S.units);
+Object.keys(S.units).forEach(k=>{const u=S.units[k];S.units[k]={stars:u&&typeof u==='object'?Math.min(3,_int(u.stars,0)):0}});
+S.wrong=_cleanRefObj(S.wrong);
 if(S.todayDate!==todayStr()){S.todayDate=todayStr();S.todayXp=0}
 S.chests=_obj(S.chests);
-S.mastered=_obj(S.mastered);
+S.mastered=_cleanRefObj(S.mastered);
 if(!Array.isArray(S.favorites))S.favorites=[];
+S.favorites=[...new Set(S.favorites.filter(_validRef))];
 S.items=_obj(S.items);
-if(typeof S.items.double!=='number')S.items.double=0;
-if(typeof S.items.freeze!=='number')S.items.freeze=0;
-S.challenge=_obj(S.challenge);S.challenge.done=!!S.challenge.done;S.challenge.attempts=_num(S.challenge.attempts,0);S.challenge.correct=_num(S.challenge.correct,0);if(typeof S.challenge.reward!=='string')S.challenge.reward='';
+S.items.double=_int(S.items.double,0);
+S.items.freeze=_int(S.items.freeze,0);
+S.challenge=_obj(S.challenge);S.challenge.done=!!S.challenge.done;S.challenge.attempts=_int(S.challenge.attempts,0);S.challenge.correct=_int(S.challenge.correct,0);if(typeof S.challenge.reward!=='string')S.challenge.reward='';
 if(S.challenge.date!==todayStr())S.challenge={date:todayStr(),done:false,attempts:0,correct:0,reward:''};
 /* 补签卡：昨天没学、前天学了且有补签卡，自动消耗保住火焰（只补昨天一天） */
 let FREEZE_NOTICE='';
@@ -1069,23 +1086,38 @@ async function openSheet(kind,loaded){
   sh.innerHTML=html;$('sheet-mask').classList.add('on');
   if(!NAV_RESTORING){if(NAV_TOP.v==='sheet')navReplace({v:'sheet',sheet:kind});else navPush({v:'sheet',sheet:kind})}
   const p=$('sheet-practice');if(p)p.addEventListener('click',()=>{closeSheetUI();startDaily(true)});
-  const snd=$('sheet-sound');if(snd)snd.addEventListener('click',()=>{S.muted=!S.muted;save();openSheet(kind==='more'?'more':'stats')});
-  const rv=$('sheet-review');if(rv)rv.addEventListener('click',()=>{S.reviewMode=!S.reviewMode;save();openSheet('more')});
-  const mb=$('sheet-mastered');if(mb)mb.addEventListener('click',()=>openSheet('mastered'));
-  const fb=$('sheet-favorites');if(fb)fb.addEventListener('click',()=>openSheet('favorites'));
+  const snd=$('sheet-sound');if(snd)snd.addEventListener('click',()=>{S.muted=!S.muted;save();openSheetSafe(kind==='more'?'more':'stats')});
+  const rv=$('sheet-review');if(rv)rv.addEventListener('click',()=>{S.reviewMode=!S.reviewMode;save();openSheetSafe('more')});
+  const mb=$('sheet-mastered');if(mb)mb.addEventListener('click',()=>openSheetSafe('mastered'));
+  const fb=$('sheet-favorites');if(fb)fb.addEventListener('click',()=>openSheetSafe('favorites'));
   const fp=$('sheet-fav-practice');if(fp)fp.addEventListener('click',()=>{closeSheetUI();startFavQueue((S.favorites||[]).map(parseRef))});
-  document.querySelectorAll('.unfav-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();S.favorites=S.favorites.filter(k=>k!==b.dataset.k);save();openSheet('favorites',true)}));
+  document.querySelectorAll('.unfav-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();S.favorites=S.favorites.filter(k=>k!==b.dataset.k);save();openSheetSafe('favorites')}));
   document.querySelectorAll('.fav-item').forEach(it=>it.addEventListener('click',()=>{const keys=S.favorites||[];const i=keys.indexOf(it.dataset.k);const ordered=keys.slice(i).concat(keys.slice(0,i)).map(parseRef);closeSheetUI();startFavQueue(ordered)}));
-  document.querySelectorAll('.unmaster-btn').forEach(b=>b.addEventListener('click',()=>{delete S.mastered[b.dataset.k];save();openSheet('mastered')}));
+  document.querySelectorAll('.unmaster-btn').forEach(b=>b.addEventListener('click',()=>{delete S.mastered[b.dataset.k];save();openSheetSafe('mastered')}));
   const rst=$('sheet-reset');if(rst)rst.addEventListener('click',()=>{closeSheetUI();$('btn-reset').click()});
+}
+/* 面板安全打开：渲染/加载任何一步失败都给可见提示+重试，绝不静默无反应 */
+function openSheetSafe(kind){
+  try{
+    const r=openSheet(kind);
+    if(r&&r.catch)r.catch(err=>sheetError(kind,err));
+  }catch(err){sheetError(kind,err)}
+}
+function sheetError(kind,err){
+  try{console.error('openSheet failed',kind,err)}catch(_){}
+  const sh=$('sheet');
+  sh.innerHTML='<h3>面板打开失败</h3><p class="sheet-sub">点下方按钮重试；还不行就刷新页面，进度不会丢。</p><button class="bigbtn go" id="sheet-retry">重新打开</button><button class="bigbtn ghost" style="margin-top:12px" onclick="location.reload()">刷新页面</button>';
+  $('sheet-mask').classList.add('on');
+  const rb=$('sheet-retry');if(rb)rb.addEventListener('click',()=>openSheetSafe(kind));
 }
 function closeSheet(){if(NAV_TOP.v==='sheet'||NAV_TOP.v==='modal')navBack();else closeSheetUI()}
 $('sheet-mask').addEventListener('click',e=>{if(e.target.id==='sheet-mask')closeSheet()});
 document.querySelectorAll('#bottomnav button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x===b));
-  if(b.dataset.panel==='home'){if(NAV_TOP.v==='sheet')navBack();else window.scrollTo({top:0,behavior:'smooth'})}
-  else Promise.resolve(openSheet(b.dataset.panel)).catch(()=>{const sh=$('sheet');sh.innerHTML='<h3>更多</h3><p class="sheet-sub">面板打开失败，点下方按钮重试。</p><button class="bigbtn go" id="sheet-retry">重新打开</button>';$('sheet-mask').classList.add('on');const rb=$('sheet-retry');if(rb)rb.addEventListener('click',()=>openSheet(b.dataset.panel).catch(()=>{}))});
+  if(b.dataset.panel==='home'){if(NAV_TOP.v==='sheet')navBack();else{closeSheetUI();window.scrollTo({top:0,behavior:'smooth'})}}
+  else openSheetSafe(b.dataset.panel);
 }));
+window.__duoNavReady=true;
 $('btn-daily').addEventListener('click',()=>startDaily(false));
 $('btn-reset').addEventListener('click',()=>{
   if(!confirm('确定重置全部进度吗？打卡、XP、星级、错题都会清零。'))return;
@@ -1533,14 +1565,27 @@ window.__duoStats=()=>{
   return{cats:CATS.length,lessons:CATS.reduce((a,c)=>a+c.lessons.length,0),questions:CATS.reduce((a,c)=>a+c.lessons.reduce((x,l)=>x+lessonQCount(l),0),0),loadedQuestions:q,choice,fill,match,optAvg:+(optLen/optN).toFixed(1),correctLongest,choiceTotal:choice,explainAvg:Math.round(expLen/expN)};
 };
 window.__duoG=()=>G;window.__duoCats=()=>CATS;
-renderHome();
+try{renderHome()}catch(err){console.error('renderHome failed',err)}
 const INIT_HASH=location.hash;
 try{history.replaceState({duo:{v:'home',depth:0}},'',location.pathname+location.search)}catch(_){}
-restoreQuizSession().then(restored=>{if(!restored&&INIT_HASH==='#performance')openCat(0)});
+restoreQuizSession().then(restored=>{if(!restored&&INIT_HASH==='#performance')openCat(0)}).catch(err=>console.error('restoreQuizSession failed',err));
 window.addEventListener('hashchange',()=>{if(location.hash==='#performance'&&!(NAV_TOP.v==='cat'&&NAV_TOP.cat===0))openCat(0)});
 </script>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}
+if('serviceWorker' in navigator){
+  /* 已有旧 SW 控制时，新 SW 接管后刷新一次，避免旧页面与新分片混搭；首次安装不刷新 */
+  const hadController=!!navigator.serviceWorker.controller;
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadController||swReloaded)return;
+    try{const last=+sessionStorage.getItem('duo-sw-reload-at')||0;if(Date.now()-last<15000)return;sessionStorage.setItem('duo-sw-reload-at',String(Date.now()))}catch(_){}
+    swReloaded=true;location.reload();
+  });
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/app/sw.js',{scope:'/app/',updateViaCache:'none'})
+      .then(reg=>reg.update()).catch(()=>{});
+  });
+}
 </script>
 <script>
 (function(){
