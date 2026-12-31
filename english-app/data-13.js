@@ -1,6 +1,86 @@
 window.__EN_SHARDS__=window.__EN_SHARDS__||{};
 window.__EN_SHARDS__[13]=[
 {
+ "id": 318,
+ "audio": "audio/318.js",
+ "origin": "daily",
+ "text": "Let's raise a glass to the new year.",
+ "meaningZh": "让我们举杯迎接新年吧。",
+ "ipa": "/lets reɪz ə ɡlæs tu ðə nuː jɪər/ → [lets raise-uh glass tuh thuh new year]",
+ "approx": "**莱茨**-**瑞兹**-厄-**格拉斯**-特-泽-**纽**-**伊尔**",
+ "note": "raise a 连读成 raise-uh，to the 两个词都弱读成 tuh thuh，轻轻带过。",
+ "usage": [
+  [
+   "A",
+   "It's almost midnight, everyone!"
+  ],
+  [
+   "B",
+   "Let's raise a glass to the new year."
+  ]
+ ]
+},
+{
+ "id": 317,
+ "audio": "audio/317.js",
+ "origin": "daily",
+ "text": "I want to start the year on the right foot.",
+ "meaningZh": "我想以一个好的开端迎接新的一年。",
+ "ipa": "/aɪ wɑːnt tu stɑːrt ðə jɪər ɑːn ðə raɪt fʊt/ → [I want tuh start thuh year on thuh right foot]",
+ "approx": "**艾**-**万特**-特-**斯塔特**-泽-**伊尔**-**安**-泽-**赖特**-**福特**",
+ "note": "want to 在口语里常连成 wanna，这里 to 弱读为 tuh；on the right foot 是固定搭配，意为「开个好头」。",
+ "usage": [
+  [
+   "A",
+   "Any plans for January first?"
+  ],
+  [
+   "B",
+   "I want to start the year on the right foot."
+  ]
+ ]
+},
+{
+ "id": 316,
+ "audio": "audio/316.js",
+ "origin": "daily",
+ "text": "Could you wrap up the leftover cake for me?",
+ "meaningZh": "你能帮我把剩下的蛋糕打包吗？",
+ "ipa": "/kʊd ju ræp ʌp ðə ˈleftˌoʊvər keɪk fər miː/ → [could you wrap-up thuh LEFT-oh-ver cake fer me]",
+ "approx": "**库德**-尤-**拉普**-**阿普**-泽-**莱夫特**-欧-沃-**凯克**-弗-**米**",
+ "note": "wrap up 连读成 wrap-up，for 弱读成 fer，leftover 重音在第一音节。",
+ "usage": [
+  [
+   "A",
+   "We can't finish this whole cake tonight."
+  ],
+  [
+   "B",
+   "Could you wrap up the leftover cake for me?"
+  ]
+ ]
+},
+{
+ "id": 315,
+ "audio": "audio/315.js",
+ "origin": "daily",
+ "text": "I'm trying to leave work at work this year.",
+ "meaningZh": "今年我想把工作留在公司，不带回家。",
+ "ipa": "/aɪm ˈtraɪɪŋ tu liːv wɜːrk æt wɜːrk ðɪs jɪər/ → [I'm TRY-ing tuh leave work at work this year]",
+ "approx": "**艾姆**-**特赖**-英-特-**利夫**-**沃克**-**艾特**-**沃克**-**希斯**-**伊尔**",
+ "note": "trying to 里 to 弱读成 tuh，at 弱读、短促带过，两个 work 都重读形成对照。",
+ "usage": [
+  [
+   "A",
+   "You keep checking email at dinner."
+  ],
+  [
+   "B",
+   "I'm trying to leave work at work this year."
+  ]
+ ]
+},
+{
  "id": 314,
  "audio": "audio/314.js",
  "origin": "daily",
