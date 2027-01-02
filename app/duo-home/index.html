@@ -702,7 +702,8 @@ new MutationObserver(()=>{
   document.querySelectorAll('img[data-img]:not([data-loading])').forEach(loadDuoImg);
 }).observe(document.documentElement,{childList:true,subtree:true});
 /* ===== 演示预览层：iframe 加载性能专题对应 demo，不跳出大厅 ===== */
-const DEMO_NAMES={stream:'流式输出 rAF 合并',vlist:'虚拟列表 10 万条',longtask:'长任务切片',lttb:'LTTB 降采样',nodes:'节点拖拽',canvas:'Canvas 分层',draw:'AutoDraw 路径简化',setdata:'小程序 setData 过桥',map:'地图瓦片裁剪', '3d':'3D 实例化'};
+const DEMO_NAMES={stream:'流式输出 rAF 合并',vlist:'虚拟列表 10 万条',longtask:'长任务切片',lttb:'LTTB 降采样',nodes:'节点拖拽',canvas:'Canvas 分层',draw:'AutoDraw 路径简化',setdata:'小程序 setData 过桥',map:'地图瓦片裁剪', '3d':'3D 实例化',quadtree:'四叉树拖一拖'};
+const DEMO_URLS={quadtree:'demo-quadtree.html'};
 let DEMO_EL=null;
 function demoOverlay(){
   if(DEMO_EL)return DEMO_EL;
@@ -720,7 +721,7 @@ function demoOverlay(){
   return el;
 }
 function openDemoPreview(name,fromNav){
-  const el=demoOverlay(),url='../performance/#demo-'+name;
+  const el=demoOverlay(),url=DEMO_URLS[name]||('../performance/#demo-'+name);
   el.querySelector('.demo-title').textContent='▶ '+(DEMO_NAMES[name]||'演示预览');
   el.querySelector('#demo-open-new').href=url;
   const loading=el.querySelector('#demo-loading');loading.style.display='flex';loading.textContent='演示加载中…';

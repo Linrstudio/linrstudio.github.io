@@ -1,6 +1,6 @@
 /* 学习大厅 PWA service worker：只管大厅一页（性能闯关已合并进来） */
-const CACHE = 'duo-pwa-v77';
-const PAGES = ['/app/duo-home/', '/app/duo-home/index.html'];
+const CACHE = 'duo-pwa-v78';
+const PAGES = ['/app/duo-home/', '/app/duo-home/index.html', '/app/duo-home/demo-quadtree.html'];
 const ASSETS = PAGES.concat([
   '/app/duo-home/manifest.webmanifest',
   '/app/duo-home/icon.svg'

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四叉树小玩具 · 拖一拖看它跳过多少点</title>
+<style>
+  :root{
+    --ink:#1c1a17; --muted:#5c564c; --paper:#faf8f4; --card:#fff;
+    --accent:#e86a17; --accent-soft:#fdeee2; --line:#e7e0d4; --hit:#e86a17; --dot:#c9c0ae;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:14px 14px 18px}
+  main{max-width:760px;margin:0 auto}
+  h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+  canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;touch-action:none;cursor:grab;background:#fffdf9}
+  canvas:active{cursor:grabbing}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.hot{background:var(--accent-soft);border-color:#f3cfb2}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;
+    transition:transform .12s ease-out, background .12s}
+  button:active{transform:scale(.97)}
+  button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .note{color:var(--muted);font-size:14px;margin:16px 2px 0}
+  .note b{color:var(--ink)}
+  @media (max-width:520px){ .sub{font-size:14px;margin-bottom:10px} .note{font-size:13px;margin-top:10px} .stats{margin:10px 0} button{height:40px;padding:0 12px;font-size:14px} .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .stat{padding:10px 8px}.stat b{font-size:19px} h1{font-size:22px} }
+  @media (prefers-reduced-motion:reduce){ button{transition:none} }
+</style>
+</head>
+<body>
+<main>
+  <h1>四叉树，拖一拖就懂了</h1>
+  <p class="sub">画布上散着 4000 个点。拖动橙色框（你的视口），看四叉树为了找出框里的点，实际检查了多少个点——剩下的整块跳过。</p>
+
+  <div class="stage"><canvas id="cv" aria-label="四叉树演示画布，拖动橙色框查询"></canvas></div>
+
+  <div class="stats">
+    <div class="stat"><b id="sTotal">4000</b><span>总点数（暴力遍历要查这么多）</span></div>
+    <div class="stat hot"><b id="sChecked">–</b><span>四叉树实际检查的点</span></div>
+    <div class="stat"><b id="sHit">–</b><span>框里命中的点</span></div>
+  </div>
+
+  <div class="row">
+    <button id="btnDist" aria-pressed="true">分布：扎堆</button>
+    <button id="btnGrid" aria-pressed="true">显示切分格子</button>
+    <button id="btnReseed">换一批点</button>
+  </div>
+
+  <p class="note" id="verdict"></p>
+  <p class="note">一句话记住：<b>四叉树切空间</b>——格子太挤就再切四块，查询时只进和视口相交的格子。点越扎堆、视口越小，跳过的越多；要是视口盖住全图，它就退化回暴力遍历，还多一层树的开销。</p>
+</main>
+
+<script>
+// ---- 四叉树（纯逻辑，可独立验证）----
+class QuadTree{
+  constructor(x,y,w,h,capacity=8,depth=0){
+    this.x=x;this.y=y;this.w=w;this.h=h;this.capacity=capacity;this.depth=depth;
+    this.points=[];this.children=null;
+  }
+  insert(p){
+    if(p.x<this.x||p.x>this.x+this.w||p.y<this.y||p.y>this.y+this.h) return false;
+    if(this.children){
+      for(const c of this.children) if(c.insert(p)) return true;
+      return false;
+    }
+    this.points.push(p);
+    if(this.points.length>this.capacity && this.depth<10){
+      this.subdivide();
+      const old=this.points;this.points=[];
+      for(const q of old) for(const c of this.children) if(c.insert(q)) break;
+    }
+    return true;
+  }
+  subdivide(){
+    const hw=this.w/2,hh=this.h/2,d=this.depth+1;
+    this.children=[
+      new QuadTree(this.x,this.y,hw,hh,this.capacity,d),
+      new QuadTree(this.x+hw,this.y,hw,hh,this.capacity,d),
+      new QuadTree(this.x,this.y+hh,hw,hh,this.capacity,d),
+      new QuadTree(this.x+hw,this.y+hh,hw,hh,this.capacity,d),
+    ];
+  }
+  // 返回 {hits, checked}：checked = 真正逐个比对过的点数
+  query(rx,ry,rw,rh,out={hits:[],checked:0}){
+    if(rx>this.x+this.w||rx+rw<this.x||ry>this.y+this.h||ry+rh<this.y) return out;
+    if(this.children){
+      for(const c of this.children) c.query(rx,ry,rw,rh,out);
+    }else{
+      for(const p of this.points){
+        out.checked++;
+        if(p.x>=rx&&p.x<=rx+rw&&p.y>=ry&&p.y<=ry+rh) out.hits.push(p);
+      }
+    }
+    return out;
+  }
+  leaves(list=[]){
+    if(this.children) for(const c of this.children) c.leaves(list);
+    else list.push(this);
+    return list;
+  }
+}
+
+// ---- 演示 ----
+const W=800,H=600,N=4000;
+let clustered=true,showGrid=true,points=[],tree=null;
+const view={x:300,y:200,w:220,h:170};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+
+function seed(){
+  points=[];
+  if(clustered){
+    const centers=Array.from({length:9},()=>({x:80+Math.random()*(W-160),y:70+Math.random()*(H-140)}));
+    for(let i=0;i<N;i++){
+      const c=centers[i%centers.length];
+      const a=Math.random()*Math.PI*2,r=Math.abs(gauss())*46;
+      points.push({x:clamp(c.x+Math.cos(a)*r,2,W-2),y:clamp(c.y+Math.sin(a)*r,2,H-2)});
+    }
+  }else{
+    for(let i=0;i<N;i++) points.push({x:Math.random()*W,y:Math.random()*H});
+  }
+  tree=new QuadTree(0,0,W,H,8);
+  for(const p of points) tree.insert(p);
+  draw();
+}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function draw(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const cw=cv.clientWidth,ch=cv.clientHeight;
+  if(cv.width!==cw*dpr){cv.width=cw*dpr;cv.height=ch*dpr;}
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const {hits,checked}=tree.query(view.x,view.y,view.w,view.h);
+  const hitSet=new Set(hits);
+
+  if(showGrid){
+    ctx.strokeStyle='rgba(180,165,140,.45)';ctx.lineWidth=1;
+    for(const leaf of tree.leaves()) ctx.strokeRect(leaf.x,leaf.y,leaf.w,leaf.h);
+  }
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--dot');
+  for(const p of points){ if(!hitSet.has(p)){ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill();} }
+  ctx.fillStyle='#e86a17';
+  for(const p of hits){ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();}
+
+  ctx.strokeStyle='#e86a17';ctx.lineWidth=2.5;
+  ctx.strokeRect(view.x,view.y,view.w,view.h);
+  ctx.fillStyle='rgba(232,106,23,.07)';
+  ctx.fillRect(view.x,view.y,view.w,view.h);
+
+  document.getElementById('sChecked').textContent=checked.toLocaleString();
+  document.getElementById('sHit').textContent=hits.length.toLocaleString();
+  const pct=Math.round((1-checked/N)*100);
+  document.getElementById('verdict').innerHTML=
+    `这次只检查了 <b>${checked.toLocaleString()}</b> 个点，跳过了 <b>${pct}%</b>。`+
+    (clustered?'把框拖到空白处看看——那里的格子切得粗，一整块直接跳过，检查数会掉到接近 0。'
+              :'均匀分布时格子切得整齐，检查数大致随框面积走。切回「扎堆」对比一下。');
+}
+
+// 拖动视口（鼠标 + 触摸统一走 pointer）
+let drag=null;
+function toWorld(e){
+  const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+}
+cv.addEventListener('pointerdown',e=>{
+  const p=toWorld(e);
+  drag={dx:p.x-view.x,dy:p.y-view.y};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const p=toWorld(e);
+  view.x=clamp(p.x-drag.dx,0,W-view.w);
+  view.y=clamp(p.y-drag.dy,0,H-view.h);
+  draw();
+});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointercancel',()=>drag=null);
+
+const btnDist=document.getElementById('btnDist');
+btnDist.onclick=()=>{
+  clustered=!clustered;
+  btnDist.textContent='分布：'+(clustered?'扎堆':'均匀');
+  btnDist.setAttribute('aria-pressed',clustered);
+  seed();
+};
+const btnGrid=document.getElementById('btnGrid');
+btnGrid.onclick=()=>{
+  showGrid=!showGrid;
+  btnGrid.setAttribute('aria-pressed',showGrid);
+  draw();
+};
+document.getElementById('btnReseed').onclick=seed;
+addEventListener('resize',draw);
+seed();
+</script>
+</body>
+</html>
